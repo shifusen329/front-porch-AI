@@ -3,6 +3,36 @@
 Changes on the `dev` branch, newest first. Each entry names the commit that
 carries it; `git log` has the full detail.
 
+## 2026-11-01 17:13:37 -0600 (CST)
+
+On the `dev` branch. This is 1.1.6.
+
+### Fixed
+
+- **Replies after a thought block sometimes lost their first words**
+  (`a49ace7b`): "A sudden voice makes Reina jump" was saved as "sudden
+  voice makes Reina jump", and "Her mouth fell open" as "er mouth fell
+  open".
+  - vLLM holds a few characters back while it checks the stop sequences,
+    so the piece of the stream where the thinking ends can also carry the
+    reply's first characters. The app took that piece as thinking only and
+    dropped the rest. It now keeps both.
+  - The lost words were missing everywhere: the bubble, the saved message,
+    what text to speech read, and the history sent with the next turn. It
+    affected every way a reply is made (send, regenerate, swipe, Continue,
+    impersonate, group turns) and the Realism Engine's own model calls, on
+    the desktop, Android and the phone web app, with a custom server,
+    OpenRouter, the other remote services or KoboldCpp.
+
+### Known gaps
+
+- Replies saved before this stay clipped; regenerate or swipe to get a
+  whole one.
+- Checked with the piece the server was seen to send, in the test suites,
+  and in 37 replies from a real vLLM server through the app, which matched
+  what the server sent every time. None of those 37 happened to split the
+  thinking that way, so the fix has not yet been seen on a live one.
+
 ## 2026-11-01 13:43:51 -0600 (CST)
 
 On the `dev` branch. This is 1.1.5.

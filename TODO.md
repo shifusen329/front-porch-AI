@@ -1,6 +1,6 @@
 # TODO — ordered by value for the effort
 
-**Released:** 1.1.5 on 2026-11-01: The Stoop button gone from the desktop sidebar, and CLAUDE.md's fork rules and dev server notes. Earlier that day, 1.1.4: the model names the place for scene backgrounds. On 2026-10-31, 1.1.3: the image generator's reasons and the reForge reload fix, Esc closes the Image Studio, About links open this fork, no Discord or Buy Me a Coffee in the sidebar; 1.1.2: the debug log, Expression Images → Display → None, Esc goes back, markdown formatting, and Install reopens the app on Windows. All on `dev`, pushed to `origin/dev` on 2026-11-01.
+**Released:** 1.1.6 on 2026-11-01: replies after a thought block no longer lose their first words. Earlier that day, 1.1.5: The Stoop button gone from the desktop sidebar, and CLAUDE.md's fork rules and dev server notes; 1.1.4: the model names the place for scene backgrounds. On 2026-10-31, 1.1.3: the image generator's reasons and the reForge reload fix, Esc closes the Image Studio, About links open this fork, no Discord or Buy Me a Coffee in the sidebar; 1.1.2: the debug log, Expression Images → Display → None, Esc goes back, markdown formatting, and Install reopens the app on Windows. All on `dev`; pushed to `origin/dev` up to 1.1.5, and 1.1.6 is not pushed yet.
 
 **Before that:** 1.1.1 on 2026-10-30, published through the updater: embeddings in the Image Studio, Prompt format on the phone web app, and the scene painting setup path fixed. Earlier that day, 1.1.0: missing scene places painted with the image generator; 1.0.4: chat backgrounds that follow the scene (each character's Scenes), and 1.0.3: library sync between devices (Settings → Sync), and Select, Clear, Replace and Undo in the Avatar Gallery. Before that, 1.0.2 on 2026-10-29: import from any file app on Android, 40 expressions with alternates, the new Android icon. All on `dev`, pushed to `origin/dev`.
 
@@ -9,7 +9,7 @@
 | # | Item | Value | Effort | Why this position |
 |---|------|-------|--------|-------------------|
 | 1 | ~~Clear and bulk-delete in the Avatar Gallery~~ | Medium | Small | **Released in 1.0.3.** Select, Clear, Replace on ZIP import and Undo, on desktop, Android and the phone web app. |
-| 2 | Automatic updates | Medium | Small | The updater shipped in 1.0.1 and has published up to 1.1.5; Install now reopens the app on Windows since 1.1.2 (`3d57684c`). What's left is a few settings and one Android API. |
+| 2 | Automatic updates | Medium | Small | The updater shipped in 1.0.1 and has published up to 1.1.6; Install now reopens the app on Windows since 1.1.2 (`3d57684c`). What's left is a few settings and one Android API. |
 | 3 | Your own voice from a clip | Medium | Small–medium | Recording, Whisper and voice lists already exist. It needs one upload endpoint on OmniVoice. |
 | 4 | Backgrounds that follow the scene | High | Medium–large | **Phase 1 released in 1.0.4** (character Scenes, matching by words, crossfade, phone web app). **Phase 2a released in 1.1.0:** missing places painted with the image generator (tags from the side lane, a day and a night picture per place). **Phase 2c released in 1.1.4:** the model names the place from each reply, so any place the story reaches is painted and switched to. Phase 2b: worlds, exports. |
 | 5 | Library sync across devices | High | Large | **Phase 1 released in 1.0.3** (whole-library Send / Get, Undo). Phase 2 (merging chats) needs its own schema plan. |
@@ -160,7 +160,7 @@
 
 - [ ] **Rerun the Esc end-to-end suite:** `flutter test integration_test/escape_back_test.dart -d windows` (check the raid first). Its first run failed (Esc on Settings didn't go back, most likely because the focus had fallen out of the pages); the fix moved the back step to `FocusManager`'s late key handler and the widget tests cover it, but the suite hasn't run since. Its failure message prints where the focus is.
 - [ ] **Run the web journey** "Escape goes back a screen, then closes the Manage Chats sheet" (`web_ui/e2e/journeys.spec.ts`) through `integration_test/web_ui/browser_test.dart -d windows`. Written, never run.
-- [ ] **Try the reopen with a real update:** 1.1.2 and later ask the installer to reopen the app, so Install now from 1.1.4 to 1.1.5 should bring it back by itself. (From 1.1.1 it stays closed.)
+- [ ] **Try the reopen with a real update:** 1.1.2 and later ask the installer to reopen the app, so Install now from 1.1.5 to 1.1.6 should bring it back by itself. (From 1.1.1 it stays closed.)
 - [ ] **Look at markdown formatting in a real chat** on the desktop and the phone web app, switch on and off.
 - [ ] **Block markdown isn't rendered:** headings, lists, block quotes and fenced code show as typed. Only inline marks are handled (`lib/ui/widgets/chat_markdown.dart`, `web_ui/src/components/chatMarkdown.tsx`; keep the two the same).
 - [ ] **Find can match a hidden mark:** with formatting on, a search that only matches a `*` counts a hit and lights nothing. The engine searches the text as written.
@@ -176,6 +176,13 @@ Builds, test suites and window-opening runs move off the desktop. CLAUDE.md → 
 - [ ] **Copy over by hand to whatever publishes:** `tools/publish_update.env` and its ssh key, the Android debug keystore (`%USERPROFILE%\.android\debug.keystore`; without it no published APK can update an installed phone), `android/key.properties` and its keystore.
 - [ ] **Live test servers:** set the environment variables the `live` tests read on the server (`grep -rn "Platform.environment\[" test integration_test`).
 - [ ] **Redraw the sidebar goldens** there with `./scripts/ci-local.sh update-goldens`: all six still show the Discord row's sliver and the Stoop button.
+
+## Follow-ups from the clipped replies, 1.1.6 (small)
+
+- [ ] **Push `dev`** (1.1.6 and its fix, `a49ace7b`), so the fork's source matches what is running.
+- [ ] **See the fix on a live split:** the piece where the thinking ends and the reply starts came together in 1 of 4 direct requests to vLLM with stop sequences, and in none of 37 through the app (16 of them sent without the app's sampler settings; why the app's requests split differently isn't known). A test that relays a real server and compares what the app keeps with what the server sent would catch it whenever it happens; the one used on 2026-11-01 was temporary.
+- [ ] **A broken apostrophe:** Reina's second swipe of her 16:25 reply on 2026-11-01 reads "Reina�s" (U+FFFD where a curly apostrophe should be). Seen once; likely from the model or server, not checked.
+- [ ] **The three clipped replies** (Reina 2026-11-01, Felicity and Tsumugi 2026-10-29) stay clipped until they are regenerated or swiped.
 
 ## Follow-ups from removing The Stoop button (small)
 
