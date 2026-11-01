@@ -1,7 +1,7 @@
 // Copyright (C) 2026 Front Porch AI
 // SPDX-License-Identifier: AGPL-3.0-or-later
 //
-// Proof tests for the KoboldCpp channel-thinking fix. Two layers:
+// Proof tests for the KoboldCpp channel-thinking fix. Three layers:
 //  1. ReasoningTagWrapper — the pure state machine that re-wraps a split
 //     reasoning stream (separate reasoning_content deltas) back into the inline
 //     <think>…</think> framing the app's bubble + web UI parse.
@@ -9,6 +9,8 @@
 //     vision_payload_test.dart): reasoning_content deltas must surface as a
 //     <think>…</think> block when reasoning is on, and be DISCARDED (never
 //     leaked into the reply) when reasoning is off or hard-suppressed.
+//  3. Both chat readers keep the reply text of a delta that also carries
+//     thinking.
 
 import 'dart:convert';
 import 'dart:io';
@@ -16,6 +18,7 @@ import 'dart:io';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'package:front_porch_ai/services/llm_service.dart';
+import 'package:front_porch_ai/services/open_router_service.dart';
 import 'package:front_porch_ai/services/openai_chat_stream.dart';
 import 'package:front_porch_ai/services/reasoning_stream_wrapper.dart';
 
@@ -152,5 +155,60 @@ void main() {
       ));
       expect(out, '<think>lonely thought</think>\n');
     });
+  });
+
+  // vLLM holds characters back while it checks stop strings, so one delta
+  // can carry the end of the thinking and the reply's first words (this
+  // shape was captured from a live server on 2026-11-01). A reader that took
+  // that delta as thinking only dropped them: "A sharp gasp" became "sharp
+  // gasp", and "Her mouth" became "er mouth".
+  group('thinking and reply text in one delta (loopback SSE)', () {
+    late HttpServer server;
+
+    setUp(() async {
+      HttpOverrides.global = null;
+      server = await HttpServer.bind(InternetAddress.loopbackIPv4, 0);
+      server.listen((req) async {
+        await utf8.decoder.bind(req).join();
+        req.response.statusCode = 200;
+        req.response.headers.contentType = ContentType('text', 'event-stream');
+        req.response.write(
+          'data: {"choices":[{"delta":{"reasoning":"Keep it short."}}]}\n\n'
+          'data: {"choices":[{"delta":{"reasoning":"\\n",'
+          '"content":"\\n\\nA "}}]}\n\n'
+          'data: {"choices":[{"delta":{"content":"sharp gasp."}}]}\n\n'
+          'data: [DONE]\n\n',
+        );
+        await req.response.close();
+      });
+    });
+
+    tearDown(() => server.close(force: true));
+
+    final readers = <String, Stream<String> Function(String, GenerationParams)>{
+      'KoboldCpp': streamOpenAiChat,
+      'custom server and OpenRouter': (url, params) => OpenRouterService(
+        apiUrl: url,
+        apiKey: 'test-key',
+        modelName: 'test-model',
+      ).generateStream(params),
+    };
+    for (final MapEntry(key: name, value: read) in readers.entries) {
+      test('$name keeps both, thinking on', () async {
+        final out = await read(
+          'http://127.0.0.1:${server.port}',
+          GenerationParams(prompt: 'q', reasoningEnabled: true),
+        ).join();
+        expect(out, '<think>Keep it short.\n</think>\n\n\nA sharp gasp.');
+      });
+
+      test('$name keeps the reply, thinking off', () async {
+        final out = await read(
+          'http://127.0.0.1:${server.port}',
+          GenerationParams(prompt: 'q', reasoningEnabled: false),
+        ).join();
+        expect(out, '\n\nA sharp gasp.');
+      });
+    }
   });
 }

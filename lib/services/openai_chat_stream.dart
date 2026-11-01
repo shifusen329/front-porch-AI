@@ -392,15 +392,15 @@ Stream<String> streamOpenAiChat(
           final delta = choice?['delta'];
           if (delta == null) continue;
           // Reasoning tokens first (jinja-mode Kobold uses reasoning_content;
-          // tolerate 'reasoning' too). A delta carrying reasoning is consumed
-          // and never also treated as content, mirroring the OpenRouter path.
+          // tolerate 'reasoning' too), then any content in the same delta: a
+          // server holding characters back for stop strings sends the end of
+          // the thinking and the reply's first words together.
           final reasoning = delta['reasoning_content'] ?? delta['reasoning'];
           if (reasoning != null &&
               reasoning is String &&
               reasoning.isNotEmpty) {
             final out = wrapper.onReasoning(reasoning);
             if (out.isNotEmpty) yield out;
-            continue;
           }
           final content = delta['content'];
           if (content != null && content is String && content.isNotEmpty) {

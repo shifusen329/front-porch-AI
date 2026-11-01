@@ -342,11 +342,13 @@ class OpenRouterService extends LLMService implements LlmApiEndpoint {
         }
         final delta = rawChoice['delta'];
         if (delta is! Map) return;
+        // One delta can carry both, thinking first: vLLM holds characters
+        // back while it checks stop strings, so the end of the thinking and
+        // the reply's first words can arrive together.
         final reasoning = delta['reasoning'] ?? delta['reasoning_content'];
         if (reasoning is String && reasoning.isNotEmpty) {
           final out = wrapper.onReasoning(reasoning);
           if (out.isNotEmpty) yield out;
-          return;
         }
         final content = delta['content'];
         if (content is String && content.isNotEmpty) {
