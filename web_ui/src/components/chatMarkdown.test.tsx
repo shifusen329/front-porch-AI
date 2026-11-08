@@ -6,15 +6,18 @@
 // the switch on and off, and the Settings switch.
 
 import { act } from 'react-dom/test-utils';
+import { createRef } from 'react';
 import { createRoot, type Root } from 'react-dom/client';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 const { get, post } = vi.hoisted(() => ({ get: vi.fn(), post: vi.fn() }));
 vi.mock('../api/client', () => ({ api: { get, post }, ApiError: class extends Error {} }));
 
-import { chatMarkdownRuns } from './chatMarkdown';
+import { CHAT_RULE_RE, chatMarkdownRuns, chatRuleLabel } from './chatMarkdown';
 import { MessageContent } from './MessageContent';
 import { ChatMarkdownSettings } from './ChatMarkdownSettings';
+import { ChatMessageList } from './ChatMessageList';
+import type { Message } from './chatTypes';
 import { setChatMarkdown } from '../hooks/useChatMarkdown';
 
 /** [text]'s runs as `[i a]waves`, the desktop test's notation. */
@@ -104,6 +107,88 @@ describe('a message and the switch', () => {
     expect(bubble().textContent).toBe('waves and grins');
     expect(bubble().querySelector('.md-i.md-act')?.textContent).toBe('waves');
     expect(bubble().querySelector('.md-b.md-act')?.textContent).toBe('grins');
+  });
+
+  describe('a --- line, as on the desktop', () => {
+    const scene = 'She left.\n---\nShe came back.';
+    const ruleIn = () => bubble().querySelectorAll('.chat-rule hr').length;
+    const label = () => bubble().querySelector('.chat-rule-label')?.textContent;
+    const show = (text: string, timePassed?: string) =>
+      render(<div className="bubble ai"><MessageContent text={text} timePassed={timePassed} /></div>);
+
+    it('only a line of its own counts', () => {
+      const hasRule = (t: string) => [...t.matchAll(CHAT_RULE_RE)].length > 0;
+      for (const t of ['---', '-----', '  ---  ', 'a\n---\nb', 'a\r\n---\r\nb']) expect(hasRule(t), t).toBe(true);
+      for (const t of ['--', 'a --- b', '--- wait', 'wait ---', '- - -']) expect(hasRule(t), t).toBe(false);
+    });
+
+    it('says how long passed, or nothing', () => {
+      expect(chatRuleLabel('3 hr')).toBe('3 hr later');
+      expect(chatRuleLabel('2 hr 5 min')).toBe('2 hr 5 min later');
+      expect(chatRuleLabel('Next morning')).toBe('Next morning');
+      expect(chatRuleLabel('same moment')).toBeNull();
+      expect(chatRuleLabel('')).toBeNull();
+      expect(chatRuleLabel(undefined)).toBeNull();
+    });
+
+    it('draws a line in place of the marks', async () => {
+      await show(scene);
+      expect(ruleIn()).toBe(1);
+      expect(bubble().textContent).toBe('She left.She came back.');
+      expect(label()).toBeUndefined();
+    });
+
+    it('says how much time passed under it', async () => {
+      await show(scene, '3 hr');
+      expect(label()).toBe('3 hr later');
+    });
+
+    it('a real message in the list says what its clock chip says', async () => {
+      const noop = vi.fn();
+      await render(
+        <ChatMessageList
+          messages={[{ index: 0, sender: 'Mira', isUser: false, text: scene, chips: { timePassed: '3 hr' } } as Message]}
+          castById={new Map()}
+          multiCast={false}
+          lastIndex={0}
+          busy={false}
+          canSpeak={false}
+          onBeginEdit={noop}
+          onSwipe={noop}
+          onRegenerate={noop}
+          onContinue={noop}
+          onFork={noop}
+          onDelete={noop}
+          onReprocess={noop}
+          onRevert={noop}
+          streaming=""
+          followStreamingReplies
+          genStatus={null}
+          scrollRef={createRef<HTMLDivElement>()}
+          sessionId="s1"
+        />,
+      );
+      expect(container.querySelector('.chat-rule-label')?.textContent).toBe('3 hr later');
+    });
+
+    it('two lines cannot say how the time divides', async () => {
+      await show('One.\n---\nTwo.\n---\nThree.', '3 hr');
+      expect(ruleIn()).toBe(2);
+      expect(label()).toBeUndefined();
+    });
+
+    it('dashes inside a sentence stay as typed', async () => {
+      await show('She left --- or did she?');
+      expect(ruleIn()).toBe(0);
+      expect(bubble().textContent).toBe('She left --- or did she?');
+    });
+
+    it('switched off, shows the --- as written', async () => {
+      get.mockResolvedValue({ chatMarkdown: false });
+      await show(scene, '3 hr');
+      expect(ruleIn()).toBe(0);
+      expect(bubble().textContent).toBe(scene);
+    });
   });
 
   it('follows the desktop when the app says it is off', async () => {

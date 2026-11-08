@@ -26,7 +26,10 @@ import 'package:front_porch_ai/services/storage/settings/user_bubble_dialogue.da
 import 'package:front_porch_ai/ui/chat_components/chat_find_controller.dart';
 import 'package:front_porch_ai/ui/theme/theme.dart';
 import 'package:front_porch_ai/ui/widgets/widgets.dart';
+import 'package:front_porch_ai/utils/utils.dart'
+    show chatRuleLabel, chatRuleLine;
 import 'external_image_widget.dart';
+import 'selectable_bubble_body.dart';
 
 /// Applies a font family to a base TextStyle dynamically.
 /// Uses Google Fonts for web-hosted fonts, otherwise applies system fonts directly.
@@ -112,6 +115,9 @@ class StyledChatMessage extends StatefulWidget {
   /// a chat theme's AI text can be white. Dark mode keeps the chat theme's.
   final bool onPage;
 
+  /// The message's `time_passed` chip, for what a `---` line says under it.
+  final String? timePassed;
+
   const StyledChatMessage({
     super.key,
     required this.text,
@@ -123,6 +129,7 @@ class StyledChatMessage extends StatefulWidget {
     this.themeOverrides,
     this.find,
     this.onPage = false,
+    this.timePassed,
   });
 
   @override
@@ -139,6 +146,8 @@ class _StyledChatMessageState extends State<StyledChatMessage> {
   >
   _tokenCache = {};
   final Map<String, List<ChatMarkdownRun>> _runCache = {};
+  final Map<String, List<RegExpMatch>> _ruleCache = {};
+  int _ruleCount = 0;
 
   /// Settings → Appearance → Show markdown formatting, as of this build.
   bool _markdown = true;
@@ -270,12 +279,14 @@ class _StyledChatMessageState extends State<StyledChatMessage> {
       _parseSource = text;
       _tokenCache.clear();
       _runCache.clear();
+      _ruleCache.clear();
       _imageMatches = _markdownImageRegex.allMatches(text).toList();
+      _ruleCount = chatRuleLine.allMatches(text).length;
     }
     final imageMatches = _imageMatches!;
     if (imageMatches.isEmpty) {
       // No images — use existing fast path
-      return _buildStyledText(text, 0, readingScaler, findSplit);
+      return _buildBlocks(text, 0, readingScaler, findSplit);
     }
 
     // Split text into segments: [text, image, text, image, text]
@@ -287,9 +298,7 @@ class _StyledChatMessageState extends State<StyledChatMessage> {
       if (match.start > lastEnd) {
         final (textBefore, at) = _trimmed(text, lastEnd, match.start);
         if (textBefore.isNotEmpty) {
-          widgets.add(
-            _buildStyledText(textBefore, at, readingScaler, findSplit),
-          );
+          widgets.add(_buildBlocks(textBefore, at, readingScaler, findSplit));
         }
       }
 
@@ -313,7 +322,7 @@ class _StyledChatMessageState extends State<StyledChatMessage> {
     if (lastEnd < text.length) {
       final (textAfter, at) = _trimmed(text, lastEnd, text.length);
       if (textAfter.isNotEmpty) {
-        widgets.add(_buildStyledText(textAfter, at, readingScaler, findSplit));
+        widgets.add(_buildBlocks(textAfter, at, readingScaler, findSplit));
       }
     }
 
@@ -329,6 +338,81 @@ class _StyledChatMessageState extends State<StyledChatMessage> {
     final raw = text.substring(start, end);
     final lead = raw.length - raw.trimLeft().length;
     return (raw.trim(), start + lead);
+  }
+
+  /// [segment] with its `---` lines drawn. With the formatting switch off
+  /// the message shows as written, `---` included.
+  Widget _buildBlocks(
+    String segment,
+    int segmentOffset,
+    TextScaler readingScaler,
+    FindLeafSplit findSplit,
+  ) {
+    final rules = _markdown
+        ? _ruleCache.putIfAbsent(
+            segment,
+            () => chatRuleLine.allMatches(segment).toList(),
+          )
+        : const <RegExpMatch>[];
+    if (rules.isEmpty) {
+      return _buildStyledText(segment, segmentOffset, readingScaler, findSplit);
+    }
+    // The chip is the whole reply's time; with two lines there is no telling
+    // how it divides between them.
+    final label = _ruleCount == 1 ? chatRuleLabel(widget.timePassed) : null;
+    final blocks = <Widget>[];
+    void addText(int start, int end) {
+      final (piece, at) = _trimmed(segment, start, end);
+      if (piece.isEmpty) return;
+      blocks.add(
+        _buildStyledText(piece, segmentOffset + at, readingScaler, findSplit),
+      );
+    }
+
+    var last = 0;
+    for (final rule in rules) {
+      addText(last, rule.start);
+      blocks.add(_rule(label, readingScaler));
+      last = rule.end;
+    }
+    addText(last, segment.length);
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: blocks,
+    );
+  }
+
+  /// A line across the message, and how much time passed under it when the
+  /// story clock knows.
+  Widget _rule(String? label, TextScaler readingScaler) {
+    final ink = _plainStyle?.color ?? AppColors.textSecondary(context);
+    return Unselectable(
+      child: Padding(
+        padding: const EdgeInsets.symmetric(vertical: 10),
+        child: Column(
+          children: [
+            Divider(
+              height: 1,
+              thickness: 1,
+              color: ink.withValues(alpha: 0.35),
+            ),
+            if (label != null) ...[
+              const SizedBox(height: 4),
+              Text(
+                label,
+                textAlign: TextAlign.center,
+                textScaler: readingScaler,
+                style: _plainStyle?.copyWith(
+                  fontSize: 12,
+                  fontStyle: FontStyle.italic,
+                  color: ink.withValues(alpha: 0.7),
+                ),
+              ),
+            ],
+          ],
+        ),
+      ),
+    );
   }
 
   Widget _buildStyledText(

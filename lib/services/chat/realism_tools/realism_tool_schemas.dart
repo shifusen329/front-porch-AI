@@ -250,7 +250,8 @@ final List<Map<String, dynamic>> kNeedsImpactEvalTools = [
 final Map<String, Map<String, dynamic>> _sceneTimeFields = {
   'minutes_elapsed': _intField(
     'In-story minutes the latest completed exchange took (1-180). Never 0 '
-    'for a finished spoken reply; use continuous_instant for the same moment.',
+    'for a finished spoken reply; use continuous_instant for the same moment. '
+    'A line of only --- is a jump in time: at least 30.',
   ),
   'continuous_instant': {
     'type': 'boolean',

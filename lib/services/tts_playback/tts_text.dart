@@ -69,6 +69,7 @@ String sanitizeTtsText(
   result = result.replaceAll(RegExp(r'\[OOC:.*?\]', caseSensitive: false), '');
   result = result.replaceAll(RegExp(r'\*'), '');
   result = result.replaceAll(RegExp(r'#{1,6}\s'), '');
+  result = result.replaceAll(chatRuleLine, ' ');
   result = result.replaceAll(RegExp(r'[_~`]'), '');
   result = result.replaceAllMapped(
     RegExp(r'\[([^\]]+)\]\([^\)]+\)'),

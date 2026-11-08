@@ -15,7 +15,7 @@
 
 import { memo, useEffect, useState, type ReactNode } from 'react';
 import { renderRpInline } from './rpText';
-import { renderChatMarkdown } from './chatMarkdown';
+import { CHAT_RULE_RE, chatRuleLabel, renderChatMarkdown } from './chatMarkdown';
 import { useChatMarkdown } from '../hooks/useChatMarkdown';
 import { markRanges, type FindSurface } from './chatSearch';
 
@@ -74,6 +74,16 @@ function ExternalChatImage({ url, alt }: { url: string; alt: string }) {
   );
 }
 
+/** A `---` line, and how much time passed under it when the clock knows. */
+function ChatRule({ label }: { label: string | null }) {
+  return (
+    <div className="chat-rule">
+      <hr />
+      {label && <span className="chat-rule-label">{label}</span>}
+    </div>
+  );
+}
+
 // Memoised: the chat refreshes its whole state on every WS event (token / done /
 // chat_updated / realism processing), which re-renders the message list. Skipping
 // re-render for messages whose text is unchanged stops the transcript re-parsing
@@ -86,10 +96,12 @@ function MessageContentImpl({
   text,
   find,
   msgIndex,
+  timePassed,
 }: {
   text: string;
   find?: FindSurface | null;
   msgIndex?: number;
+  timePassed?: string;
 }) {
   const hits = find && msgIndex != null ? find.byMessage.get(msgIndex) : undefined;
   const active = find?.active;
@@ -106,6 +118,30 @@ function MessageContentImpl({
       ? renderChatMarkdown(part, key, mark, offset)
       : [<span key={key} className="md-off">{renderRpInline(part, key, false, mark, offset)}</span>];
 
+  // With the formatting switch off the message shows as written, `---` included.
+  const ruleCount = markdown ? [...text.matchAll(CHAT_RULE_RE)].length : 0;
+  // The chip is the whole reply's time; with two lines there is no telling
+  // how it divides between them.
+  const ruleLabel = ruleCount === 1 ? chatRuleLabel(timePassed) : null;
+  const blocks = (part: string, key: string, offset: number): ReactNode[] => {
+    if (!ruleCount) return inline(part, key, offset);
+    const out: ReactNode[] = [];
+    let at = 0;
+    const addText = (end: number) => {
+      const raw = part.slice(at, end);
+      const body = raw.trim();
+      if (body) out.push(...inline(body, `${key}-${at}`, offset + at + raw.indexOf(body)));
+    };
+    for (const m of part.matchAll(CHAT_RULE_RE)) {
+      const start = m.index ?? 0;
+      addText(start);
+      out.push(<ChatRule key={`${key}-r${start}`} label={ruleLabel} />);
+      at = start + m[0].length;
+    }
+    addText(part.length);
+    return out;
+  };
+
   const parts: ReactNode[] = [];
   let last = 0;
   let seg = 0;
@@ -113,7 +149,7 @@ function MessageContentImpl({
   IMAGE_RE.lastIndex = 0;
   while ((match = IMAGE_RE.exec(text)) !== null) {
     if (match.index > last) {
-      parts.push(...inline(text.slice(last, match.index), `t${seg++}`, last));
+      parts.push(...blocks(text.slice(last, match.index), `t${seg++}`, last));
     }
     const alt = match[1] || 'image';
     const url = match[2];
@@ -122,7 +158,7 @@ function MessageContentImpl({
     );
     last = match.index + match[0].length;
   }
-  if (last < text.length) parts.push(...inline(text.slice(last), `t${seg++}`, last));
+  if (last < text.length) parts.push(...blocks(text.slice(last), `t${seg++}`, last));
 
   return (
     <>

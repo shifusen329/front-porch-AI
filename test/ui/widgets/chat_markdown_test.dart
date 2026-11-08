@@ -19,6 +19,7 @@ import 'package:shelf/shelf.dart' as shelf;
 import 'package:shelf_router/shelf_router.dart';
 
 import 'package:front_porch_ai/database/database.dart';
+import 'package:front_porch_ai/models/models.dart' show ChatMessage;
 import 'package:front_porch_ai/services/services.dart';
 import 'package:front_porch_ai/services/web/auth/auth_service.dart';
 import 'package:front_porch_ai/services/web/facade/facades.dart';
@@ -26,7 +27,12 @@ import 'package:front_porch_ai/services/web/routes/routes.dart';
 import 'package:front_porch_ai/services/web/web_server_deps.dart';
 import 'package:front_porch_ai/ui/chat_components/chat_components.dart';
 import 'package:front_porch_ai/ui/settings/tabs/appearance_tab/chat_appearance_section.dart';
+import 'package:front_porch_ai/ui/theme/reading_size.dart';
 import 'package:front_porch_ai/ui/widgets/widgets.dart';
+import 'package:front_porch_ai/utils/utils.dart'
+    show chatRuleLabel, chatRuleLine;
+import 'package:front_porch_ai/services/tts_playback/tts_text.dart'
+    show sanitizeTtsText;
 
 import '../../golden/support/creator_test_support.dart';
 import '../../golden/support/fakes.dart';
@@ -138,6 +144,195 @@ void main() {
       );
       await tester.pump();
       expect(_plainOf(tester), '*waves* and **grins**');
+    });
+  });
+
+  // A line of only `---`: a line across the message, and a scene break for
+  // the story clock (time_service_test.dart). The phone web app's twin is
+  // chatMarkdown.test.tsx.
+  group('a --- line', () {
+    final rule = find.byType(Divider);
+    late StorageService storage;
+
+    Future<void> pump(
+      WidgetTester tester,
+      String text, {
+      String? timePassed,
+      FindLeafState? hits,
+      double width = 400,
+    }) async {
+      await tester.runAsync(() async {
+        SharedPreferences.setMockInitialValues({});
+        storage = StorageService();
+        await storage.initialized;
+      });
+      await tester.pumpWidget(
+        ChangeNotifierProvider<StorageService>.value(
+          value: storage,
+          child: MaterialApp(
+            home: Scaffold(
+              body: Align(
+                alignment: Alignment.topLeft,
+                child: SizedBox(
+                  width: width,
+                  child: StyledChatMessage(
+                    text: text,
+                    isUser: false,
+                    timePassed: timePassed,
+                    find: hits,
+                  ),
+                ),
+              ),
+            ),
+          ),
+        ),
+      );
+    }
+
+    String shown(WidgetTester tester) => tester
+        .widgetList<RichText>(find.byType(RichText))
+        .map((r) => r.text.toPlainText())
+        .join(' | ');
+
+    test('only a line of its own counts', () {
+      for (final text in [
+        '---',
+        '-----',
+        '  ---  ',
+        'a\n---\nb',
+        'a\r\n---\r\nb',
+      ]) {
+        expect(chatRuleLine.hasMatch(text), isTrue, reason: text);
+      }
+      for (final text in ['--', 'a --- b', '--- wait', 'wait ---', '- - -']) {
+        expect(chatRuleLine.hasMatch(text), isFalse, reason: text);
+      }
+    });
+
+    test('says how long passed, or nothing', () {
+      expect(chatRuleLabel('3 hr'), '3 hr later');
+      expect(chatRuleLabel('2 hr 5 min'), '2 hr 5 min later');
+      expect(chatRuleLabel('Next morning'), 'Next morning');
+      expect(chatRuleLabel('same moment'), isNull);
+      expect(chatRuleLabel(''), isNull);
+      expect(chatRuleLabel(null), isNull);
+    });
+
+    test('is not read aloud', () {
+      expect(
+        sanitizeTtsText(
+          'She left.\n---\nShe came back.',
+          replaceCurlyQuotes: false,
+          ignoreAsterisks: false,
+          narrateQuotedOnly: false,
+        ),
+        'She left. She came back.',
+      );
+    });
+
+    testWidgets('draws a line across the message in place of the marks', (
+      tester,
+    ) async {
+      await pump(tester, 'She left.\n---\nShe came back.');
+      expect(rule, findsOneWidget);
+      expect(shown(tester), 'She left. | She came back.');
+      expect(tester.getSize(rule).width, 400);
+      expect(tester.takeException(), isNull);
+    });
+
+    testWidgets('says how much time passed under it', (tester) async {
+      await pump(tester, 'She left.\n---\nShe came back.', timePassed: '3 hr');
+      expect(find.text('3 hr later'), findsOneWidget);
+    });
+
+    testWidgets('a real reply bubble says what its clock chip says', (
+      tester,
+    ) async {
+      await pump(tester, '');
+      await tester.pumpWidget(
+        ChangeNotifierProvider<StorageService>.value(
+          value: storage,
+          child: MaterialApp(
+            home: Scaffold(
+              body: MessageBubble(
+                message: ChatMessage(
+                  text: 'She left.\n---\nShe came back.',
+                  sender: 'Mira',
+                  isUser: false,
+                  metadata: {'time_passed': '3 hr'},
+                ),
+                index: 1,
+              ),
+            ),
+          ),
+        ),
+      );
+      expect(rule, findsOneWidget);
+      expect(find.text('3 hr later'), findsOneWidget);
+    });
+
+    testWidgets('says nothing until the clock has an answer', (tester) async {
+      await pump(tester, 'She left.\n---\nShe came back.');
+      expect(shown(tester), isNot(contains('later')));
+    });
+
+    testWidgets('two lines cannot say how the time divides', (tester) async {
+      await pump(tester, 'One.\n---\nTwo.\n---\nThree.', timePassed: '3 hr');
+      expect(rule, findsNWidgets(2));
+      expect(shown(tester), 'One. | Two. | Three.');
+    });
+
+    testWidgets('dashes inside a sentence stay as typed', (tester) async {
+      await pump(tester, 'She left --- or did she?');
+      expect(rule, findsNothing);
+      expect(shown(tester), 'She left --- or did she?');
+    });
+
+    testWidgets('switched off, shows the --- as written', (tester) async {
+      await pump(tester, 'She left.\n---\nShe came back.', timePassed: '3 hr');
+      await tester.runAsync(
+        () => storage.expressionSettings.setChatMarkdown(false),
+      );
+      await tester.pump();
+      expect(rule, findsNothing);
+      expect(shown(tester), 'She left.\n---\nShe came back.');
+    });
+
+    testWidgets('find lights the right words after the line', (tester) async {
+      const text = 'She left.\n---\nShe came back.';
+      final at = text.indexOf('came');
+      await pump(
+        tester,
+        text,
+        hits: FindLeafState(body: [(start: at, end: at + 4)]),
+      );
+      final lit = <String>[];
+      for (final r in tester.widgetList<RichText>(find.byType(RichText))) {
+        r.text.visitChildren((s) {
+          if (s is TextSpan && s.style?.backgroundColor != null) {
+            lit.add(s.text ?? '');
+          }
+          return true;
+        });
+      }
+      expect(lit, ['came']);
+    });
+
+    testWidgets('a long label wraps in a narrow bubble at the largest text', (
+      tester,
+    ) async {
+      await pump(
+        tester,
+        'She left.\n---\nShe came back.',
+        timePassed: '164 hr 41 min',
+        width: 90,
+      );
+      await tester.runAsync(
+        () => storage.uiSettings.setTextScale(kReadingScaleMax),
+      );
+      await tester.pump();
+      expect(tester.takeException(), isNull);
+      expect(find.text('164 hr 41 min later'), findsOneWidget);
     });
   });
 

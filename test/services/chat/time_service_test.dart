@@ -550,6 +550,31 @@ void main() {
     });
   });
 
+  // The line itself: chat_markdown_test.dart.
+  group('a --- line in the exchange', () {
+    test('the judge is told it is a scene break where time passed', () async {
+      final t = makeService();
+      seedFixed(t);
+      String? prompt;
+      await runEval(
+        t,
+        recent: 'User: hi\nNia: She left.\n---\nShe came back.',
+        fire: (p) async {
+          prompt = p;
+          return '{"minutes_elapsed": 45, "new_day": false}';
+        },
+      );
+      expect(prompt, contains('A line of only --- in that reply'));
+      expect(prompt, contains('neither is one with a --- line'));
+      expect(prompt, contains('She left.\n---\nShe came back.'));
+    });
+
+    test('the tool transport is told the same', () {
+      final minutes = kSceneTimeOnlyEvalTools.toString();
+      expect(minutes, contains('A line of only --- is a jump in time'));
+    });
+  });
+
   group('TimeService today eval', () {
     test('JSON path (one-shot text) sets todaySentence', () async {
       String? seen;

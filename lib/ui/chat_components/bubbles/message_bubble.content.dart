@@ -117,6 +117,7 @@ List<Widget> messageBubbleContentChildren(
         themeOverrides: theme.overrides,
         find: FindHighlightScope.maybeOf(context)?.leafStateFor(message),
         onPage: message.characterId == '__director__',
+        timePassed: message.activeMetadata?['time_passed'] as String?,
       ),
   ];
   return [

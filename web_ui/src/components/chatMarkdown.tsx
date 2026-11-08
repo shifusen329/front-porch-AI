@@ -32,6 +32,20 @@ const PASSES: [RegExp, number, number][] = [
   [/(?<!\w)_(?!\s)[^_\n]+?(?<!\s)_(?!\w)/g, 1, ITALIC],
 ];
 
+/**
+ * A `---` line: three or more hyphens alone on their line. A message draws it
+ * as a horizontal line, and the story clock's judge reads it as a scene break.
+ * The desktop's twin is lib/utils/chat_rule.dart; keep the two the same.
+ */
+export const CHAT_RULE_RE = /^[ \t]*-{3,}[ \t\r]*$/gm;
+
+/** "3 hr later" / "Next morning" from the message's time chip; null when there is nothing to say. */
+export function chatRuleLabel(timePassed?: string): string | null {
+  const passed = timePassed?.trim() ?? '';
+  if (!passed || passed === 'same moment') return null;
+  return /^\d/.test(passed) ? `${passed} later` : passed;
+}
+
 export interface MarkdownRun {
   start: number;
   end: number;
