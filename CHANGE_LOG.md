@@ -3,6 +3,66 @@
 Changes on the `dev` branch, newest first. Each entry names the commit that
 carries it; `git log` has the full detail.
 
+## 2026-11-08 17:51:42 -0600 (CST)
+
+On the `dev` branch. This is 1.1.7.
+
+### Added
+
+- **A line of only `---` draws across the message and means time passed**
+  (`c1c9be94`), on the desktop, Android and the phone web app.
+  - Three or more hyphens alone on a line draw a horizontal line in the
+    bubble. Dashes inside a sentence stay as typed, and so does the line
+    with **Show markdown formatting** off. Speech doesn't read it.
+  - The story clock's judge is told it is a jump in time: at least 30
+    minutes, more when the text after the line shows more.
+  - Under the line, in small italics, is how long passed once that reply's
+    clock has answered ("3 hr later", "Next morning"). A message with two
+    lines shows no label, since one time can't be split between them.
+
+### Changed
+
+- **A reply's speech is requested as soon as its words are final**
+  (`7526ba1a`). It used to wait for the user's own line to finish playing
+  and for every check after the reply; one logged turn waited 14 seconds.
+  - It still plays after the user's own line and doesn't cut it off. If the
+    audio isn't back when that line ends, the usual generating indicator
+    shows until it arrives.
+  - Lines waiting their turn play in the order they came. A Stop, a new
+    message or a Speak button drops them and deletes their unused audio.
+  - Director auto-chat now waits for a character to finish talking before
+    the next one starts, as it was meant to. It usually didn't before.
+
+### Fixed
+
+- **The system prompt popup was broken on Android** (`d5a4bc7c`).
+  Starting a new chat with a card that has its own system prompt asks which
+  prompt to use. On an upright phone the three choices hit a layout error
+  and an error box showed in their place, and the bottom row ran off the
+  right edge and crushed **Remember my choice**.
+  - The choices now stack. **Remember my choice** has its own line above
+    the two buttons, and the title scrolls with the choices so **Start
+    chat** stays on screen, up to double text size.
+  - The desktop looks the same, except that a window under 560 tall scrolls
+    the title too, and one under 632 wide gets the phone layout. The phone
+    web app's version of this popup already fit small screens.
+
+### Known gaps
+
+- The popup was checked in the test suites at seven screen sizes, not yet
+  on a phone or the Android emulator. Its prompt text boxes scroll on their
+  own, so a swipe that starts on one moves that text, not the popup.
+- None of the 244 replies saved in the library at the time had a `---`
+  line, and models aren't told to write one, so for now it appears when
+  you type it.
+- The judge doesn't always keep the 30-minute minimum: a real vLLM model
+  gave 5 to 45 minutes for a bare `---`, against mostly 2 to 5 without one.
+  The clock also moves at most 180 minutes per reply unless the text states
+  a skip outright. A `---` added by editing isn't judged, as with any edit.
+- The `---` line and the earlier speech request were checked in the test
+  suites, and the clock wording against a real model, not yet by hand in
+  the app.
+
 ## 2026-11-01 17:13:37 -0600 (CST)
 
 On the `dev` branch. This is 1.1.6.
