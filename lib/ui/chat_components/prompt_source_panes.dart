@@ -228,21 +228,23 @@ class PromptResolvedPreview extends StatelessWidget {
             color: AppColors.cardOf(context),
             child: Row(
               children: [
-                Expanded(
-                  child: Text(
-                    'What gets sent',
-                    style: TextStyle(
-                      fontSize: 12,
-                      fontWeight: FontWeight.bold,
-                      color: AppColors.textSecondary(context),
-                    ),
+                Text(
+                  'What gets sent',
+                  style: TextStyle(
+                    fontSize: 12,
+                    fontWeight: FontWeight.bold,
+                    color: AppColors.textSecondary(context),
                   ),
                 ),
-                Text(
-                  modeLabel,
-                  style: TextStyle(
-                    fontSize: 11,
-                    color: AppColors.textTertiary(context),
+                const SizedBox(width: 8),
+                Expanded(
+                  child: Text(
+                    modeLabel,
+                    textAlign: TextAlign.end,
+                    style: TextStyle(
+                      fontSize: 11,
+                      color: AppColors.textTertiary(context),
+                    ),
                   ),
                 ),
               ],

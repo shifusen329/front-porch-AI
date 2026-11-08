@@ -93,6 +93,13 @@ class PromptSourcePickerDialog extends StatefulWidget {
 }
 
 class _PromptSourcePickerDialogState extends State<PromptSourcePickerDialog> {
+  /// The screen width below which the presets stack (a row of three needs
+  /// 560 inside the dialog's inset and padding); the footer stacks with them.
+  static const _stackBelow = 632.0;
+
+  /// A screen shorter than this has no room to pin the title over the body.
+  static const _pinHeadFrom = 560.0;
+
   PromptPreset _preset = PromptPreset.cardAmendments;
   bool _remember = false;
   final ScrollController _cardScroll = ScrollController();
@@ -121,7 +128,12 @@ class _PromptSourcePickerDialogState extends State<PromptSourcePickerDialog> {
 
   @override
   Widget build(BuildContext context) {
-    final maxHeight = MediaQuery.sizeOf(context).height * 0.85;
+    final screen = MediaQuery.sizeOf(context);
+    final maxHeight = screen.height * 0.85;
+    final narrow = screen.width < _stackBelow;
+    // On a phone the title scrolls with the choices, or it and the footer
+    // can leave no room for them.
+    final pinHead = !narrow && screen.height >= _pinHeadFrom;
     return Dialog(
       key: const ValueKey('prompt-source-dialog'),
       backgroundColor: AppColors.surfaceOf(context),
@@ -138,35 +150,48 @@ class _PromptSourcePickerDialogState extends State<PromptSourcePickerDialog> {
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              _head(context),
+              if (pinHead) _head(context),
               Flexible(
                 child: SingleChildScrollView(
-                  padding: const EdgeInsets.fromLTRB(20, 16, 20, 16),
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: [
-                      _segmented(context),
-                      const SizedBox(height: 14),
-                      PromptSourcePanes(
-                        cardPrompt: widget.cardPrompt,
-                        userPrompt: widget.userPrompt,
-                        usesCard: _preset.usesCard,
-                        cardController: _cardScroll,
-                        userController: _userScroll,
-                      ),
-                      const SizedBox(height: 14),
-                      PromptResolvedPreview(
-                        base: _base,
-                        baseName: _baseName,
-                        amendment: widget.amendment,
-                        usesAmendments: _preset.usesAmendments,
-                        approxTokens: _approxTokens,
+                      if (!pinHead) _head(context),
+                      Padding(
+                        padding: EdgeInsets.fromLTRB(
+                          20,
+                          pinHead ? 16 : 0,
+                          20,
+                          16,
+                        ),
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.stretch,
+                          children: [
+                            _segmented(context, stacked: narrow),
+                            const SizedBox(height: 14),
+                            PromptSourcePanes(
+                              cardPrompt: widget.cardPrompt,
+                              userPrompt: widget.userPrompt,
+                              usesCard: _preset.usesCard,
+                              cardController: _cardScroll,
+                              userController: _userScroll,
+                            ),
+                            const SizedBox(height: 14),
+                            PromptResolvedPreview(
+                              base: _base,
+                              baseName: _baseName,
+                              amendment: widget.amendment,
+                              usesAmendments: _preset.usesAmendments,
+                              approxTokens: _approxTokens,
+                            ),
+                          ],
+                        ),
                       ),
                     ],
                   ),
                 ),
               ),
-              _footer(context),
+              _footer(context, stacked: narrow),
             ],
           ),
         ),
@@ -214,78 +239,128 @@ class _PromptSourcePickerDialogState extends State<PromptSourcePickerDialog> {
     );
   }
 
-  Widget _segmented(BuildContext context) {
-    return LayoutBuilder(
-      builder: (context, constraints) {
-        final stacked = constraints.maxWidth < 560;
-        final buttons = PromptPreset.values.map((preset) {
-          final on = preset == _preset;
-          return Expanded(
-            child: InkWell(
-              borderRadius: BorderRadius.circular(8),
-              onTap: () => setState(() => _preset = preset),
-              child: Container(
-                padding: const EdgeInsets.symmetric(
-                  horizontal: 10,
-                  vertical: 9,
-                ),
-                decoration: BoxDecoration(
-                  color: on
-                      ? AppColors.surfaceContainerOf(context)
-                      : AppColors.backgroundOf(context),
-                  border: Border.all(
-                    color: on
-                        ? AppColors.porchTerracottaOf(context)
-                        : AppColors.borderOf(context),
-                  ),
-                  borderRadius: BorderRadius.circular(8),
-                ),
-                child: Column(
-                  children: [
-                    Text(
-                      preset.label,
-                      textAlign: TextAlign.center,
-                      style: TextStyle(
-                        fontSize: 12.5,
-                        fontWeight: FontWeight.w600,
-                        color: on
-                            ? AppColors.porchTerracottaOf(context)
-                            : AppColors.textSecondary(context),
-                      ),
-                    ),
-                    const SizedBox(height: 2),
-                    Text(
-                      preset.sub,
-                      textAlign: TextAlign.center,
-                      style: TextStyle(
-                        fontSize: 10.5,
-                        color: on
-                            ? AppColors.textSecondary(context)
-                            : AppColors.textTertiary(context),
-                      ),
-                    ),
-                  ],
-                ),
+  Widget _segmented(BuildContext context, {required bool stacked}) {
+    final buttons = [
+      for (final preset in PromptPreset.values) _presetButton(context, preset),
+    ];
+    return stacked
+        ? Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              for (final b in buttons) ...[
+                b,
+                if (b != buttons.last) const SizedBox(height: 6),
+              ],
+            ],
+          )
+        : Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              for (final b in buttons) ...[
+                Expanded(child: b),
+                if (b != buttons.last) const SizedBox(width: 6),
+              ],
+            ],
+          );
+  }
+
+  Widget _presetButton(BuildContext context, PromptPreset preset) {
+    final on = preset == _preset;
+    return InkWell(
+      borderRadius: BorderRadius.circular(8),
+      onTap: () => setState(() => _preset = preset),
+      child: Container(
+        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 9),
+        decoration: BoxDecoration(
+          color: on
+              ? AppColors.surfaceContainerOf(context)
+              : AppColors.backgroundOf(context),
+          border: Border.all(
+            color: on
+                ? AppColors.porchTerracottaOf(context)
+                : AppColors.borderOf(context),
+          ),
+          borderRadius: BorderRadius.circular(8),
+        ),
+        child: Column(
+          children: [
+            Text(
+              preset.label,
+              textAlign: TextAlign.center,
+              style: TextStyle(
+                fontSize: 12.5,
+                fontWeight: FontWeight.w600,
+                color: on
+                    ? AppColors.porchTerracottaOf(context)
+                    : AppColors.textSecondary(context),
               ),
             ),
-          );
-        }).toList();
-        return stacked
-            ? Column(children: buttons)
-            : Row(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  for (final b in buttons) ...[
-                    b,
-                    if (b != buttons.last) const SizedBox(width: 6),
-                  ],
-                ],
-              );
-      },
+            const SizedBox(height: 2),
+            Text(
+              preset.sub,
+              textAlign: TextAlign.center,
+              style: TextStyle(
+                fontSize: 10.5,
+                color: on
+                    ? AppColors.textSecondary(context)
+                    : AppColors.textTertiary(context),
+              ),
+            ),
+          ],
+        ),
+      ),
     );
   }
 
-  Widget _footer(BuildContext context) {
+  Widget _footer(BuildContext context, {required bool stacked}) {
+    final remember = InkWell(
+      onTap: () => setState(() => _remember = !_remember),
+      child: Row(
+        children: [
+          Checkbox(
+            value: _remember,
+            onChanged: (v) => setState(() => _remember = v ?? false),
+          ),
+          Expanded(
+            child: Text(
+              'Remember my choice for ${widget.characterName}',
+              style: TextStyle(
+                fontSize: 12,
+                color: AppColors.textSecondary(context),
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+    final askEveryChat = OutlinedButton(
+      onPressed: () => _pop(
+        PromptSourceChoice(
+          preset: _preset,
+          remember: false,
+          askEveryChat: true,
+        ),
+      ),
+      style: OutlinedButton.styleFrom(
+        foregroundColor: AppColors.textSecondary(context),
+        side: BorderSide(color: AppColors.borderOf(context)),
+      ),
+      child: const Text('Ask me every chat'),
+    );
+    final startChat = FilledButton(
+      onPressed: () => _pop(
+        PromptSourceChoice(
+          preset: _preset,
+          remember: _remember,
+          askEveryChat: false,
+        ),
+      ),
+      style: FilledButton.styleFrom(
+        backgroundColor: AppColors.porchAmberOf(context),
+        foregroundColor: AppColors.onAccentOf(context),
+      ),
+      child: const Text('Start chat'),
+    );
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 12),
       decoration: BoxDecoration(
@@ -293,61 +368,28 @@ class _PromptSourcePickerDialogState extends State<PromptSourcePickerDialog> {
         border: Border(top: BorderSide(color: AppColors.borderOf(context))),
         borderRadius: const BorderRadius.vertical(bottom: Radius.circular(13)),
       ),
-      child: Row(
-        children: [
-          Expanded(
-            child: InkWell(
-              onTap: () => setState(() => _remember = !_remember),
-              child: Row(
-                children: [
-                  Checkbox(
-                    value: _remember,
-                    onChanged: (v) => setState(() => _remember = v ?? false),
-                  ),
-                  Expanded(
-                    child: Text(
-                      'Remember my choice for ${widget.characterName}',
-                      style: TextStyle(
-                        fontSize: 12,
-                        color: AppColors.textSecondary(context),
-                      ),
-                    ),
-                  ),
-                ],
-              ),
+      child: stacked
+          ? Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                remember,
+                const SizedBox(height: 4),
+                Wrap(
+                  alignment: WrapAlignment.end,
+                  spacing: 12,
+                  runSpacing: 8,
+                  children: [askEveryChat, startChat],
+                ),
+              ],
+            )
+          : Row(
+              children: [
+                Expanded(child: remember),
+                askEveryChat,
+                const SizedBox(width: 12),
+                startChat,
+              ],
             ),
-          ),
-          OutlinedButton(
-            onPressed: () => _pop(
-              PromptSourceChoice(
-                preset: _preset,
-                remember: false,
-                askEveryChat: true,
-              ),
-            ),
-            style: OutlinedButton.styleFrom(
-              foregroundColor: AppColors.textSecondary(context),
-              side: BorderSide(color: AppColors.borderOf(context)),
-            ),
-            child: const Text('Ask me every chat'),
-          ),
-          const SizedBox(width: 12),
-          FilledButton(
-            onPressed: () => _pop(
-              PromptSourceChoice(
-                preset: _preset,
-                remember: _remember,
-                askEveryChat: false,
-              ),
-            ),
-            style: FilledButton.styleFrom(
-              backgroundColor: AppColors.porchAmberOf(context),
-              foregroundColor: AppColors.onAccentOf(context),
-            ),
-            child: const Text('Start chat'),
-          ),
-        ],
-      ),
     );
   }
 }

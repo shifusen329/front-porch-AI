@@ -371,6 +371,78 @@ void main() {
     },
   );
 
+  // The same dialog Android shows; main.dart lets a phone's text setting go
+  // up to double.
+  for (final (where, size, textScale) in const [
+    ('an upright phone', Size(412, 915), 1.0),
+    ('a small phone', Size(360, 640), 1.0),
+    ('a small phone at double text size', Size(360, 640), 2.0),
+    ('a phone on its side', Size(915, 412), 1.0),
+    ('a phone on its side at double text size', Size(915, 412), 2.0),
+    ('a desktop window', Size(1440, 900), 1.0),
+    ('a short desktop window', Size(1440, 400), 1.0),
+  ]) {
+    testWidgets('the picker fits and answers on $where', (tester) async {
+      tester.view.physicalSize = size;
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+      await tester.pumpWidget(
+        MaterialApp(
+          builder: (context, child) => MediaQuery(
+            data: MediaQuery.of(context)
+                .copyWith(textScaler: TextScaler.linear(textScale)),
+            child: child!,
+          ),
+          home: const Scaffold(body: SizedBox.expand()),
+        ),
+      );
+      final answer = showPromptSourcePicker(
+        tester.element(find.byType(Scaffold)),
+        characterName: 'Wren',
+        cardPrompt: 'Wren tends the failing greenhouse at the edge. ' * 120,
+        userPrompt: GenerationSettings.defaultSystemPrompt,
+        amendment: 'Never speak or act for {{user}}.',
+      );
+      await tester.pumpAndSettle();
+      expect(tester.takeException(), isNull);
+
+      void expectOnScreen(Finder finder) {
+        final box = tester.getRect(finder);
+        expect(
+          box.left >= 0 &&
+              box.top >= 0 &&
+              box.right <= size.width &&
+              box.bottom <= size.height,
+          isTrue,
+          reason: '$finder is off the $size screen at $box',
+        );
+      }
+
+      expectOnScreen(find.text('Start chat'));
+      expectOnScreen(find.text('Ask me every chat'));
+      expect(
+        tester.getSize(find.text('Remember my choice for Wren')).width,
+        greaterThan(100),
+        reason: 'the Remember label was squeezed to a letter a line',
+      );
+      for (final preset in PromptPreset.values) {
+        await tester.ensureVisible(find.text(preset.label));
+        await tester.pumpAndSettle();
+        expectOnScreen(find.text(preset.label));
+      }
+
+      await tester.tap(find.text(PromptPreset.userPrompt.label));
+      await tester.pump();
+      await tester.tap(find.text('Start chat'));
+      await tester.pumpAndSettle();
+      expect(tester.takeException(), isNull);
+      final choice = await answer;
+      expect(choice?.preset, PromptPreset.userPrompt);
+      expect(choice?.remember, isFalse);
+      expect(choice?.askEveryChat, isFalse);
+    });
+  }
+
   test('an unanswered picker never lands on the next chat opened', () async {
     final storage = await seededStorage();
     final (chat, db, backend) = await openChat(storage);
