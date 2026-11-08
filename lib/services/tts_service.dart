@@ -99,25 +99,68 @@ class TtsService extends ChangeNotifier {
   /// it back seamlessly. Shows generation progress. Interrupts whatever is
   /// playing, a narration included.
   Future<void> speak(String text, {String? voiceKey, String? messageId}) {
+    _overtaken++;
     _narrations[this]?.cancel(silence: false);
     return _speaker.speak(text, voiceKey: voiceKey, messageId: messageId);
   }
 
-  /// [speak], but after whatever is playing now has finished, so a reply
-  /// does not cut off the user's own line. Gives up if Stop is pressed
-  /// while it waits.
+  /// [speak], but played after whatever is playing now has finished, so a
+  /// reply does not cut off the user's own line. The speech server is asked
+  /// at once; only the playing waits. Lines waiting play in the order they
+  /// came, and all of them give up if Stop is pressed or something else is
+  /// spoken meanwhile.
   Future<void> speakAfterCurrent(
     String text, {
     String? voiceKey,
     String? messageId,
   }) async {
-    final stops = _stops;
-    while (isSpeaking && !_disposed) {
-      await (_changed ??= Completer<void>()).future;
-      if (_stops != stops) return;
+    final overtaken = _overtaken;
+    final ahead = _lineAhead;
+    final done = Completer<void>();
+    _lineAhead = done.future;
+    final audio = isSpeaking ? _audioAhead(text, voiceKey) : null;
+    var taken = false;
+    try {
+      await ahead;
+      while (isSpeaking && !_disposed && _overtaken == overtaken) {
+        await (_changed ??= Completer<void>()).future;
+      }
+      if (_disposed || _overtaken != overtaken) return;
+      _narrations[this]?.cancel(silence: false);
+      await _speaker.speak(
+        text,
+        voiceKey: voiceKey,
+        messageId: messageId,
+        prepared: audio == null
+            ? null
+            : () {
+                taken = true;
+                return audio;
+              },
+      );
+    } finally {
+      if (!taken) {
+        unawaited(
+          audio?.then((file) {
+            if (file != null) cleanupTtsFiles([file]);
+          }),
+        );
+      }
+      if (identical(_lineAhead, done.future)) _lineAhead = null;
+      done.complete();
     }
-    if (_disposed) return;
-    await speak(text, voiceKey: voiceKey, messageId: messageId);
+  }
+
+  /// Audio for a line that must wait its turn to play. Null when it could
+  /// not be made; the line then asks the ordinary way, which can say why.
+  Future<File?> _audioAhead(String text, String? voiceKey) async {
+    debugPrint('[TtsService] Requesting the next line while this one plays');
+    try {
+      return await _headless.generateAudioFile(text, voiceKey: voiceKey);
+    } catch (e) {
+      debugPrint('[TtsService] Early request failed: $e');
+      return null;
+    }
   }
 
   /// Speak sentences as they arrive from a stream (for call mode).
@@ -365,12 +408,16 @@ class TtsService extends ChangeNotifier {
   /// Completes at the next playback state change ([speakAfterCurrent]).
   Completer<void>? _changed;
 
-  /// Counts the user's Stops ([speakAfterCurrent] gives up on one).
-  int _stops = 0;
+  /// Counts what ends a line waiting its turn in [speakAfterCurrent]: a Stop,
+  /// or a [speak] that takes over.
+  int _overtaken = 0;
+
+  /// The newest line waiting its turn, while any is.
+  Future<void>? _lineAhead;
 
   /// Stop any active speech, a narration included.
   Future<void> stop() {
-    _stops++;
+    _overtaken++;
     _narrations[this]?.cancel(silence: false);
     return _silence();
   }

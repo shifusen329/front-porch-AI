@@ -160,6 +160,20 @@ extension ChatServiceGenerationPostGen on ChatService {
       }
       _stampTokenAlts(t);
 
+      // The words are final here. Speech goes out now, not after the passes
+      // below, which can take many seconds and change none of them.
+      final finishedAt = _messages.indexOf(t.streamTarget);
+      if (finishedAt >= 0) {
+        autoPlayFinishedLine(
+          _ttsService,
+          _storageService.ttsSettings,
+          line: t.streamTarget,
+          index: finishedAt,
+          voice: voiceOf(t.streamTarget, _storageService.ttsSettings),
+          inCall: _callMode,
+        );
+      }
+
       // Turn taken = durable, before lorebook/evals.
       await _saveChat();
 
@@ -248,18 +262,6 @@ extension ChatServiceGenerationPostGen on ChatService {
       }
 
       // (Task completion check now runs pre-generation in sendMessage)
-
-      final finishedAt = _messages.indexOf(t.streamTarget);
-      if (finishedAt >= 0) {
-        autoPlayFinishedLine(
-          _ttsService,
-          _storageService.ttsSettings,
-          line: t.streamTarget,
-          index: finishedAt,
-          voice: voiceOf(t.streamTarget, _storageService.ttsSettings),
-          inCall: _callMode,
-        );
-      }
 
       // Paused while this auto-chat turn was being written: it still counts.
       if (!_autoPlayActive &&

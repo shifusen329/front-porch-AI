@@ -27,6 +27,10 @@ class SpeechServer {
   final List<({String? authorization, Map<String, dynamic> body})> requests =
       [];
 
+  /// While set, a speech request is counted and then left waiting on this,
+  /// as a busy server leaves it.
+  Future<void>? holdAnswers;
+
   static Future<SpeechServer> start({
     Set<String> voices = const {'aisha'},
   }) async {
@@ -62,6 +66,7 @@ class SpeechServer {
       authorization: request.headers.value(HttpHeaders.authorizationHeader),
       body: body,
     ));
+    await holdAnswers;
     final asked = body['model'];
     final voice = body['voice'];
     if (asked != model) {

@@ -59,8 +59,9 @@ void autoPlaySentLine(
 
 /// The model has finished [line] (at [index]). A reply or a narrator's beat
 /// follows Auto-Play; a line written for the user (impersonation, a
-/// Director user turn) follows Speak my messages. It waits for the line
-/// before it, so a reply never cuts off the user's own.
+/// Director user turn) follows Speak my messages. The speech server is asked
+/// at once; it plays after the line before it, so a reply never cuts off the
+/// user's own.
 void autoPlayFinishedLine(
   TtsService? tts,
   TtsSettings settings, {

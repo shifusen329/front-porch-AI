@@ -48,8 +48,14 @@ class TtsSpeaker {
   /// Speak the given text using the active TTS engine.
   ///
   /// Generates audio for the entire message first (buffered), then plays
-  /// it back seamlessly. Shows generation progress.
-  Future<void> speak(String text, {String? voiceKey, String? messageId}) async {
+  /// it back seamlessly. Shows generation progress. [prepared] hands over
+  /// audio already asked for ([TtsService.speakAfterCurrent]) instead.
+  Future<void> speak(
+    String text, {
+    String? voiceKey,
+    String? messageId,
+    Future<File?> Function()? prepared,
+  }) async {
     if (!_c.storage.ttsSettings.ttsEnabled) {
       print('TTS: disabled, skipping');
       return;
@@ -157,6 +163,28 @@ class TtsSpeaker {
     _c.state.notify();
 
     try {
+      if (prepared != null) {
+        final ready = await prepared();
+        if (!mine()) {
+          if (ready != null) cleanupTtsFiles([ready]);
+          return;
+        }
+        if (ready != null) {
+          _c.state.isGenerating = false;
+          _c.state.notify();
+          _c.cache.store(
+            ready,
+            messageId: messageId,
+            textHash: textHash,
+            voice: voice,
+            engine: _c.storage.ttsSettings.ttsEngine,
+            speed: speed,
+          );
+          await _c.player.play(ready);
+          return; // finally block will reset speaking state
+        }
+      }
+
       // For Kokoro, ensure model is downloaded
       if (_c.storage.ttsSettings.ttsEngine == 'kokoro') {
         final ready = await _c.activeEngine.ensureModelReady(
