@@ -115,6 +115,7 @@ extension ChatServiceReprocess on ChatService {
   }) async {
     if (_messages.isEmpty || _sceneGuest.busy) return;
     if (!await _yieldSettlingTurn()) return;
+    unawaited(_ttsService?.stop()); // the words being read are being replaced
     _memoryPassEpoch++;
     // Hold the settling flag across the WHOLE regen — the realism revert +
     // eval replay before generation and the swipe-merge after it both run

@@ -31,7 +31,7 @@ import 'message_voice.dart';
 
 /// The user has sent [line] (at [index]): any narration ends, since they
 /// have moved on, and with Speak my messages on the line is read in their
-/// voice, cutting off an older reply still being read.
+/// voice, after a reply still being read rather than over it.
 void autoPlaySentLine(
   TtsService? tts,
   TtsSettings settings, {
@@ -49,7 +49,7 @@ void autoPlaySentLine(
     return;
   }
   unawaited(
-    tts.speak(
+    tts.speakAfterCurrent(
       line.displayText,
       voiceKey: voice.voiceKey,
       messageId: 'msg_$index',

@@ -17,8 +17,11 @@
 // along with Front Porch AI. If not, see <https://www.gnu.org/licenses/>.
 
 import 'dart:async';
+import 'dart:io';
 
 import 'package:flutter/foundation.dart';
+
+import 'tts_text.dart';
 
 /// One line Narrate All reads.
 class NarrationLine {
@@ -46,18 +49,22 @@ class NarrationLine {
 /// Reads a chat's lines aloud one after another, each in its own voice
 /// (Narrate All). One per app, owned by the TTS service, since there is one
 /// speaker. Any other speech, Stop, sending a message or leaving the chat
-/// ends it.
+/// ends it. Each line's audio is asked for while the line before it plays,
+/// so one line follows the last without a wait.
 class TtsNarration extends ChangeNotifier {
   TtsNarration({
     required Future<void> Function(
       String text, {
       String? voiceKey,
       String? messageId,
+      Future<File?>? prepared,
     })
     speak,
+    required Future<File?> Function(String text, {String? voiceKey}) prepare,
     required Future<void> Function() silence,
     required bool Function() failed,
   }) : _speak = speak,
+       _prepare = prepare,
        _silence = silence,
        _failed = failed;
 
@@ -65,8 +72,12 @@ class TtsNarration extends ChangeNotifier {
     String text, {
     String? voiceKey,
     String? messageId,
+    Future<File?>? prepared,
   })
   _speak;
+
+  /// Makes a line's audio without playing it; null when it cannot.
+  final Future<File?> Function(String text, {String? voiceKey}) _prepare;
   final Future<void> Function() _silence;
 
   /// Whether the line just spoken failed (the engine's error is already on
@@ -104,21 +115,40 @@ class TtsNarration extends ChangeNotifier {
     _total = lines.length;
     _current = null;
     notifyListeners();
+    // The next line's audio, asked for once this line's is back, so the
+    // server hears the lines in order.
+    Future<File?>? ahead;
     try {
-      for (final line in lines) {
+      for (var i = 0; i < lines.length; i++) {
+        final line = lines[i];
         if (run != _run || !(stillCurrent?.call() ?? true)) break;
         _current = line;
         notifyListeners();
+        final audio = ahead ?? _ask(line);
+        ahead = null;
+        if (i + 1 < lines.length) {
+          final next = lines[i + 1];
+          ahead = audio.then(
+            (file) => file != null && run == _run ? _ask(next) : null,
+          );
+        }
         await _speak(
           line.text,
           voiceKey: line.voiceKey,
           messageId: 'msg_${line.index}',
+          prepared: audio,
         );
         if (run != _run || _failed()) break;
         _done++;
         notifyListeners();
       }
     } finally {
+      // Asked for, never played.
+      unawaited(
+        ahead?.then((file) {
+          if (file != null) cleanupTtsFiles([file]);
+        }),
+      );
       if (run == _run) {
         _running = false;
         _current = null;
@@ -126,6 +156,12 @@ class TtsNarration extends ChangeNotifier {
       }
     }
   }
+
+  Future<File?> _ask(NarrationLine line) =>
+      _prepare(line.text, voiceKey: line.voiceKey).catchError((Object e) {
+        debugPrint('[Narration] Could not ask for line #${line.number}: $e');
+        return null;
+      });
 
   /// Ends the narration. With [silence] the line being read stops too;
   /// without it the caller is about to take the speaker itself.

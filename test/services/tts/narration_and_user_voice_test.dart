@@ -80,19 +80,35 @@ List<NarrationLine> _lines(_Rig rig, {int from = 1, CharacterCard? card}) =>
 
 Future<void> _until(bool Function() done, String what) => untilTrue(done, what);
 
-/// Calls [onReply] when a finished line is handed to speech.
+/// Records what the chat asks of speech, and calls [onReply] when a line is
+/// handed to it.
 class _SpeechProbe extends FakeTtsService {
-  _SpeechProbe(this.onReply);
+  _SpeechProbe({this.onReply});
 
-  final void Function() onReply;
+  final void Function()? onReply;
+  final events = <String>[];
 
   @override
   Future<void> speakAfterCurrent(
     String text, {
     String? voiceKey,
     String? messageId,
-  }) async => onReply();
+  }) async {
+    events.add('speak');
+    onReply?.call();
+  }
+
+  @override
+  Future<void> stop() async => events.add('stop');
 }
+
+/// The speech server's audio files on disk, by path.
+Set<String> _speechFiles() => Directory.systemTemp
+    .listSync()
+    .whereType<File>()
+    .map((f) => f.path)
+    .where((path) => path.contains('openai_tts_'))
+    .toSet();
 
 /// Long enough for a request that should not happen to have happened.
 Future<void> _settle() =>
@@ -155,50 +171,81 @@ void main() {
       expect(of(_mine('Hello both.')).voiceKey, _user);
     });
 
-    test('Stop ends it', () async {
+    test('each line is asked for while the one before it plays', () async {
       final rig = await _rig(gated: true);
       unawaited(rig.tts.narration.start(_lines(rig)));
       await _until(() => rig.player.playing, 'the first line');
+      await _until(() => rig.server.requests.length == 2, 'the second line');
+      expect(rig.player.played, 1, reason: 'the first line is still playing');
+
+      rig.player.finishLine();
+      await _until(() => rig.player.played == 2, 'the second line playing');
+      await _until(() => rig.server.requests.length == 3, 'the third line');
+
+      rig.player.finishLine();
+      await _until(() => rig.player.played == 3, 'the third line playing');
+      rig.player.finishLine();
+      await _until(() => !rig.tts.narration.isRunning, 'the narration ending');
+      expect(rig.voicesAsked, [_user, _riley, _narrator], reason: 'once each');
+      expect(rig.tts.narration.done, 3);
+    });
+
+    // The next line is asked for while the first plays, so each way of
+    // ending the narration below has asked for two lines and played one.
+    Future<_Rig> firstLinePlaying({bool Function()? stillCurrent}) async {
+      final rig = await _rig(gated: true);
+      unawaited(
+        rig.tts.narration.start(_lines(rig), stillCurrent: stillCurrent),
+      );
+      await _until(() => rig.player.playing, 'the first line');
+      await _until(() => rig.server.requests.length == 2, 'the next line');
+      return rig;
+    }
+
+    test('Stop ends it, and the line asked for ahead is thrown away', () async {
+      final before = _speechFiles();
+      final rig = await firstLinePlaying();
 
       await rig.tts.stop();
       await _settle();
 
       expect(rig.tts.narration.isRunning, isFalse);
-      expect(rig.voicesAsked, [_user]);
+      expect(rig.voicesAsked, [_user, _riley]);
+      expect(rig.player.played, 1);
+      expect(
+        _speechFiles().difference(before),
+        hasLength(1),
+        reason: 'only the line that played is kept, for replay',
+      );
     });
 
     test('a Speak button pressed meanwhile ends it', () async {
-      final rig = await _rig(gated: true);
-      unawaited(rig.tts.narration.start(_lines(rig)));
-      await _until(() => rig.player.playing, 'the first line');
+      final rig = await firstLinePlaying();
 
       unawaited(rig.tts.speak('Something else.', voiceKey: _global));
-      await _until(() => rig.server.requests.length == 2, 'the other line');
+      await _until(() => rig.server.requests.length == 3, 'the other line');
       rig.player.finishLine();
       await _settle();
 
       expect(rig.tts.narration.isRunning, isFalse);
-      expect(rig.voicesAsked, [_user, _global]);
+      expect(rig.voicesAsked, [_user, _riley, _global]);
     });
 
     test('leaving the chat ends it', () async {
-      final rig = await _rig(gated: true);
       var open = true;
-      unawaited(rig.tts.narration.start(_lines(rig), stillCurrent: () => open));
-      await _until(() => rig.player.playing, 'the first line');
+      final rig = await firstLinePlaying(stillCurrent: () => open);
 
       open = false;
       rig.player.finishLine();
       await _until(() => !rig.tts.narration.isRunning, 'the narration to end');
       await _settle();
 
-      expect(rig.voicesAsked, [_user]);
+      expect(rig.voicesAsked, [_user, _riley]);
+      expect(rig.player.played, 1);
     });
 
     test('sending a message ends it', () async {
-      final rig = await _rig(gated: true);
-      unawaited(rig.tts.narration.start(_lines(rig)));
-      await _until(() => rig.player.playing, 'the first line');
+      final rig = await firstLinePlaying();
 
       final sent = _mine('Never mind that.');
       autoPlaySentLine(
@@ -212,7 +259,29 @@ void main() {
       await _settle();
 
       expect(rig.tts.narration.isRunning, isFalse);
-      expect(rig.voicesAsked, [_user]);
+      expect(rig.voicesAsked, [_user, _riley]);
+    });
+
+    test('a line just heard replays from the cache, and the copy asked for '
+        'ahead is deleted', () async {
+      final rig = await _rig();
+      final lines = _lines(rig);
+      final before = _speechFiles();
+      await rig.tts.speak(
+        lines.first.text,
+        voiceKey: lines.first.voiceKey,
+        messageId: 'msg_${lines.first.index}',
+      );
+
+      await rig.tts.narration.start(lines);
+      await _settle();
+
+      expect(rig.player.played, 4);
+      expect(
+        _speechFiles().difference(before),
+        hasLength(1),
+        reason: 'only the last line read is kept, for replay',
+      );
     });
 
     test('a line the speech server refuses ends it there', () async {
@@ -224,17 +293,17 @@ void main() {
 
       await rig.tts.narration.start(lines);
 
-      expect(rig.voicesAsked, [_user, 'nobody']);
+      // Asked for ahead, then once more the ordinary way, which learns why.
+      expect(rig.voicesAsked, [_user, 'nobody', 'nobody']);
       expect(rig.tts.lastError, contains('not found'));
       expect(rig.tts.narration.done, 1);
     });
   });
 
-  // A real turn through ChatService against a real loopback model server.
-  // The checks after a reply can take many seconds; speech does not wait.
-  test(
-    'a finished reply goes to speech before the checks that follow it',
-    () async {
+  // Real turns through ChatService against a real loopback model server.
+  group('a chat turn', () {
+    /// A chat with Auto-Play on and [tts] attached, its character open.
+    Future<(ChatService, FakeBackendServer)> openChat(TtsService tts) async {
       HttpOverrides.global = null;
       final sandbox = await Directory.systemTemp.createTemp('fpai_tts_turn_');
       addTearDown(() => sandbox.delete(recursive: true));
@@ -271,26 +340,60 @@ void main() {
         await backend.close();
         await AppDatabase.closeAndReset();
       });
-      int? evalsWhenSpoken;
-      chat.setTtsService(
-        _SpeechProbe(() => evalsWhenSpoken = backend.evalRequests),
-      );
+      chat.setTtsService(tts);
       await chat.setActiveCharacter(
         CharacterCard(name: 'Wren', firstMessage: 'Welcome.')
           ..dbId = 'tts-turn',
       );
+      return (chat, backend);
+    }
 
-      await chat.sendMessage('Hello there.');
+    // The checks after a reply can take many seconds; speech does not wait.
+    test(
+      'a finished reply goes to speech before the checks that follow it',
+      () async {
+        int? evalsWhenSpoken;
+        late FakeBackendServer backend;
+        final probe = _SpeechProbe(
+          onReply: () => evalsWhenSpoken = backend.evalRequests,
+        );
+        final (chat, server) = await openChat(probe);
+        backend = server;
 
-      expect(evalsWhenSpoken, isNotNull, reason: 'the reply was never spoken');
-      expect(
-        backend.evalRequests,
-        greaterThan(evalsWhenSpoken!),
-        reason: 'speech waited for the checks after the reply',
-      );
-    },
-    timeout: const Timeout(Duration(minutes: 2)),
-  );
+        await chat.sendMessage('Hello there.');
+
+        expect(
+          evalsWhenSpoken,
+          isNotNull,
+          reason: 'the reply was never spoken',
+        );
+        expect(
+          backend.evalRequests,
+          greaterThan(evalsWhenSpoken!),
+          reason: 'speech waited for the checks after the reply',
+        );
+      },
+      timeout: const Timeout(Duration(minutes: 2)),
+    );
+
+    test(
+      'regenerating a reply stops its speech before the new one is read',
+      () async {
+        final probe = _SpeechProbe();
+        final (chat, _) = await openChat(probe);
+        await chat.sendMessage('Hello there.');
+        expect(probe.events, ['speak']);
+
+        await chat.regenerateLastMessage();
+        expect(probe.events, ['speak', 'stop', 'speak']);
+
+        // Swiping past the newest version writes another, so it stops too.
+        await chat.swipeMessage(chat.messages.length - 1, 1);
+        expect(probe.events, ['speak', 'stop', 'speak', 'stop', 'speak']);
+      },
+      timeout: const Timeout(Duration(minutes: 2)),
+    );
+  });
 
   group('Speak my messages', () {
     void send(_Rig rig, ChatMessage line, {bool inCall = false}) =>
@@ -322,13 +425,6 @@ void main() {
       await _until(() => rig.player.playing, 'the user line');
       return rig;
     }
-
-    Set<String> speechFiles() => Directory.systemTemp
-        .listSync()
-        .whereType<File>()
-        .map((f) => f.path)
-        .where((path) => path.contains('openai_tts_'))
-        .toSet();
 
     test('reads the sent line in the user\'s voice, only when on and never '
         'in a voice call', () async {
@@ -398,7 +494,7 @@ void main() {
     test('Stop while a reply waits its turn: the reply is not played, and '
         'its audio is thrown away', () async {
       final rig = await userLinePlaying();
-      final before = speechFiles();
+      final before = _speechFiles();
       finish(rig, _hers('"Evening yourself."'));
       await _until(() => rig.server.requests.length == 2, 'the reply');
       await _settle();
@@ -407,14 +503,14 @@ void main() {
 
       expect(rig.player.played, 1);
       expect(rig.tts.isSpeaking, isFalse);
-      expect(speechFiles(), before);
+      expect(_speechFiles(), before);
     });
 
     test('Stop while the reply is still arriving: it is not played', () async {
       final rig = await userLinePlaying();
       final server = Completer<void>();
       rig.server.holdAnswers = server.future;
-      final before = speechFiles();
+      final before = _speechFiles();
       finish(rig, _hers('"Evening yourself."'));
       await _until(() => rig.server.requests.length == 2, 'the reply');
       rig.player.finishLine();
@@ -425,25 +521,43 @@ void main() {
       await _settle();
 
       expect(rig.player.played, 1);
-      expect(speechFiles().difference(before), isEmpty);
+      expect(_speechFiles().difference(before), isEmpty);
     });
 
-    test(
-      'a new line from the user drops a reply still waiting its turn',
-      () async {
-        final rig = await userLinePlaying();
-        finish(rig, _hers('"Evening yourself."'));
-        await _until(() => rig.server.requests.length == 2, 'the reply');
+    test('a line the user sends while a reply waits plays after it', () async {
+      final rig = await userLinePlaying();
+      finish(rig, _hers('"Evening yourself."'));
+      await _until(() => rig.server.requests.length == 2, 'the reply');
 
-        send(rig, _mine('One more thing.'));
-        await _until(() => rig.player.played == 2, 'the new line');
-        rig.player.finishLine();
-        await _until(() => !rig.tts.isSpeaking, 'the new line ending');
-        await _settle();
+      send(rig, _mine('One more thing.'));
+      await _until(() => rig.server.requests.length == 3, 'the new line');
+      rig.player.finishLine();
+      await _until(() => rig.player.played == 2, 'the reply playing');
+      expect(rig.tts.currentMessageId, 'msg_2');
 
-        expect(rig.player.played, 2, reason: 'the old reply stays unplayed');
-      },
-    );
+      rig.player.finishLine();
+      await _until(() => rig.player.played == 3, 'the new line playing');
+      expect(rig.tts.currentMessageId, 'msg_1');
+    });
+
+    test('a line the user sends while a reply is being read lets it '
+        'finish', () async {
+      final rig = await _rig(gated: true);
+      await rig.settings.setTtsAutoPlayUser(true);
+      await rig.settings.setTtsAutoPlay(true);
+      finish(rig, _hers('"Evening yourself."'));
+      await _until(() => rig.player.playing, 'the reply');
+
+      send(rig, _mine('One more thing.'));
+      await _until(() => rig.server.requests.length == 2, 'the new line');
+      await _settle();
+      expect(rig.player.played, 1);
+      expect(rig.tts.currentMessageId, 'msg_2', reason: 'still being read');
+
+      rig.player.finishLine();
+      await _until(() => rig.player.played == 2, 'the new line playing');
+      expect(rig.tts.currentMessageId, 'msg_1');
+    });
 
     test('replies waiting their turn play in the order they came', () async {
       final rig = await userLinePlaying();

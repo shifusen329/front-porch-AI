@@ -63,12 +63,18 @@ class TtsService extends ChangeNotifier {
   late final TtsHeadlessGenerator _headless = TtsHeadlessGenerator(_context);
 
   /// One Narrate All line: [speak] without ending the narration it is part
-  /// of ([TtsServiceNarration.narration]).
+  /// of ([TtsServiceNarration.narration]), playing [prepared] when given.
   Future<void> speakNarrationLine(
     String text, {
     String? voiceKey,
     String? messageId,
-  }) => _speaker.speak(text, voiceKey: voiceKey, messageId: messageId);
+    Future<File?>? prepared,
+  }) => _speakPrepared(
+    text,
+    voiceKey: voiceKey,
+    messageId: messageId,
+    audio: prepared,
+  );
 
   // Engines
   late final KokoroEngine _kokoroEngine = KokoroEngine(_storageService);
@@ -119,14 +125,38 @@ class TtsService extends ChangeNotifier {
     final done = Completer<void>();
     _lineAhead = done.future;
     final audio = isSpeaking ? _audioAhead(text, voiceKey) : null;
-    var taken = false;
     try {
       await ahead;
       while (isSpeaking && !_disposed && _overtaken == overtaken) {
         await (_changed ??= Completer<void>()).future;
       }
-      if (_disposed || _overtaken != overtaken) return;
+      if (_disposed || _overtaken != overtaken) {
+        _dropAudio(audio);
+        return;
+      }
       _narrations[this]?.cancel(silence: false);
+      await _speakPrepared(
+        text,
+        voiceKey: voiceKey,
+        messageId: messageId,
+        audio: audio,
+      );
+    } finally {
+      if (identical(_lineAhead, done.future)) _lineAhead = null;
+      done.complete();
+    }
+  }
+
+  /// The speaker with [audio] already asked for; audio it does not play
+  /// (a replay from the cache, say) is deleted.
+  Future<void> _speakPrepared(
+    String text, {
+    String? voiceKey,
+    String? messageId,
+    Future<File?>? audio,
+  }) async {
+    var taken = false;
+    try {
       await _speaker.speak(
         text,
         voiceKey: voiceKey,
@@ -139,17 +169,15 @@ class TtsService extends ChangeNotifier {
               },
       );
     } finally {
-      if (!taken) {
-        unawaited(
-          audio?.then((file) {
-            if (file != null) cleanupTtsFiles([file]);
-          }),
-        );
-      }
-      if (identical(_lineAhead, done.future)) _lineAhead = null;
-      done.complete();
+      if (!taken) _dropAudio(audio);
     }
   }
+
+  void _dropAudio(Future<File?>? audio) => unawaited(
+    audio?.then((file) {
+      if (file != null) cleanupTtsFiles([file]);
+    }),
+  );
 
   /// Audio for a line that must wait its turn to play. Null when it could
   /// not be made; the line then asks the ordinary way, which can say why.
@@ -442,6 +470,7 @@ extension TtsServiceNarration on TtsService {
   /// Narrate All: the chat read back line by line, each in its own voice.
   TtsNarration get narration => _narrations[this] ??= TtsNarration(
     speak: speakNarrationLine,
+    prepare: generateAudioFile,
     silence: stop,
     failed: () => lastError != null,
   );
