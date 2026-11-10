@@ -10,6 +10,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { api } from '../api/client';
 import { ExpressionModelSettings, type ExpressionModelStatus } from './ExpressionModelSettings';
+import { setChatMedia } from '../hooks/useChatMedia';
 
 interface VoiceOption {
   id: string;
@@ -37,6 +38,8 @@ interface VoiceStatus extends ExpressionModelStatus {
   expressionMode?: string;
   /** Expression Images → Display: sidebar, background, both or none. */
   expressionDisplay?: string;
+  /** A message's <img> and <video> tags show as a picture and a video. */
+  chatMedia?: boolean;
 }
 
 export function VoiceMediaSettings() {
@@ -61,6 +64,7 @@ export function VoiceMediaSettings() {
     try {
       const next = await api.post<VoiceStatus>('/api/voice/settings', p);
       setV(next);
+      if (typeof next.chatMedia === 'boolean') setChatMedia(next.chatMedia);
     } catch {
       /* keep last known */
     } finally {
@@ -112,6 +116,16 @@ export function VoiceMediaSettings() {
           checked={!!v.sttEnabled}
           disabled={saving}
           onChange={(e) => void patch({ sttEnabled: e.target.checked })}
+        />
+      </label>
+      <label className="row-label">
+        <span>Show images and videos in messages</span>
+        <input
+          type="checkbox"
+          data-testid="chat-media"
+          checked={v.chatMedia ?? true}
+          disabled={saving}
+          onChange={(e) => void patch({ chatMedia: e.target.checked })}
         />
       </label>
       <label className="row-label">

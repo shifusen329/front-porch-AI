@@ -30,7 +30,7 @@ import 'package:front_porch_ai/ui/settings/tabs/appearance_tab/chat_appearance_s
 import 'package:front_porch_ai/ui/theme/reading_size.dart';
 import 'package:front_porch_ai/ui/widgets/widgets.dart';
 import 'package:front_porch_ai/utils/utils.dart'
-    show chatRuleLabel, chatRuleLine;
+    show ChatHiddenNote, chatPieces, chatRuleLabel, chatRuleLine;
 import 'package:front_porch_ai/services/tts_playback/tts_text.dart'
     show sanitizeTtsText;
 
@@ -333,6 +333,102 @@ void main() {
       await tester.pump();
       expect(tester.takeException(), isNull);
       expect(find.text('164 hr 41 min later'), findsOneWidget);
+    });
+  });
+
+  // A note for the model the reader is not meant to see, as SillyTavern
+  // cards write them. The phone web app's twin is chatMarkdown.test.tsx.
+  group('a hidden note', () {
+    const notes = [
+      "[](#'Quan and Iris just spent their last vacation night together.')",
+      '[](#"Iris is nervous about university.")',
+      '[//]: # (It is raining outside.)',
+      '<!-- Iris has not told anyone yet. -->',
+    ];
+    late StorageService storage;
+
+    Future<void> pump(WidgetTester tester, String text) async {
+      await tester.runAsync(() async {
+        SharedPreferences.setMockInitialValues({});
+        storage = StorageService();
+        await storage.initialized;
+      });
+      await tester.pumpWidget(
+        ChangeNotifierProvider<StorageService>.value(
+          value: storage,
+          child: MaterialApp(
+            home: Scaffold(body: StyledChatMessage(text: text, isUser: false)),
+          ),
+        ),
+      );
+    }
+
+    String shown(WidgetTester tester) => tester
+        .widgetList<RichText>(find.byType(RichText))
+        .map((r) => r.text.toPlainText())
+        .join(' | ');
+
+    test('each way of writing one is found, and only those', () {
+      for (final note in notes) {
+        final pieces = chatPieces(
+          '$note\n"Morning," she says.',
+          markdown: true,
+          media: false,
+        );
+        expect(pieces.single, isA<ChatHiddenNote>(), reason: note);
+        expect(pieces.single.end, note.length, reason: note);
+      }
+      for (final plain in [
+        '[link](#top)',
+        '[](https://example.com)',
+        'a [//]: # (not alone on its line)',
+      ]) {
+        expect(
+          chatPieces(plain, markdown: true, media: false),
+          isEmpty,
+          reason: plain,
+        );
+      }
+    });
+
+    for (final note in notes) {
+      testWidgets('is hidden in the bubble: $note', (tester) async {
+        await pump(tester, '$note\n\n"Morning," she says.');
+        expect(shown(tester), '"Morning," she says.');
+      });
+    }
+
+    testWidgets('switched off, shows it as written', (tester) async {
+      await pump(tester, '${notes.first}\n"Morning," she says.');
+      await tester.runAsync(
+        () => storage.expressionSettings.setChatMarkdown(false),
+      );
+      await tester.pump();
+      expect(shown(tester), contains(notes.first));
+    });
+
+    test('the model still gets it, and speech never reads it', () {
+      final text = '${notes.first}\n"Morning," she says.';
+      expect(
+        ChatMessage(
+          text: text,
+          sender: 'Iris',
+          isUser: false,
+        ).toPromptHistoryLine(),
+        contains(notes.first),
+      );
+      for (final note in notes) {
+        expect(
+          sanitizeTtsText(
+            '$note\nMorning.',
+            replaceCurlyQuotes: false,
+            ignoreAsterisks: false,
+            narrateQuotedOnly: false,
+          ),
+          'Morning.',
+          reason: note,
+        );
+      }
     });
   });
 

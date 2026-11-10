@@ -78,7 +78,7 @@ class ExternalImageConsent {
           size: 36,
         ),
         title: Text(
-          'External Image Detected',
+          'External Media Detected',
           style: TextStyle(
             color: AppColors.textPrimary(ctx),
             fontSize: 18,
@@ -90,7 +90,7 @@ class ExternalImageConsent {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Text(
-              'This message contains images hosted on an external server. '
+              'This message has pictures or videos from an outside server. '
               'Loading them carries security risks:',
               style: TextStyle(
                 color: AppColors.textSecondary(ctx),
@@ -102,12 +102,12 @@ class ExternalImageConsent {
             _buildRiskItem(
               ctx,
               Icons.visibility,
-              'Your IP address will be exposed to the image host',
+              'Your IP address will be exposed to their host',
             ),
             _buildRiskItem(
               ctx,
               Icons.bug_report,
-              'Maliciously crafted images could potentially exploit vulnerabilities',
+              'Maliciously crafted files could potentially exploit vulnerabilities',
             ),
             _buildRiskItem(
               ctx,
@@ -129,7 +129,7 @@ class ExternalImageConsent {
           TextButton(
             onPressed: () => Navigator.pop(ctx, false),
             child: Text(
-              'Block Images',
+              'Block',
               style: TextStyle(color: AppColors.textSecondary(ctx)),
             ),
           ),

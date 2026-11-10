@@ -72,6 +72,8 @@ class VoiceMediaTab extends StatelessWidget {
           const VoiceMediaExpressionSection(),
 
           const SizedBox(height: 24),
+          const ChatMediaSection(),
+          const SizedBox(height: 24),
           const ImageGenEnableSection(),
           // Appears only while old-engine model files still sit on disk.
           const LegacyCleanupCard(),

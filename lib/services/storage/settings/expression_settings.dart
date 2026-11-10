@@ -72,6 +72,9 @@ class ExpressionSettings with SettingsBase {
   bool _scenePainting = true;
   // Settings → Appearance: markdown in chat messages is rendered.
   bool _chatMarkdown = true;
+  // Settings → Voice & Media: a message's <img> and <video> tags show as a
+  // picture and a video. Outside servers still ask first.
+  bool _chatMedia = true;
 
   /// Each downloaded classifier model's labels, by model id.
   Map<String, List<String>> _modelLabels = {};
@@ -101,6 +104,7 @@ class ExpressionSettings with SettingsBase {
   /// Chat messages show `*italics*`, `**bold**` and the like as formatting,
   /// without the marks (chat_markdown.dart). Off shows the text as written.
   bool get chatMarkdown => _chatMarkdown;
+  bool get chatMedia => _chatMedia;
 
   /// The Hugging Face model (`owner/name`) the ONNX classifier runs.
   String get expressionOnnxModel => _expressionOnnxModel;
@@ -139,6 +143,7 @@ class ExpressionSettings with SettingsBase {
     _sceneBackgrounds = prefs?.getBool(k('scene_backgrounds')) ?? true;
     _scenePainting = prefs?.getBool(k('scene_painting')) ?? true;
     _chatMarkdown = prefs?.getBool(k('chat_markdown')) ?? true;
+    _chatMedia = prefs?.getBool(k('chat_media')) ?? true;
     _expressionFallback =
         prefs?.getString(k('expression_fallback')) ?? 'neutral';
     _expressionEmojiBurst =
@@ -210,6 +215,12 @@ class ExpressionSettings with SettingsBase {
   Future<void> setChatMarkdown(bool value) async {
     _chatMarkdown = value;
     await prefs?.setBool(k('chat_markdown'), value);
+    notify();
+  }
+
+  Future<void> setChatMedia(bool value) async {
+    _chatMedia = value;
+    await prefs?.setBool(k('chat_media'), value);
     notify();
   }
 

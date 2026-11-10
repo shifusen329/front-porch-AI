@@ -65,6 +65,8 @@ String sanitizeTtsText(
   // Reasoning-tag debris (paired/unclosed/orphan-close) must never be
   // spoken — Kokoro tokenizes stray tags as prose.
   result = stripThinkTags(result);
+  // Hidden notes and <img>/<video> tags are not meant to be read out.
+  result = withoutChatPieces(result);
   result = result.replaceAll(RegExp(r'\(OOC:.*?\)', caseSensitive: false), '');
   result = result.replaceAll(RegExp(r'\[OOC:.*?\]', caseSensitive: false), '');
   result = result.replaceAll(RegExp(r'\*'), '');

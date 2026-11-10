@@ -23,6 +23,7 @@ export 'bubbles/message_bubble.dart';
 export 'bubbles/selectable_bubble_body.dart';
 export 'bubbles/styled_chat_message.dart';
 export 'bubbles/external_image_widget.dart';
+export 'bubbles/inline_chat_video.dart';
 
 // Warm-porch sidebar (grouped accordions; panels are direct-import per policy)
 export 'sidebar/narration_section.dart';

@@ -16,3 +16,15 @@ lib/services/story/.
 
 A copy of the Apache License, Version 2.0 is available at
 http://www.apache.org/licenses/LICENSE-2.0
+
+Videos in messages play through media_kit,
+https://github.com/media-kit/media-kit, licensed under the MIT License. On
+Windows, macOS and Android the app ships the libmpv and FFmpeg builds the
+media_kit project publishes, under the GNU Lesser General Public License
+or the GNU General Public License (version 2.1 or 2, or any later version,
+depending on the build). Their source, and how each build was made, is at
+https://github.com/media-kit/libmpv-win32-video-build,
+https://github.com/media-kit/libmpv-darwin-build and
+https://github.com/media-kit/libmpv-android-video-build; mpv's own source
+is at https://github.com/mpv-player/mpv and FFmpeg's at https://ffmpeg.org.
+On Linux the app uses the system's libmpv.

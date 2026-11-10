@@ -26,10 +26,10 @@ import 'package:front_porch_ai/services/storage/settings/user_bubble_dialogue.da
 import 'package:front_porch_ai/ui/chat_components/chat_find_controller.dart';
 import 'package:front_porch_ai/ui/theme/theme.dart';
 import 'package:front_porch_ai/ui/widgets/widgets.dart';
-import 'package:front_porch_ai/utils/utils.dart'
-    show chatRuleLabel, chatRuleLine;
+import 'package:front_porch_ai/utils/utils.dart';
+import 'chat_rule_line.dart';
 import 'external_image_widget.dart';
-import 'selectable_bubble_body.dart';
+import 'inline_chat_video.dart';
 
 /// Applies a font family to a base TextStyle dynamically.
 /// Uses Google Fonts for web-hosted fonts, otherwise applies system fonts directly.
@@ -85,8 +85,6 @@ TextStyle _applyGoogleFont(String? fontFamily, TextStyle baseStyle) {
   }
 }
 
-final _markdownImageRegex = RegExp(r'!\[([^\]]*)\]\((https?://[^)]+)\)');
-
 /// Styled chat message with quote/action coloring and external image support.
 ///
 /// Stateful purely for PARSE CACHING: during streaming the whole visible
@@ -139,7 +137,8 @@ class StyledChatMessage extends StatefulWidget {
 class _StyledChatMessageState extends State<StyledChatMessage> {
   // Text-derived caches (invalidated when the source string changes).
   String? _parseSource;
-  List<RegExpMatch>? _imageMatches;
+  (bool, bool)? _piecesFor;
+  List<ChatPiece> _pieces = const [];
   final Map<
     String,
     List<({int start, int end, String matchText, StyledTokenType type})>
@@ -151,6 +150,9 @@ class _StyledChatMessageState extends State<StyledChatMessage> {
 
   /// Settings → Appearance → Show markdown formatting, as of this build.
   bool _markdown = true;
+
+  /// Settings → Voice & Media → Images and videos in messages.
+  bool _media = true;
 
   // Style caches (invalidated when any styling input changes).
   (String?, Color, Color, Color)? _styleKey;
@@ -264,6 +266,7 @@ class _StyledChatMessageState extends State<StyledChatMessage> {
     final text = widget.text;
     _refreshStyles(storageService);
     _markdown = storageService.expressionSettings.chatMarkdown;
+    _media = storageService.expressionSettings.chatMedia;
     // Reading Size is this pref. Do not trust ambient MediaQuery — chrome
     // may scale from it while the transcript sits at 1.0 (or the reverse).
     final readingScaler = readingTextScaler(
@@ -274,61 +277,77 @@ class _StyledChatMessageState extends State<StyledChatMessage> {
       AppColors.porchHoneyOf(context),
     );
 
-    // Check for markdown images (cached per source text).
+    // Pictures, videos and hidden notes (cached per source text).
     if (!identical(text, _parseSource)) {
       _parseSource = text;
+      _piecesFor = null;
       _tokenCache.clear();
       _runCache.clear();
       _ruleCache.clear();
-      _imageMatches = _markdownImageRegex.allMatches(text).toList();
       _ruleCount = chatRuleLine.allMatches(text).length;
     }
-    final imageMatches = _imageMatches!;
-    if (imageMatches.isEmpty) {
-      // No images — use existing fast path
+    if (_piecesFor != (_markdown, _media)) {
+      _piecesFor = (_markdown, _media);
+      _pieces = chatPieces(text, markdown: _markdown, media: _media);
+    }
+    if (_pieces.isEmpty) {
       return _buildBlocks(text, 0, readingScaler, findSplit);
     }
 
-    // Split text into segments: [text, image, text, image, text]
+    // The words between the pieces keep their offsets for find.
     final widgets = <Widget>[];
-    int lastEnd = 0;
-
-    for (final match in imageMatches) {
-      // Text before this image
-      if (match.start > lastEnd) {
-        final (textBefore, at) = _trimmed(text, lastEnd, match.start);
-        if (textBefore.isNotEmpty) {
-          widgets.add(_buildBlocks(textBefore, at, readingScaler, findSplit));
-        }
-      }
-
-      final altText = match.group(1) ?? '';
-      final imageUrl = match.group(2)!;
-
-      // Image placeholder or loaded image
-      widgets.add(
-        ExternalImageWidget(
-          url: imageUrl,
-          altText: altText,
-          allowed: widget.externalImagesAllowed,
-          onRequestPermission: widget.onRequestImagePermission,
-        ),
-      );
-
-      lastEnd = match.end;
-    }
-
-    // Remaining text after last image
-    if (lastEnd < text.length) {
-      final (textAfter, at) = _trimmed(text, lastEnd, text.length);
-      if (textAfter.isNotEmpty) {
-        widgets.add(_buildBlocks(textAfter, at, readingScaler, findSplit));
+    var lastEnd = 0;
+    void addText(int end) {
+      final (words, at) = _trimmed(text, lastEnd, end);
+      if (words.isNotEmpty) {
+        widgets.add(_buildBlocks(words, at, readingScaler, findSplit));
       }
     }
 
+    for (final piece in _pieces) {
+      addText(piece.start);
+      if (_pieceWidget(piece) case final shown?) widgets.add(shown);
+      lastEnd = piece.end;
+    }
+    addText(text.length);
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: widgets,
+    );
+  }
+
+  /// What a piece shows: its picture or video at the width its author
+  /// asked for, and nothing for a hidden note.
+  Widget? _pieceWidget(ChatPiece piece) {
+    final Widget shown;
+    final double? maxWidth;
+    switch (piece) {
+      case ChatHiddenNote():
+        return null;
+      case ChatImagePiece():
+        maxWidth = piece.maxWidth;
+        shown = ExternalImageWidget(
+          url: piece.url,
+          altText: piece.alt,
+          allowed: widget.externalImagesAllowed,
+          onRequestPermission: widget.onRequestImagePermission,
+        );
+      case ChatVideoPiece():
+        maxWidth = piece.maxWidth;
+        shown = InlineChatVideo(
+          url: piece.url,
+          fallbackImage: piece.fallbackImage,
+          autoplay: piece.autoplay,
+          loop: piece.loop,
+          muted: piece.muted,
+          allowed: widget.externalImagesAllowed,
+          onRequestPermission: widget.onRequestImagePermission,
+        );
+    }
+    if (maxWidth == null) return shown;
+    return ConstrainedBox(
+      constraints: BoxConstraints(maxWidth: maxWidth),
+      child: shown,
     );
   }
 
@@ -372,46 +391,20 @@ class _StyledChatMessageState extends State<StyledChatMessage> {
     var last = 0;
     for (final rule in rules) {
       addText(last, rule.start);
-      blocks.add(_rule(label, readingScaler));
+      blocks.add(
+        ChatRuleLine(
+          ink: _plainStyle?.color ?? AppColors.textSecondary(context),
+          label: label,
+          style: _plainStyle,
+          textScaler: readingScaler,
+        ),
+      );
       last = rule.end;
     }
     addText(last, segment.length);
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: blocks,
-    );
-  }
-
-  /// A line across the message, and how much time passed under it when the
-  /// story clock knows.
-  Widget _rule(String? label, TextScaler readingScaler) {
-    final ink = _plainStyle?.color ?? AppColors.textSecondary(context);
-    return Unselectable(
-      child: Padding(
-        padding: const EdgeInsets.symmetric(vertical: 10),
-        child: Column(
-          children: [
-            Divider(
-              height: 1,
-              thickness: 1,
-              color: ink.withValues(alpha: 0.35),
-            ),
-            if (label != null) ...[
-              const SizedBox(height: 4),
-              Text(
-                label,
-                textAlign: TextAlign.center,
-                textScaler: readingScaler,
-                style: _plainStyle?.copyWith(
-                  fontSize: 12,
-                  fontStyle: FontStyle.italic,
-                  color: ink.withValues(alpha: 0.7),
-                ),
-              ),
-            ],
-          ],
-        ),
-      ),
     );
   }
 

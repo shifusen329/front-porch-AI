@@ -79,6 +79,8 @@ class VoiceFacade {
     'expressionModelLabels': _storage.expressionSettings.expressionModelLabels,
     // Additive (2026-10-31): Expression Images → Display (kExpressionDisplayModes).
     'expressionDisplay': _storage.expressionSettings.expressionDisplayMode,
+    // Additive (2026-11-10): Images and videos in messages.
+    'chatMedia': _storage.expressionSettings.chatMedia,
   };
 
   /// Reads the voices the OpenAI-compatible server publishes, as the
@@ -125,6 +127,8 @@ class VoiceFacade {
     }
     final stt = body['sttEnabled'];
     if (stt is bool) await _storage.sttSettings.setSttEnabled(stt);
+    final media = body['chatMedia'];
+    if (media is bool) await _storage.expressionSettings.setChatMedia(media);
     return status();
   }
 

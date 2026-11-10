@@ -13,14 +13,13 @@
 // colored spans carry plain text content, never markup. img src is never set
 // until the user consents (session flag).
 
-import { memo, useEffect, useState, type ReactNode } from 'react';
+import { memo, useEffect, useRef, useState, type ReactNode } from 'react';
 import { renderRpInline } from './rpText';
 import { CHAT_RULE_RE, chatRuleLabel, renderChatMarkdown } from './chatMarkdown';
+import { chatPieces, type ChatPiece } from './chatMedia';
 import { useChatMarkdown } from '../hooks/useChatMarkdown';
+import { useChatMedia } from '../hooks/useChatMedia';
 import { markRanges, type FindSurface } from './chatSearch';
-
-// Desktop only matches http(s) — data:/javascript:/relative stay as text.
-const IMAGE_RE = /!\[([^\]]*)\]\((https?:\/\/[^)\s]+)\)/g;
 
 const CONSENT_KEY = 'fpai_external_image_consent';
 
@@ -58,10 +57,12 @@ function useExternalImageConsent() {
 }
 
 /** Placeholder until session consent; never sets img src beforehand. */
-function ExternalChatImage({ url, alt }: { url: string; alt: string }) {
+function ExternalChatImage({ url, alt, maxWidth }: { url: string; alt: string; maxWidth?: number }) {
   const { allowed, allow } = useExternalImageConsent();
   if (allowed) {
-    return <img className="chat-image" src={url} alt={alt} loading="lazy" />;
+    return (
+      <img className="chat-image" src={url} alt={alt} loading="lazy" style={maxWidth ? { maxWidth } : undefined} />
+    );
   }
   const label = alt && alt !== 'image' ? ` (${alt})` : '';
   return (
@@ -71,6 +72,52 @@ function ExternalChatImage({ url, alt }: { url: string; alt: string }) {
         Load external image?
       </button>
     </div>
+  );
+}
+
+type VideoPiece = Extract<ChatPiece, { kind: 'video' }>;
+
+/** A message's <video>, after the same consent as its pictures; its
+ *  fallback <img> shows when it cannot play. */
+function ExternalChatVideo({ piece }: { piece: VideoPiece }) {
+  const { allowed, allow } = useExternalImageConsent();
+  const [failed, setFailed] = useState(false);
+  const ref = useRef<HTMLVideoElement>(null);
+  // React does not set the muted property, and a browser only autoplays a
+  // muted video.
+  useEffect(() => {
+    if (ref.current) ref.current.muted = piece.muted;
+  }, [allowed, piece.muted]);
+  if (!allowed) {
+    return (
+      <div className="chat-image-consent">
+        <span>External video</span>
+        <button type="button" onClick={allow}>
+          Load external video?
+        </button>
+      </div>
+    );
+  }
+  if (failed) {
+    return piece.fallbackImage ? (
+      <ExternalChatImage url={piece.fallbackImage} alt="" maxWidth={piece.maxWidth} />
+    ) : (
+      <span className="muted small">The video could not play.</span>
+    );
+  }
+  return (
+    <video
+      ref={ref}
+      className="chat-video"
+      src={piece.url}
+      autoPlay={piece.autoplay}
+      loop={piece.loop}
+      muted={piece.muted}
+      playsInline
+      controls={!piece.autoplay}
+      onError={() => setFailed(true)}
+      style={piece.maxWidth ? { maxWidth: piece.maxWidth } : undefined}
+    />
   );
 }
 
@@ -113,6 +160,7 @@ function MessageContentImpl({
     : undefined;
 
   const markdown = useChatMarkdown();
+  const media = useChatMedia();
   const inline = (part: string, key: string, offset: number): ReactNode[] =>
     markdown
       ? renderChatMarkdown(part, key, mark, offset)
@@ -142,23 +190,27 @@ function MessageContentImpl({
     return out;
   };
 
+  // Pictures, videos and hidden notes; the words between keep their offsets.
+  const pieces = chatPieces(text, { markdown, media });
+  if (!pieces.length) return <>{blocks(text, 't0', 0)}</>;
   const parts: ReactNode[] = [];
   let last = 0;
   let seg = 0;
-  let match: RegExpExecArray | null;
-  IMAGE_RE.lastIndex = 0;
-  while ((match = IMAGE_RE.exec(text)) !== null) {
-    if (match.index > last) {
-      parts.push(...blocks(text.slice(last, match.index), `t${seg++}`, last));
+  const addText = (end: number) => {
+    const raw = text.slice(last, end);
+    const body = raw.trim();
+    if (body) parts.push(...blocks(body, `t${seg++}`, last + raw.indexOf(body)));
+  };
+  for (const p of pieces) {
+    addText(p.start);
+    if (p.kind === 'image') {
+      parts.push(<ExternalChatImage key={`img-${p.start}-${p.url}`} url={p.url} alt={p.alt || 'image'} maxWidth={p.maxWidth} />);
+    } else if (p.kind === 'video') {
+      parts.push(<ExternalChatVideo key={`video-${p.start}-${p.url}`} piece={p} />);
     }
-    const alt = match[1] || 'image';
-    const url = match[2];
-    parts.push(
-      <ExternalChatImage key={`img-${match.index}-${url}`} url={url} alt={alt} />,
-    );
-    last = match.index + match[0].length;
+    last = p.end;
   }
-  if (last < text.length) parts.push(...blocks(text.slice(last), `t${seg++}`, last));
+  addText(text.length);
 
   return (
     <>

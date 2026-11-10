@@ -196,5 +196,18 @@ void main() {
       );
       expect(storage.ttsSettings.ttsEnabled, isFalse);
     });
+
+    test('Images and videos in messages is read and saved', () async {
+      final (_, before) = await call('GET', '/api/voice/status');
+      expect(before['chatMedia'], isTrue);
+
+      final (ok, after) = await call('POST', '/api/voice/settings', {
+        'chatMedia': false,
+      });
+      expect(ok, 200);
+      expect(after['chatMedia'], isFalse);
+      final prefs = await SharedPreferences.getInstance();
+      expect(prefs.getBool('chat_media'), isFalse);
+    });
   });
 }

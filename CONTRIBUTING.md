@@ -54,7 +54,7 @@ PRs opened against the wrong branch will be asked to move.
 - [Git](https://git-scm.com/)
 - Windows 10+, macOS 12+, or Linux
 - **Linux** desktop builds:
-  `libgtk-3-dev ninja-build libgstreamer1.0-dev libgstreamer-plugins-base1.0-dev`
+  `libgtk-3-dev ninja-build libgstreamer1.0-dev libgstreamer-plugins-base1.0-dev libmpv-dev`
 - **Node 20+** only if you touch `web_ui/` (CI uses Node 24)
 
 There is **no Rust toolchain, no Python, and no `pip install` step.** Every

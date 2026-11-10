@@ -57,7 +57,9 @@ release build).
 - Linux desktop packages, as CI installs them: `ninja-build libgtk-3-dev
   libsecret-1-dev xvfb libgstreamer1.0-dev
   libgstreamer-plugins-base1.0-dev`, plus clang, cmake and pkg-config from
-  Flutter's Linux setup.
+  Flutter's Linux setup, plus `libmpv-dev` (CI predates it): the in-chat
+  video player links the system's libmpv on Linux, and the build stops
+  without it.
 - After a clone: `flutter pub get`, then `cd web_ui && npm ci && npm run
   build` (the desktop app serves nothing without that bundle).
 - End-to-end with no screen, one file per run: `xvfb-run -a -s "-screen 0

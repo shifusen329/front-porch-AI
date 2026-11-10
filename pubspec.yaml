@@ -94,6 +94,9 @@ dependencies:
   riverpod_annotation: ^4.0.6
   flutter_markdown_plus: ^1.0.12
   flutter_secure_storage: ^11.2.0
+  media_kit: ^1.2.6
+  media_kit_video: ^2.0.1
+  media_kit_libs_video: ^1.0.7
 
 dev_dependencies:
   flutter_test:
