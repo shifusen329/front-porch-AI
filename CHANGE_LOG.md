@@ -3,6 +3,79 @@
 Changes on the `dev` branch, newest first. Each entry names the commit that
 carries it; `git log` has the full detail.
 
+## 2026-11-10 13:13:15 -0600 (CST)
+
+On the `dev` branch. This is 1.1.8.
+
+### Added
+
+- **Pictures and videos in messages** (`3fe46434`), on the desktop,
+  Android and the phone web app. A message's `<img>` and `<video>` tags,
+  written the way SillyTavern cards write them, show as a picture and a
+  video, at the width the tag asks for.
+  - A video marked autoplay, loop and muted plays like a moving picture,
+    with no controls. Any other gets play controls. If a video can't play,
+    the picture inside its tag shows instead.
+  - Only web addresses (`http` and `https`) are loaded, and no HTML from a
+    message is ever run. A picture or video from an outside server waits
+    until you allow it, the same as a markdown image; the question now says
+    pictures or videos.
+  - **Settings → Voice & Media → Show images and videos in messages**, on
+    by default, and the same switch in the phone web app's Voice & Media
+    settings. Off shows the tags as written. Speech skips them either way.
+  - Videos play through media_kit on the desktop and Android, and through
+    the browser's own player in the phone web app. `NOTICE` lists media_kit
+    and the libmpv and FFmpeg builds it ships.
+- **Notes a card hides from the reader stay hidden** (`3fe46434`):
+  `[](#'a note')`, `[](#"a note")`, `[//]: # (a note)` and
+  `<!-- a note -->`, as SillyTavern cards write them, often in a greeting.
+  They are hidden while **Show markdown formatting** is on and shown as
+  written while it is off. The model still reads them, and speech never
+  does.
+
+### Changed
+
+- **Narrate All reads one line straight after another** (`8153348b`).
+  Each line's audio is asked for once the line before it has its audio, so
+  it is ready when that line ends; before, every line waited for the speech
+  server after the last one finished. Only the first line still waits.
+  - The server still gets the lines in chat order, each once. Stop, leaving
+    the chat, sending a message or a Speak button ends it as before, and
+    the line asked for ahead is deleted unplayed.
+  - While a line's audio is still arriving, its bubble shows the plain
+    generating indicator instead of a percentage.
+- **Regenerating a reply stops its speech** (`8153348b`): what is
+  playing and anything waiting its turn, since its words are being
+  replaced. Swiping past the newest version and regenerating from the phone
+  web app stop it too.
+- **Sending a message no longer cuts off the reply being read**
+  (`8153348b`). With **Speak my messages** on, your line plays after the reply
+  finishes and the new reply after your line. In 1.1.7 sending a message
+  dropped a reply still waiting its turn; it now keeps its place. Stop and
+  a Speak button still cut in, and sending a message still ends Narrate
+  All.
+- **Building on Linux needs the system's mpv library** (`3fe46434`):
+  `libmpv-dev` on Ubuntu and Debian, `mpv-devel` on Fedora, `mpv` on Arch.
+  The video player links it, and the build stops without it. The README,
+  the install guide, the contributing guide and CLAUDE.md list it.
+
+### Known gaps
+
+- A line the speech server refuses is asked for twice: once ahead, then
+  once more the ordinary way, which learns why.
+- Checked in the test suites against a real local speech server, including
+  real chat turns that regenerate and swipe, not yet by hand in the app.
+- Pictures, videos and hidden notes were checked in the test suites on the
+  desktop and in the phone web app, not yet by hand. No real video has been
+  seen playing in the app.
+- A picture or video stored in the card itself (`data:`) or on this
+  computer is not shown; only web addresses are.
+- On Linux, videos need mpv installed. The upstream CI files and Linux
+  packages (AUR, `.deb`, `.rpm`) don't list it yet.
+- The video player makes the downloads bigger: the Windows installer went
+  from 53.6 MB to 67.9 MB, and the Android download from 297.6 MB to
+  339.2 MB.
+
 ## 2026-11-08 17:51:42 -0600 (CST)
 
 On the `dev` branch. This is 1.1.7.
