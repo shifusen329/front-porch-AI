@@ -32,8 +32,10 @@ The context budget includes both additions. The live estimate includes the
 additions without resolving state-mutating macros, as with other estimated text;
 the actual sent-prompt view contains their resolved forms.
 
-Impersonation applies the additions within its own prompt plan and keeps its
-user-identity frame. Auxiliary Realism/Needs evaluators, Journal/Growth, summaries,
+Impersonation applies the additions within its own prompt plan. Its system
+message opens with its own head, written for the user's side, and carries none
+of the chat's base prompt (card, settings or group); the system addition
+follows the head. Director Mode keeps the older identity frame. Auxiliary Realism/Needs evaluators, Journal/Growth, summaries,
 character creation and other tool prompts do not acquire the additions.
 
 ## Path-complete checklist
@@ -53,7 +55,7 @@ character creation and other tool prompts do not acquire the additions.
 | Full generation | Shared block assembly → macro resolution → PromptPlan. |
 | Continue suffix/partial | Same assembly; existing think stripping and suffix stay unchanged. |
 | Overflow/context trimming | Additions enter fixed-token budgeting before history trimming. |
-| Impersonate | Same global fields, dedicated identity frame retained. |
+| Impersonate | Same global fields after its own head; the chat's base prompt is not sent. |
 
 Twins checked: 1:1/group/scene-guest reply assembly, Continue/regenerate,
 impersonation, live Context Budget and actual sent prompt, desktop/web settings.

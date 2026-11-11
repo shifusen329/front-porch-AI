@@ -106,7 +106,7 @@ void main() {
   }
 
   test(
-    "source 'user' swaps the base to the fallback on send and impersonate",
+    "source 'user' swaps the base to the fallback on send; impersonate sends neither base",
     () async {
       final storage = await seededStorage();
       final (chat, db, backend) = await openChat(storage);
@@ -129,9 +129,13 @@ void main() {
 
       await chat.impersonateUser(prefix: 'I look', onToken: (_) {});
       sent = lastSent(backend, impersonating: true);
-      expect(sent['system'], contains('FALLBACK_BASE for Wren'));
+      // Both bases are written for Wren's side, so impersonate sends its
+      // own head in their place (impersonate_prompt.dart). The global
+      // addition still rides along.
+      expect(sent['system'], startsWith('You are writing '));
+      expect(sent['system'], isNot(contains('FALLBACK_BASE')));
       expect(sent['system'], isNot(contains('CARD_SYSTEM')));
-      expect(sent['system'], contains('IMPERSONATE'));
+      expect(sent['system'], contains('GLOBAL_SYSTEM for Wren'));
     },
     timeout: const Timeout(Duration(minutes: 2)),
   );
@@ -389,8 +393,9 @@ void main() {
       await tester.pumpWidget(
         MaterialApp(
           builder: (context, child) => MediaQuery(
-            data: MediaQuery.of(context)
-                .copyWith(textScaler: TextScaler.linear(textScale)),
+            data: MediaQuery.of(
+              context,
+            ).copyWith(textScaler: TextScaler.linear(textScale)),
             child: child!,
           ),
           home: const Scaffold(body: SizedBox.expand()),

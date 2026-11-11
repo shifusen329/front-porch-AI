@@ -237,17 +237,6 @@ class OpenRouterService extends LLMService implements LlmApiEndpoint {
       yield* _generateCompletionsStream(params);
       return;
     }
-    if (params.replyStart != null) {
-      yield* streamVllmReplyStart(
-        apiUrl: _apiUrl,
-        headers: _chatHeaders,
-        model: _modelName,
-        params: params,
-        clients: _clients,
-        clientFactory: httpClientFactory,
-      );
-      return;
-    }
 
     final request = http.Request(
       'POST',

@@ -49,22 +49,17 @@ extension ChatServiceImpersonate on ChatService {
         speakingCharacter = _activeCharacter!;
       }
 
-      // Build prompt the same way _generateResponse does
-      // Path B clean hierarchy (same as the main generation path)
-      String systemPrompt;
-      if (_activeGroup != null && _activeGroup!.systemPrompt.isNotEmpty) {
-        systemPrompt = _activeGroup!.systemPrompt;
-      } else if (_activeGroup != null) {
-        systemPrompt = _observerMode
-            ? observerModeSystemPrompt
-            : defaultGroupSystemPrompt;
-      } else {
-        // All backends speak the OpenAI chat protocol now (KoboldCpp via its
-        // /v1/chat/completions door), so use the chat-style default prompt.
-        systemPrompt = _resolveOneToOneBase(speakingCharacter);
-      }
-
-      if (_activeGroup != null) {
+      // A chat's own system prompt (the card's, the settings one, a group's,
+      // a member's) is written for the character's side, so a chat sends
+      // impersonateSystemHead in its place (see impersonate_prompt.dart).
+      // Director Mode keeps its request as it was: the user is off stage
+      // there and the line becomes a director's note.
+      final directing = _directing;
+      var systemPrompt = '';
+      if (directing) {
+        systemPrompt = _activeGroup!.systemPrompt.isNotEmpty
+            ? _activeGroup!.systemPrompt
+            : observerModeSystemPrompt;
         final groupCharPrompt = getSystemPromptForGroupCharacter(
           speakingCharacter,
         ).trim();
@@ -128,9 +123,8 @@ extension ChatServiceImpersonate on ChatService {
 
       String history = _buildChatHistory();
 
-      // Suffix + prefix rule: a typed start is an incomplete USER line
-      // (Continue-shaped). Character examples / post-history few-shot the
-      // character's voice and often repeat "do not write for the user".
+      // Character examples / post-history few-shot the character's voice
+      // and often repeat "do not write for the user", so they stay out.
       final suffix = impersonateSuffix(userName: userName, prefix: prefix);
       const mesExampleBlock = '';
       var postHistoryBlock = _amendmentsAllowed
@@ -180,20 +174,50 @@ extension ChatServiceImpersonate on ChatService {
         macroCtx,
         section: 'postHistory',
       );
-      final identity = impersonateIdentityBlock(
-        userName: userName,
-        characterName: speakingCharacter.name,
-      );
-      final cardFrame = impersonateCardFrame(
-        userName: userName,
-        characterName: speakingCharacter.name,
-      );
-      final prefixRule = impersonatePrefixRule(
-        userName: userName,
-        characterName: speakingCharacter.name,
-        prefix: prefix,
-      );
-      systemPrompt = '$identity$cardFrame$systemPrompt';
+      // Everyone the user is in the scene with: never written, and a line
+      // of theirs ends the reply.
+      final characterNames = [
+        if (_activeGroup != null)
+          for (final c in _groupCharacters) c.name
+        else ...[
+          _activeCharacter!.name,
+          for (final g in _sceneGuest.cards) g.name,
+        ],
+      ];
+      // What ends the user's side of the request. The typed start is put in
+      // after macro resolution, like the suffix it replaces.
+      final String tail;
+      if (directing) {
+        final identity = impersonateIdentityBlock(
+          userName: userName,
+          characterName: speakingCharacter.name,
+        );
+        final cardFrame = impersonateCardFrame(
+          userName: userName,
+          characterName: speakingCharacter.name,
+        );
+        systemPrompt = '$identity$cardFrame$systemPrompt';
+        tail = impersonatePrefixRule(
+          userName: userName,
+          characterName: speakingCharacter.name,
+          prefix: prefix,
+        );
+      } else {
+        systemPrompt = [
+          impersonateSystemHead(
+            userName: userName,
+            characterNames: characterNames,
+          ),
+          if (systemPrompt.trim().isNotEmpty) systemPrompt.trim(),
+          impersonateReferenceHeader,
+        ].join('\n\n');
+        tail = impersonateInstruction(
+          userName: userName,
+          characterNames: characterNames,
+          lastSpeaker: _impersonateLastSpeakerName(),
+          prefix: prefix,
+        );
+      }
 
       // ── Context Shift: budget-aware history trimming ──
       // Same single-source PromptPlan as the main generation path (spec §7):
@@ -201,9 +225,8 @@ extension ChatServiceImpersonate on ChatService {
       // No state zone here, and that is not a divergence from §6.1: writing
       // the USER's next line needs the card, the scene and the transcript,
       // never the character's private feelings, needs or objectives — this
-      // path has never registered those sections at all. Identity + card
-      // frame ride the system message (they must outrank "do not write
-      // for {{user}}"). Character examples and card post-history are omitted; global additions remain.
+      // path has never registered those sections at all. Character examples
+      // and card post-history are omitted; global additions remain.
       final plan = PromptPlan();
       plan.add(id: 'system', inSystem: true, text: '$systemPrompt\n');
       plan.add(id: 'persona', inSystem: true, text: '$personaBlock\n');
@@ -235,26 +258,11 @@ extension ChatServiceImpersonate on ChatService {
       plan.add(id: 'author_note', text: authorNoteBlock);
       plan.add(id: 'lore.an_bottom', text: loreAnBottom);
       plan.add(id: 'lore.depth', text: loreDepthJoined, rendered: false);
-      plan.add(id: 'impersonate', text: prefixRule);
-      // A fresh press on a vLLM server starts the reply with `Name:`, after
-      // the reply's normal opening, so the model writes on as the user
-      // instead of opening a turn as the character. A typed start keeps the
-      // old request: inside the reply, Qwen finished that one sentence and
-      // ended its turn (empty, or cut off mid-sentence).
-      final mouth = _mouthLlm;
-      final startReply =
-          prefix.trim().isEmpty &&
-          mouth is OpenRouterService &&
-          await isVllmServer(
-            mouth.apiUrl,
-            mouth.apiKey,
-            clientFactory: mouth.httpClientFactory,
-          );
-      plan.add(
-        id: 'impersonate_full',
-        text: startReply ? impersonateFullMessageRule(userName: userName) : '',
-      );
-      plan.add(id: 'suffix', text: suffix, rendered: !startReply);
+      // One request for every server. No reply is started for the model:
+      // each server and model took a started reply its own way (a loop, a
+      // single line, an empty box; 1.1.9 to 1.1.12).
+      plan.add(id: 'impersonate', text: tail);
+      plan.add(id: 'suffix', text: directing ? suffix : '');
       final fixedTokens = await _countTokens(plan.fixedCountText);
       final contextBudget = _sessionGenSettings.resolveContextSize(
         _storageService,
@@ -298,9 +306,6 @@ extension ChatServiceImpersonate on ChatService {
       final genParams = GenerationParams(
         prompt: prompt,
         systemPrompt: chatSystemPrompt,
-        replyStart: startReply
-            ? impersonateReplyStart(userName: userName, prefix: prefix)
-            : null,
         maxLength: g.resolveMaxLength(_storageService),
         minLength: g.resolveMinLength(_storageService),
         minP: g.resolveMinP(_storageService),
@@ -325,7 +330,28 @@ extension ChatServiceImpersonate on ChatService {
         stillWant: () => !_cancelRequested,
       );
 
+      // What the box shows for the reply so far. A chat's reply is cleaned
+      // (impersonateShownText): the typed start once, no `Name:` label, cut
+      // at a character's line. Director Mode shows it as it always has.
+      // Server stop lists are capped, so both trim "\nChar:" bleed here.
+      ImpersonateView view(String reply, {bool done = false}) {
+        if (!directing) {
+          return impersonateShownText(
+            raw: reply,
+            typed: prefix,
+            userName: userName,
+            characterNames: characterNames,
+            stops: stopList,
+            done: done,
+          );
+        }
+        final all = '$prefix$reply';
+        final trimmed = trimAtFirstStop(all, stopList);
+        return (text: trimmed, cut: trimmed != all);
+      }
+
       final stream = _mouthGenerateStream(genParams);
+      var reply = '';
       String accumulated = prefix;
       bool inThinkBlock = false;
 
@@ -341,19 +367,17 @@ extension ChatServiceImpersonate on ChatService {
           continue;
         }
         if (inThinkBlock) continue;
-        // After a started `Name:` the reply opens with a space.
-        final piece = startReply && accumulated.isEmpty
-            ? token.trimLeft()
-            : token;
-        if (startReply && piece.isEmpty) continue;
-        accumulated += piece;
-        // Server stop lists are capped; trim "\nChar:" bleed ourselves.
-        final trimmed = trimAtFirstStop(accumulated, stopList);
-        if (trimmed != accumulated) {
-          accumulated = trimmed;
-          onToken(accumulated);
-          break;
-        }
+        reply += token;
+        final shown = view(reply);
+        accumulated = shown.text;
+        onToken(accumulated);
+        if (shown.cut) break;
+      }
+      // Text held back while it could still have been a label or a
+      // restated start is settled now that the reply has ended.
+      final settled = view(reply, done: true).text;
+      if (settled != accumulated) {
+        accumulated = settled;
         onToken(accumulated);
       }
 
@@ -377,6 +401,22 @@ extension ChatServiceImpersonate on ChatService {
       _generationPhase = GenerationPhase.idle;
       notifyListeners();
     }
+  }
+
+  /// Who wrote the last line the user is answering, by the name on that
+  /// line (a group member, the open character or a Scene Guest). Null when
+  /// no character has spoken yet.
+  String? _impersonateLastSpeakerName() {
+    for (var i = _messages.length - 1; i >= 0; i--) {
+      final message = _messages[i];
+      if (message.isUser || message.isStatusBanner) continue;
+      if (message.sender == 'System' || message.characterId == '__director__') {
+        continue;
+      }
+      final name = message.sender.trim();
+      if (name.isNotEmpty) return name;
+    }
+    return null;
   }
 
   /// Last character line the user is answering. Skips banners and the

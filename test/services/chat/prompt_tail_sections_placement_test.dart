@@ -12,7 +12,7 @@
 // chat_service_impersonate.dart fails that path's test.
 //
 // Group impersonate answers the member who spoke last, not the roster's
-// first seat. Proven red: speakingCharacter = _groupCharacters.first.
+// first seat. Proven red: naming the first seat as the last speaker.
 
 import 'dart:io';
 
@@ -190,6 +190,9 @@ void main() {
     llm.calls.clear();
     await chat.impersonateUser(onToken: (_) {});
     expect(llm.calls, hasLength(1));
-    expect(llm.calls.single.systemPrompt, contains('You are NOT Bram.'));
+    expect(
+      llm.calls.single.prompt,
+      contains("reply to Bram's last message above"),
+    );
   });
 }

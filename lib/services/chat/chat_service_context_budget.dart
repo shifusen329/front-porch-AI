@@ -162,8 +162,9 @@ extension ChatServicePromptSource on ChatService {
           _sessionGenSettings.promptAmendmentsEnabled == false);
 
   /// The 1:1 base chain with the per-chat source applied. Shared by the
-  /// generation, impersonation, and budget-estimate paths so the live
-  /// estimate always matches the sent prompt.
+  /// generation and budget-estimate paths so the live estimate always
+  /// matches the sent prompt. Impersonation sends no base prompt: both
+  /// sources are written for the character's side.
   String _resolveOneToOneBase(CharacterCard card) {
     if (_promptSourceOverride == 'user') {
       final fallback = _storageService.generationSettings.systemPrompt;

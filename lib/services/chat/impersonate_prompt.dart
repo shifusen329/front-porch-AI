@@ -16,17 +16,91 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with Front Porch AI. If not, see <https://www.gnu.org/licenses/>.
 
-// Impersonate prompt pieces. Empty-box impersonate works because the
-// suffix is a bare "User:" completion. A typed prefix looks like a
-// finished user turn the *character* should answer — and the card's
-// common "do not decide for {{user}}" line is still in the system
-// prompt, so the model switches to the character's voice (Discord
-// 2026-08-15). These blocks go in the SYSTEM zone first and, when a
-// prefix exists, next to the suffix.
+// Impersonate prompt pieces.
+//
+// A chat (one-on-one or group) sends [impersonateSystemHead] in place of the
+// chat's own system prompt, and ends the user's side with
+// [impersonateInstruction]. The chat's system prompt is written for the
+// character's side ("write as {{char}}, never for {{user}}"); under a header
+// telling the model to ignore it, with a bare `Name:` label left at the end,
+// models answered as the character, repeated a typed start behind a `Name:`
+// label, or came back empty (1.1.8 to 1.1.12, measured on real chats).
+//
+// Director Mode keeps the older pieces ([impersonateIdentityBlock],
+// [impersonateCardFrame], [impersonatePrefixRule], [impersonateSuffix]): the
+// user is off stage there, and its request is unchanged.
 
 String _safeName(String name, String fallback) {
   final t = name.replaceAll(RegExp(r'[\n\r\[\]]'), ' ').trim();
   return t.isEmpty ? fallback : t;
+}
+
+/// "Ana", "Ana and Bea", "Ana, Bea and Cy". Unusable names are left out.
+String _nameList(List<String> names) {
+  final safe = [
+    for (final n in names)
+      if (_safeName(n, '').isNotEmpty) _safeName(n, ''),
+  ];
+  if (safe.isEmpty) return 'the other character';
+  if (safe.length == 1) return safe.single;
+  return '${safe.sublist(0, safe.length - 1).join(', ')} and ${safe.last}';
+}
+
+bool _several(List<String> names) =>
+    names.where((n) => _safeName(n, '').isNotEmpty).length > 1;
+
+/// The line that opens the reference part of the system message, after
+/// [impersonateSystemHead] and any global system addition.
+const String impersonateReferenceHeader =
+    '[About the people in this story, for reference]';
+
+/// The start of the system message: who the model writes, and who it never
+/// writes. [characterNames] is everyone else in the scene.
+String impersonateSystemHead({
+  required String userName,
+  required List<String> characterNames,
+}) {
+  final user = _safeName(userName, 'the user');
+  final names = _nameList(characterNames);
+  final others = _several(characterNames)
+      ? '$names are the other people in the scene: never write what they '
+            'say, do, think or feel.'
+      : '$names is the other person in the scene: never write what $names '
+            'says, does, thinks or feels.';
+  return 'You are writing $user\'s side of an ongoing roleplay with $names. '
+      'Write only $user: $user\'s own words, actions and thoughts, in '
+      '$user\'s voice, matching the point of view, style, formatting and '
+      'usual length of $user\'s earlier messages. $others';
+}
+
+/// The end of the user's side of the request, on its own line. A typed
+/// [prefix] follows the instruction, and the model is asked to begin with
+/// it: models restate a started message anyway, and a restatement asked for
+/// is one `impersonateShownText` can take back out. [lastSpeaker] is who the
+/// user is answering; null when no character has spoken yet.
+String impersonateInstruction({
+  required String userName,
+  required List<String> characterNames,
+  required String? lastSpeaker,
+  required String prefix,
+}) {
+  final user = _safeName(userName, 'the user');
+  final names = _nameList(characterNames);
+  final speaker = _safeName(lastSpeaker ?? '', '');
+  final replyTo = speaker.isEmpty
+      ? ''
+      : ': $user\'s reply to $speaker\'s last message above';
+  final verbs = _several(characterNames)
+      ? 'say, do or think'
+      : 'says, does or thinks';
+  final ask =
+      '[Write $user\'s next message$replyTo, written the way $user\'s '
+      'earlier messages are and about as long as they usually are. Write '
+      'only $user\'s message, with no "$user:" label and nothing $names '
+      '$verbs.';
+  if (prefix.trim().isEmpty) return '\n\n$ask]';
+  return '\n\n$ask $user has already started it. Begin your reply with '
+      'exactly these words and carry on from them:]\n$prefix';
 }
 
 /// Hard identity override — first thing in the system message.
@@ -77,23 +151,6 @@ String impersonateSuffix({required String userName, required String prefix}) {
   final body = prefix.startsWith(RegExp(r'\s')) ? prefix : ' $prefix';
   return '\n$name:$body';
 }
-
-/// Asks for a whole message when the reply starts with `Name:`: on Qwen it
-/// otherwise wrote one line and ended its turn (a 154-character median
-/// against 823 with this line, on a real chat).
-String impersonateFullMessageRule({required String userName}) {
-  final user = _safeName(userName, 'the user');
-  return "[Write $user's next message in full, as long as $user's earlier "
-      'messages usually are.]\n';
-}
-
-/// The start of the reply on a server that continues one: the transcript's
-/// own `Name:` label, then any typed start. The model picks up mid-way
-/// through the user's line instead of opening a turn of its own.
-String impersonateReplyStart({
-  required String userName,
-  required String prefix,
-}) => impersonateSuffix(userName: userName, prefix: prefix).substring(1);
 
 /// Cut at the earliest stop (character name labels the model must not
 /// start). Impersonate's stream has no mid-stream trim of its own.

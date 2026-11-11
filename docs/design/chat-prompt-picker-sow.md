@@ -61,8 +61,10 @@ overrides).
 ### Scope
 
 - v1 is 1:1 only. Groups keep group-prompt + amendments unchanged.
-- Continue, regenerate, swipe, impersonation read the current per-chat state at
-  the same chokepoint; forks carry the override.
+- Continue, regenerate and swipe read the current per-chat state at the same
+  chokepoint; forks carry the override. Impersonation sends no base prompt
+  (both sources are written for the character's side), so of the per-chat
+  state only the amendments switch reaches it.
 - Reset-block sync at all four reset sites (session load, chat entry, group entry,
   0-session) — the v39 gen-settings bleed is the cautionary tale.
 - Web ships the same dialog (parity rule) or the maintainer defers it explicitly
