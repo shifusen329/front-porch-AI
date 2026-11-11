@@ -236,9 +236,9 @@ extension ChatServiceImpersonate on ChatService {
       plan.add(id: 'lore.an_bottom', text: loreAnBottom);
       plan.add(id: 'lore.depth', text: loreDepthJoined, rendered: false);
       plan.add(id: 'impersonate', text: prefixRule);
-      // A server that continues a started reply (vLLM) gets `Name:` and
-      // the typed start as the start of the model's own reply, so it
-      // writes on as the user instead of opening a turn as the character.
+      // On a vLLM server the reply starts with `Name:` and the typed start,
+      // after the reply's normal opening, so the model writes on as the
+      // user instead of opening a turn as the character.
       final mouth = _mouthLlm;
       final startReply =
           mouth is OpenRouterService &&
@@ -291,19 +291,9 @@ extension ChatServiceImpersonate on ChatService {
       final genParams = GenerationParams(
         prompt: prompt,
         systemPrompt: chatSystemPrompt,
-        chatMessages: startReply
-            ? [
-                {'role': 'user', 'content': prompt},
-                {
-                  'role': 'assistant',
-                  'content': impersonateReplyStart(
-                    userName: userName,
-                    prefix: prefix,
-                  ),
-                },
-              ]
+        replyStart: startReply
+            ? impersonateReplyStart(userName: userName, prefix: prefix)
             : null,
-        continueReply: startReply,
         maxLength: g.resolveMaxLength(_storageService),
         minLength: g.resolveMinLength(_storageService),
         minP: g.resolveMinP(_storageService),

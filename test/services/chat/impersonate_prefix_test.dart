@@ -162,10 +162,19 @@ void main() {
 
   // A chat request's model writes its own turn, which has been the
   // character's all chat, so a bare `Name:` at the end of the user's side
-  // left Impersonate a coin toss. A vLLM server continues a started reply:
-  // there the reply starts as the user. Other servers keep the old request.
+  // left Impersonate a coin toss. On a vLLM server the reply starts as the
+  // user, after the opening the server's template gives a normal reply
+  // (continue_final_message dropped Gemma 4's and it looped). Other servers
+  // keep the old request.
   group('starting the reply as the user', () {
-    Future<({Map<String, dynamic> body, List<dynamic> messages, String seen})>
+    Future<
+      ({
+        FakeBackendServer backend,
+        Map<String, dynamic> chat,
+        String completionPrompt,
+        String seen,
+      })
+    >
     impersonate({
       required List<String> reply,
       String? ownedBy,
@@ -189,8 +198,17 @@ void main() {
       await h.chat.sendMessage('Evening.');
       var seen = '';
       await h.chat.impersonateUser(prefix: prefix, onToken: (a) => seen = a);
-      final body = jsonDecode(backend.lastChatBody) as Map<String, dynamic>;
-      return (body: body, messages: body['messages'] as List, seen: seen);
+      final completions = backend.lastCompletionsBody.isEmpty
+          ? null
+          : jsonDecode(backend.lastCompletionsBody) as Map<String, dynamic>;
+      return (
+        backend: backend,
+        chat: jsonDecode(backend.lastChatBody) as Map<String, dynamic>,
+        completionPrompt: completions == null
+            ? ''
+            : String.fromCharCodes((completions['prompt'] as List).cast<int>()),
+        seen: seen,
+      );
     }
 
     test(
@@ -200,16 +218,18 @@ void main() {
           reply: [' I lean on the rail.'],
           ownedBy: 'vllm',
         );
-        expect(r.body['continue_final_message'], isTrue);
-        expect(r.body['add_generation_prompt'], isFalse);
-        expect(r.messages.last['role'], 'assistant');
-        expect(r.messages.last['content'], matches(RegExp(r'^[^\n:]+:$')));
-        final user = r.messages[r.messages.length - 2];
-        expect(user['role'], 'user');
+        final render = r.backend.tokenizeBodies.first;
+        expect(render['add_generation_prompt'], isTrue);
+        expect(render['chat_template_kwargs'], {'enable_thinking': false});
         expect(
-          user['content'] as String,
+          (render['messages'] as List).last['content'] as String,
           isNot(matches(RegExp(r'\n[^\n:]+:\s*$'))),
-          reason: 'the label moved to the reply',
+          reason: 'the label moved into the reply',
+        );
+        expect(
+          r.completionPrompt,
+          matches(RegExp(r'<gen>[^\n:\]]+:$')),
+          reason: 'the label follows the reply\'s normal opening',
         );
         expect(r.seen, 'I lean on the rail.');
       },
@@ -224,14 +244,9 @@ void main() {
           ownedBy: 'vllm',
           prefix: 'I walk toward the rail',
         );
-        expect(r.body['continue_final_message'], isTrue);
         expect(
-          r.messages.last['content'],
-          matches(RegExp(r'^[^\n:]+: I walk toward the rail$')),
-        );
-        expect(
-          r.messages[r.messages.length - 2]['content'] as String,
-          isNot(endsWith('I walk toward the rail')),
+          r.completionPrompt,
+          matches(RegExp(r'<gen>[^\n:\]]+: I walk toward the rail$')),
         );
         expect(r.seen, startsWith('I walk toward the rail and sit down'));
       },
@@ -240,11 +255,12 @@ void main() {
 
     test('any other server gets the request it got before', () async {
       final r = await impersonate(reply: [' I lean on the rail.']);
-      expect(r.body.containsKey('continue_final_message'), isFalse);
-      expect(r.body.containsKey('add_generation_prompt'), isFalse);
-      expect(r.messages.last['role'], 'user');
+      expect(r.backend.tokenizeBodies, isEmpty);
+      expect(r.backend.lastCompletionsBody, isEmpty);
+      final messages = r.chat['messages'] as List;
+      expect(messages.last['role'], 'user');
       expect(
-        r.messages.last['content'] as String,
+        messages.last['content'] as String,
         matches(RegExp(r'\n[^\n:]+:$')),
       );
     }, timeout: const Timeout(Duration(minutes: 1)));

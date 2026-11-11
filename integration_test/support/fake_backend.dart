@@ -145,6 +145,15 @@ class FakeBackendServer {
   /// the user's message actually reached the outbound prompt.
   String lastChatBody = '';
 
+  /// vLLM's `/tokenize` bodies, in order. Its tokens are the UTF-16 code
+  /// units of a plain render: `[role]content` per message, then `<gen>`
+  /// for the reply's opening when `add_generation_prompt` is true.
+  final List<Map<String, dynamic>> tokenizeBodies = [];
+
+  /// The last `/v1/completions` body; its token `prompt` reads back with
+  /// [String.fromCharCodes].
+  String lastCompletionsBody = '';
+
   /// When set, a conversation turn whose prompt contains this marker is
   /// answered with HTTP 500 instead of a stream, then this clears itself.
   /// Models the everyday failure a local backend actually produces (model
@@ -231,6 +240,24 @@ class FakeBackendServer {
           req.response.write(jsonEncode({'value': (prompt.length / 4).ceil()}));
         case '/v1/chat/completions':
           await _handleCompletion(req);
+        case '/tokenize':
+          final body =
+              jsonDecode(await utf8.decodeStream(req)) as Map<String, dynamic>;
+          tokenizeBodies.add(body);
+          final messages = body['messages'];
+          final text = messages is List
+              ? [
+                  for (final m in messages) '[${m['role']}]${m['content']}',
+                  if (body['add_generation_prompt'] == true) '<gen>',
+                ].join()
+              : '${body['prompt']}';
+          req.response.headers.contentType = ContentType.json;
+          req.response.write(
+            jsonEncode({'tokens': text.codeUnits, 'count': text.length}),
+          );
+        case '/v1/completions':
+          lastCompletionsBody = await utf8.decodeStream(req);
+          await _streamSse(req, replyPieces, text: true);
         // Capability probes where 404 IS the correct answer: the remote
         // backend sniffs LM Studio's native API to detect what it's talking
         // to, and answering it would misidentify this fake as LM Studio.
@@ -677,6 +704,7 @@ class FakeBackendServer {
     HttpRequest req,
     List<String> pieces, {
     Duration delay = Duration.zero,
+    bool text = false,
   }) async {
     // UTF-8 on the wire: HttpResponse writes Latin-1 by default and throws
     // on an em dash or a curly quote, which killed the whole canned reply
@@ -700,9 +728,9 @@ class FakeBackendServer {
       req.response.write(
         'data: ${jsonEncode({
           'choices': [
-            {
-              'delta': {'content': piece},
-            },
+            text ? {'text': piece} : {
+                    'delta': {'content': piece},
+                  },
           ],
         })}\n\n',
       );

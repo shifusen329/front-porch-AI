@@ -146,10 +146,10 @@ class GenerationParams {
   /// system). Null keeps the single user blob chat uses.
   final List<Map<String, Object>>? chatMessages;
 
-  /// The last of [chatMessages] is the start of the reply, and the server
-  /// continues it instead of opening a new one. Only for a server that
-  /// does that (vLLM, `isVllmServer`).
-  final bool continueReply;
+  /// Text the reply starts with: the server renders the messages as for a
+  /// normal reply, adds this, and continues from there. Only a vLLM server
+  /// does this (`streamVllmReplyStart`); null asks for a normal reply.
+  final String? replyStart;
 
   /// The chat this reply belongs to, so KoboldCpp's cache for it can be kept
   /// while helper prompts run in between. Set on a chat reply and nowhere
@@ -195,7 +195,7 @@ class GenerationParams {
     this.cancel,
     this.backendIdentity = '',
     this.chatMessages,
-    this.continueReply = false,
+    this.replyStart,
     this.kvChat,
     this.onLogprobs,
   });
