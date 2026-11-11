@@ -78,6 +78,15 @@ String impersonateSuffix({required String userName, required String prefix}) {
   return '\n$name:$body';
 }
 
+/// Asks for a whole message when the reply starts with `Name:`: on Qwen it
+/// otherwise wrote one line and ended its turn (a 154-character median
+/// against 823 with this line, on a real chat).
+String impersonateFullMessageRule({required String userName}) {
+  final user = _safeName(userName, 'the user');
+  return "[Write $user's next message in full, as long as $user's earlier "
+      'messages usually are.]\n';
+}
+
 /// The start of the reply on a server that continues one: the transcript's
 /// own `Name:` label, then any typed start. The model picks up mid-way
 /// through the user's line instead of opening a turn of its own.

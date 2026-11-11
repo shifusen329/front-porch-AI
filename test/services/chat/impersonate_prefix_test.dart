@@ -227,6 +227,16 @@ void main() {
           reason: 'the label moved into the reply',
         );
         expect(
+          ((render['messages'] as List).last['content'] as String).trimRight(),
+          matches(
+            RegExp(
+              r"\[Write [^\n]+'s next message in full, as long as [^\n]+'s "
+              r'earlier messages usually are\.\]$',
+            ),
+          ),
+          reason: 'on Qwen the label start alone gave one-line replies',
+        );
+        expect(
           r.completionPrompt,
           matches(RegExp(r'<gen>[^\n:\]]+:$')),
           reason: 'the label follows the reply\'s normal opening',
@@ -252,6 +262,7 @@ void main() {
         messages.last['content'] as String,
         matches(RegExp(r'\n[^\n:]+: I walk toward the rail$')),
       );
+      expect(messages.last['content'] as String, isNot(contains('in full')));
       expect(r.seen, startsWith('I walk toward the rail and sit down'));
     }, timeout: const Timeout(Duration(minutes: 1)));
 
@@ -265,6 +276,7 @@ void main() {
         messages.last['content'] as String,
         matches(RegExp(r'\n[^\n:]+:$')),
       );
+      expect(messages.last['content'] as String, isNot(contains('in full')));
     }, timeout: const Timeout(Duration(minutes: 1)));
   });
 }

@@ -250,6 +250,10 @@ extension ChatServiceImpersonate on ChatService {
             mouth.apiKey,
             clientFactory: mouth.httpClientFactory,
           );
+      plan.add(
+        id: 'impersonate_full',
+        text: startReply ? impersonateFullMessageRule(userName: userName) : '',
+      );
       plan.add(id: 'suffix', text: suffix, rendered: !startReply);
       final fixedTokens = await _countTokens(plan.fixedCountText);
       final contextBudget = _sessionGenSettings.resolveContextSize(
