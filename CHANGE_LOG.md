@@ -3,6 +3,40 @@
 Changes on the `dev` branch, newest first. Each entry names the commit that
 carries it; `git log` has the full detail.
 
+## 2026-11-10 18:25:22 -0600 (CST)
+
+On the `dev` branch. This is 1.1.9.
+
+### Fixed
+
+- **Impersonate answered as the character** (`a367e2b2`), about 6 times
+  in 10. The model writes its own turn, and in a roleplay chat that turn
+  has been the character's all along, so your `Name:` label at the end of
+  your side of the request didn't hold it.
+  - On a vLLM server, your name label, plus anything you typed, is now
+    sent as the start of the model's own reply, and the server is told to
+    carry on from there. The model picks up mid-way through your line
+    instead of opening a turn as the character. This works the same for an
+    empty box and for a typed start.
+  - The label never reaches the message box. What you typed stays at the
+    front, as before.
+  - The first Impersonate on a server asks it once whether it is vLLM (its
+    model list says `owned_by: vllm`). Opening a model picker notes the
+    same.
+  - Every other server (KoboldCpp, LM Studio, OpenRouter and the rest)
+    gets exactly the request it got before.
+  - On the desktop, Android and the phone web app.
+
+### Known gaps
+
+- Checked in the test suites against a local test server, not yet by hand
+  in a chat on a real vLLM server.
+- Other servers can still answer as the character, as before.
+- In an earlier test built outside the app, Gemma 4 sometimes kept writing
+  to the length limit after a started reply. If it does in the app, the
+  character's `Name:` stop still cuts off a turn the character takes, but
+  not a long run of the user's own text.
+
 ## 2026-11-10 13:13:15 -0600 (CST)
 
 On the `dev` branch. This is 1.1.8.
