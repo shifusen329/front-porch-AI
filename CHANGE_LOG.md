@@ -3,6 +3,76 @@
 Changes on the `dev` branch, newest first. Each entry names the commit that
 carries it; `git log` has the full detail.
 
+## 2026-11-11 10:00:05 -0600 (CST)
+
+On the `dev` branch. This is 1.1.13.
+
+### Fixed
+
+- **Impersonate put your name label and a second copy of your typed words
+  in the message box, came back empty, or wrote as the character**
+  (`58ab0038`), in 1.1.8 to 1.1.12.
+  - The request still carried the chat's own system prompt, which is
+    written for the character's side ("write as the character, never for
+    the user"), under a header telling the model to ignore it, and ended
+    with a bare `Name:` label. A chat model doesn't finish that label; it
+    writes its own reply, and each model did so differently.
+  - Impersonate now sends its own short system text for writing your side,
+    and ends the request with a plain instruction to write your next
+    message. Anything you typed rides that instruction. Your persona, the
+    character's description, the lorebook, growth, the scenario and the
+    author's note are sent as before, in the same places.
+  - The message box is cleaned as the reply arrives: a leading `Name:`
+    label of yours is removed, the model's restatement of your typed words
+    is removed so they show once, and the reply ends at a line where a
+    character starts to speak. What you typed is never changed.
+  - One-on-one and group chats, on the desktop, Android and the phone web
+    app.
+
+### Changed
+
+- **Impersonate sends the same request to every server** (`58ab0038`).
+  1.1.9 to 1.1.12
+  asked a vLLM server to carry on a reply the app had started with your
+  name label; each model took that its own way (a loop, a single line, an
+  empty box). That path is removed, with its check of the server's kind.
+- **Impersonate no longer sends the chat's system prompt** (`58ab0038`):
+  not the
+  card's, the one from Settings, a group's, or a group member's own
+  instructions, and the prompt picker's choice no longer reaches it. They
+  are instructions for writing the character. The two global additions
+  from Settings are still sent.
+- **The Impersonate test against real servers can run on a copy of a real
+  library** (`58ab0038`, `test/live/impersonate_live_test.dart`). It presses
+  Impersonate through the app's own chat engine in chosen chats, prints
+  counts only, and checks who each reply is written as with a model that
+  must first label that chat's own lines correctly.
+
+### Known gaps
+
+- Checked by hand in a local Windows build of 1.1.12 with this change
+  (three presses with an empty box and three with a typed start, on a Qwen
+  and a Gemma 4 vLLM server), and through the app's own code on a copy of
+  a real library (four chats of 31 to 110 messages, the same two servers).
+  - 1.1.12, 12 presses with a typed start per server: Gemma showed the
+    name label 5 times and the typed words twice 7 times; Qwen showed the
+    typed words twice 10 times.
+  - This change, 36 presses with an empty box and 36 with a typed start
+    per server: none showed a label, the typed words twice or a
+    character's line, and none came back empty or cut short. In the three
+    chats where the checking model proved itself, all 108 were written as
+    the user; the fourth chat's 36 could not be judged for that.
+- Director Mode's Impersonate keeps the old request, and what it writes
+  there has never been checked.
+- If the model corrects a typo while restating your typed words, they
+  show twice.
+- Replies run about three times the length of your own messages, as they
+  did before.
+- An Impersonate press can still move the history window normal replies
+  use on a small-context local server, as before.
+- Not tried on KoboldCpp, LM Studio or OpenRouter, which now get the new
+  request too.
+
 ## 2026-11-10 20:58:03 -0600 (CST)
 
 On the `dev` branch. This is 1.1.12.

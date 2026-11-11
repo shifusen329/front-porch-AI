@@ -184,6 +184,15 @@ Builds, test suites and window-opening runs move off the desktop. CLAUDE.md → 
 - [ ] **A broken apostrophe:** Reina's second swipe of her 16:25 reply on 2026-11-01 reads "Reina�s" (U+FFFD where a curly apostrophe should be). Seen once; likely from the model or server, not checked.
 - [ ] **The three clipped replies** (Reina 2026-11-01, Felicity and Tsumugi 2026-10-29) stay clipped until they are regenerated or swiped.
 
+## Follow-ups from the Impersonate rewrite (small)
+
+- [ ] **Impersonate in Director Mode** still sends the old request (the identity header and a bare `Name:` at the end), and what it writes there has never been checked. Decide: hide the button in Director Mode (desktop, Android, phone web app) or give it a director's-note prompt of its own.
+- [ ] **An Impersonate press can move the history window normal replies use.** Both call `_buildChatHistoryWithBudget`, which keeps one per-chat record of what has been dropped; Impersonate's budget is larger, so on a small-context local server the next reply can re-read the whole chat. Give Impersonate a read that does not move the record, with a guard in `history_prefix_stability_test.dart` (reply, Impersonate, reply: same window).
+- [ ] **Group Impersonate before anyone has spoken** picks its speaker with `_pickPresentGroupSpeaker`, which advances the turn order. `_upcomingGroupSpeaker` reads it without moving it.
+- [ ] **A corrected typo shows the typed start twice:** the reply's copy of the typed words is only taken out when it matches them (case, spacing, `*`, quote and dash styles aside).
+- [ ] **Impersonate's own thinking filter** drops a whole streamed piece that holds `</think>`, reply words in it included. Thinking is off for Impersonate, so it only shows on a server that thinks anyway.
+- [ ] **Replies run about three times the length of the user's own messages** on both servers, under the old request and the new. One line of the closing instruction sets it.
+
 ## Follow-ups from removing The Stoop button (small)
 
 - [ ] **The Stoop is still on Android and in the phone web app** (Characters → New → Browse The Stoop; the phone web app's menu). Decide whether it goes there too.
