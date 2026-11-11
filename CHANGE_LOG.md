@@ -3,6 +3,26 @@
 Changes on the `dev` branch, newest first. Each entry names the commit that
 carries it; `git log` has the full detail.
 
+## 2026-11-10 20:58:03 -0600 (CST)
+
+On the `dev` branch. This is 1.1.12.
+
+### Fixed
+
+- **A fresh Impersonate wrote one line** (`9ffd4d11`), on Qwen since
+  1.1.10. Starting the reply with your name label made the model write a
+  single transcript line and end its turn.
+  - A fresh press on a vLLM server now also asks for your next message in
+    full, as long as your earlier messages usually are. On a real chat Qwen
+    went from a median of 154 characters (some replies empty or a few
+    words) to 823, written as you every time.
+  - Typed starts and other servers are unchanged.
+
+### Known gaps
+
+- Checked on two real vLLM servers (Qwen and Gemma 4) through the live
+  test and on one real chat, not yet by hand.
+
 ## 2026-11-10 19:59:35 -0600 (CST)
 
 On the `dev` branch. This is 1.1.11.
