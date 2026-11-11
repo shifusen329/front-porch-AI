@@ -3,6 +3,29 @@
 Changes on the `dev` branch, newest first. Each entry names the commit that
 carries it; `git log` has the full detail.
 
+## 2026-11-10 19:59:35 -0600 (CST)
+
+On the `dev` branch. This is 1.1.11.
+
+### Fixed
+
+- **Impersonate with a typed start stopped after a few words**
+  (`67f72e03`), new in 1.1.10. On Qwen the box came back empty, or with a
+  few words that stopped mid-sentence.
+  - 1.1.10 put your typed start inside the model's own reply, and Qwen
+    finished that one sentence and ended its turn. A typed start now goes
+    out exactly as it did in 1.1.8.
+  - An empty box still starts the reply with your name label, which is
+    what keeps the model from answering as the character.
+
+### Known gaps
+
+- Checked by the live test against two real vLLM servers (Qwen and
+  Gemma 4), seven presses each, three with an empty box and four with a
+  typed start, not yet by hand in a real chat.
+- A typed start is back to how 1.1.8 handled it, so it can still answer as
+  the character sometimes, as it could then.
+
 ## 2026-11-10 19:18:41 -0600 (CST)
 
 On the `dev` branch. This is 1.1.10.
