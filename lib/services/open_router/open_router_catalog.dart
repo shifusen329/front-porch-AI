@@ -25,6 +25,7 @@ import 'package:front_porch_ai/services/openrouter_tool_support.dart';
 import 'package:front_porch_ai/services/reasoning_effort.dart';
 import 'package:front_porch_ai/services/remote_model_info.dart';
 import 'package:front_porch_ai/services/remote_reachability.dart';
+import 'package:front_porch_ai/services/open_router/vllm_server.dart';
 
 /// Fetch the list of available models with pricing info from the API.
 /// Lists models from [apiUrl] (else this service's live URL). Pass the
@@ -74,6 +75,7 @@ Future<List<RemoteModelInfo>> fetchOpenAiModelCatalog({
         (body['models'] as List<dynamic>?) ??
         [];
     debugPrint('[OpenRouter] Found ${data.length} model entries');
+    rememberServerKind(url, data);
     if (data.isNotEmpty) {
       debugPrint('[OpenRouter] First entry type: ${data.first.runtimeType}');
       debugPrint('[OpenRouter] First entry: ${data.first}');

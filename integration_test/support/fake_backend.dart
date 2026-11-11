@@ -32,9 +32,18 @@ import 'fake_backend_chargen.dart';
 import 'fake_backend_studio.dart';
 
 class FakeBackendServer {
-  FakeBackendServer._(this._server, this.replyPieces, this.chatChunkDelay);
+  FakeBackendServer._(
+    this._server,
+    this.replyPieces,
+    this.chatChunkDelay,
+    this.ownedBy,
+  );
 
   final HttpServer _server;
+
+  /// The model list's `owned_by` (`vllm` for a vLLM server); absent when
+  /// null, as on most servers.
+  final String? ownedBy;
 
   /// The chat reply, streamed one SSE chunk per element.
   final List<String> replyPieces;
@@ -165,6 +174,7 @@ class FakeBackendServer {
   static Future<FakeBackendServer> start({
     required List<String> replyPieces,
     Duration chatChunkDelay = Duration.zero,
+    String? ownedBy,
   }) async {
     final server = await HttpServer.bind(InternetAddress.loopbackIPv4, 0);
     // Always own a growable copy. Suites pass const lists (or want to
@@ -175,6 +185,7 @@ class FakeBackendServer {
       server,
       List<String>.of(replyPieces),
       chatChunkDelay,
+      ownedBy,
     );
     server.listen(fake._handle);
     return fake;
@@ -208,7 +219,7 @@ class FakeBackendServer {
           req.response.write(
             jsonEncode({
               'data': [
-                {'id': 'smoke-model'},
+                {'id': 'smoke-model', 'owned_by': ?ownedBy},
               ],
             }),
           );

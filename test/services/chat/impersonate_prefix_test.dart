@@ -159,4 +159,94 @@ void main() {
     },
     timeout: const Timeout(Duration(minutes: 1)),
   );
+
+  // A chat request's model writes its own turn, which has been the
+  // character's all chat, so a bare `Name:` at the end of the user's side
+  // left Impersonate a coin toss. A vLLM server continues a started reply:
+  // there the reply starts as the user. Other servers keep the old request.
+  group('starting the reply as the user', () {
+    Future<({Map<String, dynamic> body, List<dynamic> messages, String seen})>
+    impersonate({
+      required List<String> reply,
+      String? ownedBy,
+      String prefix = '',
+    }) async {
+      HttpOverrides.global = null;
+      final backend = await FakeBackendServer.start(
+        replyPieces: reply,
+        ownedBy: ownedBy,
+      );
+      final llm = OpenRouterService(
+        apiUrl: '${backend.baseUrl}/v1',
+        modelName: 'smoke-model',
+      );
+      final h = await _buildChat(llm);
+      addTearDown(() async {
+        h.chat.dispose();
+        await backend.close();
+        await h.db.close();
+      });
+      await h.chat.sendMessage('Evening.');
+      var seen = '';
+      await h.chat.impersonateUser(prefix: prefix, onToken: (a) => seen = a);
+      final body = jsonDecode(backend.lastChatBody) as Map<String, dynamic>;
+      return (body: body, messages: body['messages'] as List, seen: seen);
+    }
+
+    test(
+      'on vLLM a fresh press starts the reply with the label alone',
+      () async {
+        final r = await impersonate(
+          reply: [' I lean on the rail.'],
+          ownedBy: 'vllm',
+        );
+        expect(r.body['continue_final_message'], isTrue);
+        expect(r.body['add_generation_prompt'], isFalse);
+        expect(r.messages.last['role'], 'assistant');
+        expect(r.messages.last['content'], matches(RegExp(r'^[^\n:]+:$')));
+        final user = r.messages[r.messages.length - 2];
+        expect(user['role'], 'user');
+        expect(
+          user['content'] as String,
+          isNot(matches(RegExp(r'\n[^\n:]+:\s*$'))),
+          reason: 'the label moved to the reply',
+        );
+        expect(r.seen, 'I lean on the rail.');
+      },
+      timeout: const Timeout(Duration(minutes: 1)),
+    );
+
+    test(
+      'on vLLM a typed start follows the label and the reply carries on',
+      () async {
+        final r = await impersonate(
+          reply: [' and sit down on the steps.'],
+          ownedBy: 'vllm',
+          prefix: 'I walk toward the rail',
+        );
+        expect(r.body['continue_final_message'], isTrue);
+        expect(
+          r.messages.last['content'],
+          matches(RegExp(r'^[^\n:]+: I walk toward the rail$')),
+        );
+        expect(
+          r.messages[r.messages.length - 2]['content'] as String,
+          isNot(endsWith('I walk toward the rail')),
+        );
+        expect(r.seen, startsWith('I walk toward the rail and sit down'));
+      },
+      timeout: const Timeout(Duration(minutes: 1)),
+    );
+
+    test('any other server gets the request it got before', () async {
+      final r = await impersonate(reply: [' I lean on the rail.']);
+      expect(r.body.containsKey('continue_final_message'), isFalse);
+      expect(r.body.containsKey('add_generation_prompt'), isFalse);
+      expect(r.messages.last['role'], 'user');
+      expect(
+        r.messages.last['content'] as String,
+        matches(RegExp(r'\n[^\n:]+:$')),
+      );
+    }, timeout: const Timeout(Duration(minutes: 1)));
+  });
 }

@@ -71,15 +71,20 @@ String impersonatePrefixRule({
 
 /// Transcript suffix. A typed prefix is glued with one space unless it
 /// already starts with whitespace.
-String impersonateSuffix({
-  required String userName,
-  required String prefix,
-}) {
+String impersonateSuffix({required String userName, required String prefix}) {
   final name = _safeName(userName, 'User');
   if (prefix.isEmpty) return '\n$name:';
   final body = prefix.startsWith(RegExp(r'\s')) ? prefix : ' $prefix';
   return '\n$name:$body';
 }
+
+/// The start of the reply on a server that continues one: the transcript's
+/// own `Name:` label, then any typed start. The model picks up mid-way
+/// through the user's line instead of opening a turn of its own.
+String impersonateReplyStart({
+  required String userName,
+  required String prefix,
+}) => impersonateSuffix(userName: userName, prefix: prefix).substring(1);
 
 /// Cut at the earliest stop (character name labels the model must not
 /// start). Impersonate's stream has no mid-stream trim of its own.

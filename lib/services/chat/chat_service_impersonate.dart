@@ -236,7 +236,18 @@ extension ChatServiceImpersonate on ChatService {
       plan.add(id: 'lore.an_bottom', text: loreAnBottom);
       plan.add(id: 'lore.depth', text: loreDepthJoined, rendered: false);
       plan.add(id: 'impersonate', text: prefixRule);
-      plan.add(id: 'suffix', text: suffix);
+      // A server that continues a started reply (vLLM) gets `Name:` and
+      // the typed start as the start of the model's own reply, so it
+      // writes on as the user instead of opening a turn as the character.
+      final mouth = _mouthLlm;
+      final startReply =
+          mouth is OpenRouterService &&
+          await isVllmServer(
+            mouth.apiUrl,
+            mouth.apiKey,
+            clientFactory: mouth.httpClientFactory,
+          );
+      plan.add(id: 'suffix', text: suffix, rendered: !startReply);
       final fixedTokens = await _countTokens(plan.fixedCountText);
       final contextBudget = _sessionGenSettings.resolveContextSize(
         _storageService,
@@ -280,6 +291,19 @@ extension ChatServiceImpersonate on ChatService {
       final genParams = GenerationParams(
         prompt: prompt,
         systemPrompt: chatSystemPrompt,
+        chatMessages: startReply
+            ? [
+                {'role': 'user', 'content': prompt},
+                {
+                  'role': 'assistant',
+                  'content': impersonateReplyStart(
+                    userName: userName,
+                    prefix: prefix,
+                  ),
+                },
+              ]
+            : null,
+        continueReply: startReply,
         maxLength: g.resolveMaxLength(_storageService),
         minLength: g.resolveMinLength(_storageService),
         minP: g.resolveMinP(_storageService),
@@ -320,7 +344,12 @@ extension ChatServiceImpersonate on ChatService {
           continue;
         }
         if (inThinkBlock) continue;
-        accumulated += token;
+        // After a started `Name:` the reply opens with a space.
+        final piece = startReply && accumulated.isEmpty
+            ? token.trimLeft()
+            : token;
+        if (startReply && piece.isEmpty) continue;
+        accumulated += piece;
         // Server stop lists are capped; trim "\nChar:" bleed ourselves.
         final trimmed = trimAtFirstStop(accumulated, stopList);
         if (trimmed != accumulated) {

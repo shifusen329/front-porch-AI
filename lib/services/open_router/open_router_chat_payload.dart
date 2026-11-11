@@ -78,6 +78,12 @@ Map<String, dynamic> openRouterChatPayload(
     },
   };
 
+  // Impersonate on vLLM: the last message is the start of the reply.
+  if (params.continueReply) {
+    payload['continue_final_message'] = true;
+    payload['add_generation_prompt'] = false;
+  }
+
   // Add reasoning params.
   // For Continue (and call mode) we force enabled:false + max_tokens:0 .
   // This gives OpenRouter (and Nano-GPT etc.) the strongest signal to disable thinking

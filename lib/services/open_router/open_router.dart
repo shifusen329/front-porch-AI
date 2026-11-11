@@ -21,3 +21,4 @@ export 'open_router_catalog.dart';
 export 'open_router_chat_payload.dart';
 export 'open_router_clients.dart';
 export 'open_router_tool_call.dart';
+export 'vllm_server.dart';
