@@ -3,6 +3,36 @@
 Changes on the `dev` branch, newest first. Each entry names the commit that
 carries it; `git log` has the full detail.
 
+## 2026-11-10 19:18:41 -0600 (CST)
+
+On the `dev` branch. This is 1.1.10.
+
+### Fixed
+
+- **Impersonate on Gemma 4 repeated itself to the length limit**
+  (`bf10e3f9`), new in 1.1.9. A press could fill the message box with one
+  phrase over and over.
+  - 1.1.9 handed the server the start of the reply. For a reply started
+    that way, Gemma 4's template leaves out the empty thought block a
+    normal reply opens with, and the model then loops.
+  - Now the server builds the request exactly as for a normal reply, its
+    own opening included, and your `Name:` label and any typed start are
+    added after it. Qwen and Gemma 4 both write your line without running
+    on.
+  - A press could also come back empty when the model ended its turn
+    right after the label. It now has to write a few words first.
+  - `min_p` is left out of this request when it is 0: a vLLM server with
+    speculative decoding refuses it.
+
+### Known gaps
+
+- Checked by a new live test (the app's own Impersonate against two real
+  vLLM servers, Qwen and Gemma 4, with a made-up chat, five presses each),
+  not yet by hand in a real chat. Whether it now writes as you every time
+  in long chats is still to be seen there.
+- A `min_p` above 0 still fails every request, chat replies included, on a
+  vLLM server with speculative decoding, as before.
+
 ## 2026-11-10 18:25:22 -0600 (CST)
 
 On the `dev` branch. This is 1.1.9.
