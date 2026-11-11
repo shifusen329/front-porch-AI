@@ -4,8 +4,9 @@
 // Impersonate against real vLLM servers, through the app's own chat engine:
 // a made-up chat, then several presses with an empty box and with a typed
 // start. 1.1.9 started the reply with vLLM's continue_final_message, and on
-// Gemma 4 the reply looped to the length limit; each result must be a short
-// message of the user's that neither loops nor shows the name label.
+// Gemma 4 the reply looped to the length limit; in 1.1.10 a typed start inside
+// the reply made Qwen stop after a few words. Each result must be a whole
+// message of the user's that neither loops, stops short nor shows the label.
 //
 //   IMPERSONATE_LIVE_URLS=http://host:8006/v1,http://host:8007/v1 \
 //   flutter test --tags live test/live/impersonate_live_test.dart
@@ -33,7 +34,15 @@ const _turns = [
   '"A cat-shaped cake? Please tell me there are pictures."',
   'I lean in to look and laugh. "That is a majestic potato. You should frame it."',
 ];
-const _starts = ['', '', '', 'I glance at her and', '"Hold on," I say,'];
+const _starts = [
+  '',
+  '',
+  '',
+  'I glance at her and',
+  '"Hold on," I say,',
+  'I lean on the counter and',
+  'I laugh,',
+];
 
 /// Waits until the chat takes input, as the app's Send and Impersonate do.
 Future<void> _settled(ChatService chat) async {
@@ -148,6 +157,10 @@ void main() {
               : '';
           if (body.trim().isEmpty) {
             problems.add('press $i: empty');
+          } else if (body.trim().length < 40) {
+            problems.add(
+              'press $i: cut short (${body.trim().length} characters)',
+            );
           } else if (RegExp(r'^\s*[^\s:"*]+:').hasMatch(seen)) {
             problems.add('press $i: starts with a name label');
           } else if (seen.length > 3000) {

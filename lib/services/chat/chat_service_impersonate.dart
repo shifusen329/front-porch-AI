@@ -236,11 +236,14 @@ extension ChatServiceImpersonate on ChatService {
       plan.add(id: 'lore.an_bottom', text: loreAnBottom);
       plan.add(id: 'lore.depth', text: loreDepthJoined, rendered: false);
       plan.add(id: 'impersonate', text: prefixRule);
-      // On a vLLM server the reply starts with `Name:` and the typed start,
-      // after the reply's normal opening, so the model writes on as the
-      // user instead of opening a turn as the character.
+      // A fresh press on a vLLM server starts the reply with `Name:`, after
+      // the reply's normal opening, so the model writes on as the user
+      // instead of opening a turn as the character. A typed start keeps the
+      // old request: inside the reply, Qwen finished that one sentence and
+      // ended its turn (empty, or cut off mid-sentence).
       final mouth = _mouthLlm;
       final startReply =
+          prefix.trim().isEmpty &&
           mouth is OpenRouterService &&
           await isVllmServer(
             mouth.apiUrl,

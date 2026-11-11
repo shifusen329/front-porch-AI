@@ -125,9 +125,6 @@ Stream<String> _replyStart(
       'stream': true,
       'prompt': prompt,
       'max_tokens': params.maxLength,
-      // The model may end its turn right after the started label, which
-      // left the box empty; a few words must come first.
-      'min_tokens': 4,
       'temperature': params.temperature,
       'top_p': params.topP,
       // Left out at 0: vLLM with speculative decoding refuses min_p.

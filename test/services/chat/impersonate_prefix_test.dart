@@ -236,22 +236,24 @@ void main() {
       timeout: const Timeout(Duration(minutes: 1)),
     );
 
-    test(
-      'on vLLM a typed start follows the label and the reply carries on',
-      () async {
-        final r = await impersonate(
-          reply: [' and sit down on the steps.'],
-          ownedBy: 'vllm',
-          prefix: 'I walk toward the rail',
-        );
-        expect(
-          r.completionPrompt,
-          matches(RegExp(r'<gen>[^\n:\]]+: I walk toward the rail$')),
-        );
-        expect(r.seen, startsWith('I walk toward the rail and sit down'));
-      },
-      timeout: const Timeout(Duration(minutes: 1)),
-    );
+    test('on vLLM a typed start keeps the old request', () async {
+      // Inside the reply, Qwen finished the typed sentence and ended its
+      // turn: empty, or cut off mid-sentence.
+      final r = await impersonate(
+        reply: [' and sit down on the steps.'],
+        ownedBy: 'vllm',
+        prefix: 'I walk toward the rail',
+      );
+      expect(r.backend.tokenizeBodies, isEmpty);
+      expect(r.backend.lastCompletionsBody, isEmpty);
+      final messages = r.chat['messages'] as List;
+      expect(messages.last['role'], 'user');
+      expect(
+        messages.last['content'] as String,
+        matches(RegExp(r'\n[^\n:]+: I walk toward the rail$')),
+      );
+      expect(r.seen, startsWith('I walk toward the rail and sit down'));
+    }, timeout: const Timeout(Duration(minutes: 1)));
 
     test('any other server gets the request it got before', () async {
       final r = await impersonate(reply: [' I lean on the rail.']);
