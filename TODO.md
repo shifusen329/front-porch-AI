@@ -198,6 +198,64 @@ Builds, test suites and window-opening runs move off the desktop. CLAUDE.md → 
 - [ ] **The who-wrote-it checker misjudged one chat** (3 of 6 of its own lines), so that chat's replies were only checked for labels, repeats and length. A chat where the user writes in third person may need a different question.
 - [ ] **Run `git worktree prune`.** The three temporary copies in `%LOCALAPPDATA%\Temp` (`fpai-fix`, `fpai-1113` with its copy of `tools/publish_update.env`, and `fpai-picks`) were gone from disk on 2026-11-12, but git still lists them. `fpai-smb` is still there, for the network-share trial that is on hold.
 
+## A server that refuses Min-P (from 2026-11-13)
+
+Fixed so far, not committed: the refusal shows as an error instead of an
+empty reply (`lib/services/open_router/open_router_stream_chunk.dart`).
+
+- [ ] When a server refuses Min-P, send the reply again without it and
+      remember that for the session, as the app already does for a
+      refused thinking strength. Today the user has to set Min-P to 0,
+      which also changes it for every other server.
+- [ ] The built-in local engine's stream (`openai_chat_stream.dart`) still
+      reads a refusal sent inside the stream as an empty reply.
+
+## Reply check: rewrite a reply that contradicts the chat (from 2026-11-13)
+
+Built and tested, not committed or released. See `CHANGE_LOG.md`.
+
+- [ ] Hand check: turn it on (Settings, General), chat until a reply
+      contradicts the scene, and watch it get checked, rewritten and
+      marked. Try Skip and Stop.
+- [ ] Hand check the pop-up on the desktop and on Android: it opens under
+      the title bar when a check runs longer than a moment, Minimize
+      leaves one line above the message box, Show details brings it back,
+      and the choice survives a restart. Say if it covers anything you
+      want to read while it is open.
+- [ ] A tapped test of the pop-up on the phone layout. It needs the test
+      suite's stand-in speech service to answer the phone message box.
+- [ ] **Rework how the check finds what to judge.** The second question
+      is accurate; the first look, one verdict over a whole long reply,
+      is not. The direction: first list what the reply shows about the
+      scene (who is wearing or holding what, where, who is present), from
+      the reply alone, as the after-reply pass already does for posture
+      and belongings; then compare each item with the current scene state
+      using the narrow question, where a change the reply itself shows is
+      not a contradiction; flag, and do not rewrite, what only the whole
+      chat can settle. It needs the tracked state to cover the user's
+      character, and a way to tell a reply that is wrong from tracked
+      state that is out of date. Not built or measured.
+- [ ] The default (two quick questions, no thinking) catches about a
+      third of the slips made in passing on long replies. The loss is in
+      the first answer quoting the wrong pair; try having it quote up to
+      three and asking the second question of each. Measure with `--long`.
+- [ ] The second look with thinking (now a choice, not the default) runs
+      out of room on long replies that are fine. A lower thinking
+      strength, or a question that tells it to stop after one pass, is
+      untried.
+- [ ] The 60-word line for the leaning quick question is a guess between
+      two measured lengths (a sentence or two, and about 30 sentences).
+- [ ] Measure what a rewrite costs with Realism on; it scores the turn
+      again as a manual regenerate does.
+- [ ] A rewritten entrance reply loses its one-time entrance instruction.
+- [ ] When the server refuses a rewrite, wrap the first reply up normally
+      instead of leaving its turn unscored.
+- [ ] A key for "a server of its own", and a model picker.
+- [ ] The phone web app has no setting, line or marks for it (left out on
+      2026-11-12).
+- [ ] Re-run `tools/consistency_harness.dart` on real chat exports once
+      there is a way to do that without reading them.
+
 ## Wrong-word check before sending (from 2026-11-12)
 
 Committed (`fab879c6`), not released. See `CHANGE_LOG.md`.

@@ -3,6 +3,281 @@
 Changes on the `dev` branch, newest first. Each entry names the commit that
 carries it; `git log` has the full detail.
 
+## 2026-11-13 15:57:00 -0600 (CST)
+
+On the `dev` branch, after 1.1.13. Not released yet. Tried by hand by the maintainer on Windows through three dev
+builds on this day; "What was changed during the hand test, and why" below
+is the record of that. A fourth build holds everything described here.
+
+### Added
+
+- **A check of each reply against the chat, with an automatic rewrite**
+  (`11ea65e3`). Replies sometimes contradict what the chat has established: someone
+  grabbed by the collar who took their shirt off earlier, a character who
+  died walking in, a thing given away still in a pocket. Regenerating with
+  a note fixes it by hand; this does that for you.
+  - **Settings, General: "Check replies against the chat".** Off by
+    default, on the desktop and Android.
+  - After a reply is written, a model is asked whether it contradicts the
+    chat. If it does, the reply is written again with the reason as the
+    regeneration note, and the first reply stays one swipe back.
+  - **Rewrite attempts**, 1 to 3. After the last one the reply is shown as
+    it is.
+  - **How it checks.** The default is two quick questions with no
+    thinking in either: a first look at every reply, and, only when it
+    objects, a second quick question asking whether the two things it
+    quoted can both be true. A reply is rewritten only when the second
+    answer says they cannot. The other choices are the first look followed
+    by a slower look with the model's thinking on, the first look alone,
+    or the slower look on every reply.
+  - **It checks against everything the reply was written from:** the
+    system text, the chat, the lorebook, and the app's tracked state (the
+    recap, the journal, objectives, place, and the Realism block with its
+    clothing and belongings). The tracked state is how it knows what
+    changed across a time skip.
+  - **Checked by:** the chat model, the helper model, or a server of its
+    own by address and model name.
+  - **Every checked reply carries a chip saying how the check came out,**
+    beside the Realism chips and the Director's: "✓ Fits the chat" (no
+    objection), "✓ Fits the chat (second look)" (the first look objected
+    and the second did not agree), "Rewritten to fit the chat", "May
+    contradict the chat" (still objected to after the last attempt), or
+    "Chat check: no answer" (no answer in time, or skipped). The tooltip
+    gives the reason, including what a first look doubted. A reply that
+    is not checked (Continue, a very short reply and the rest) has no
+    chip.
+  - **A pop-up shows the check as it runs,** under the chat's title bar,
+    clear of the message box and the Stop button: the step it is on (the
+    first look, the second look, or the rewrite and which try), what it
+    found, and the model's answer as it arrives. Nothing behind it is
+    dimmed. A first look that ends within about half a second does not
+    open it, so it does not flash over every reply.
+  - **Minimize** collapses the pop-up to one line above the message box;
+    the line's **Show details** button opens it again. The choice is
+    remembered. **Skip**, on both, keeps the reply; Stop does too.
+  - **The debug log says what the check did,** on lines starting
+    `[ReplyCheck]`: each look with its time and answer (and the objection
+    when there is one), a rewrite and which try, or why a turn was not
+    checked.
+  - **It cannot lose or hold up a reply.** No answer in time (8 seconds for
+    each quick question, 30 for the slower look), an answer that cannot be
+    read, a server error or a rewrite that does not arrive all leave the
+    reply as written. A check that is skipped or runs out of time closes
+    its request, so the server is not left answering it.
+  - **A rejected reply is never read aloud,** scanned for lore or scored:
+    speech and everything after a reply wait for the one that stands.
+  - On the chat model, the check repeats the request the reply was written
+    from, so the server does not read the chat a second time.
+  - Not used for Continue, a rewrite from a word, Scene Guest and
+    soft-member replies, voice calls, replies the character starts on
+    their own, replies to a one-time event (Chance Time, Porch Night, an
+    item reaction), photo turns, or the built-in local engine.
+- **`tools/consistency_harness.dart`** (`11ea65e3`), which measures how well a model
+  server notices such contradictions, by chat size, by where the detail
+  sits, and by kind (who, what, when, where, why, and the scene as it
+  stands). It sends made-up chats only. `--long` puts each reply under
+  test inside a reply of about 30 sentences, which is the length real
+  replies run to. The app's questions were chosen with it, and a test
+  fails if the app and the tool stop asking the same words.
+
+### Fixed
+
+- **A server that refuses a request inside its answer no longer gives an
+  empty reply** (`bc938a3d`). A vLLM server running speculative decoding refuses Min-P:
+  it answers "200 OK" and then sends the refusal as the stream's only
+  line. The app read that line as a reply with no words, so every reply
+  on that server came back empty within a few milliseconds, with nothing
+  saying why. The refusal is now shown as an error in the server's own
+  words, the same way a refusal by status code is. It was already so at
+  the last commit and is not from the reply check.
+  - Until the app handles it by itself, set **Settings, Generation,
+    Min-P** to 0 for that server.
+
+### What was changed during the hand test, and why
+
+In the order it happened. Each item gives what was seen, what was changed,
+why that change was expected to fix it, and what it did.
+
+1. **Every reply came back empty on the Qwen server** (first build).
+   - *Seen:* an empty reply about 25 milliseconds after each request, with
+     the reply check on or off.
+   - *Cause, found by reproducing it:* the Min-P refusal above. The dev
+     build had started with new settings, so Min-P was at its default of
+     0.1.
+   - *Change:* the Fixed item above. *Why:* the refusal was being thrown
+     away, so showing it tells the user what to change. It does not make
+     the reply work; setting Min-P to 0 did.
+2. **The log could not show whether the check had run** (first build).
+   - *Seen:* a reply that passed left no line in the debug log.
+   - *Change:* the `[ReplyCheck]` log lines. *Why:* the check only wrote
+     when something failed. *Result:* every later finding on this list
+     came from those lines.
+3. **A first look's reason was missing from the log** (second build).
+   - *Seen:* "objects. The reply contradicted something the chat
+     established" with nothing else, beside a `hit max_tokens` line.
+   - *Cause:* on a 49-sentence reply the answer quoted so much that it
+     reached its 220-token limit part-way through a quote, and the app
+     kept the verdict and dropped the rest.
+   - *Change:* what it had written is kept, ending in "…". *Why:* the
+     verdict and the first quote were intact; only the reading of them
+     gave up.
+4. **The first look objected to good replies far more than in measuring**
+   (second build, Qwen).
+   - *Seen:* on a 100-message chat it objected to the two longer replies
+     of three; the slower look overruled both, about 8 seconds each.
+   - *Measured, on replies of about 30 sentences:* the sentence telling
+     the first look to lean toward objecting sent 27 of 30 good replies
+     to the slower look against 9 of 30 without it, and both steps
+     together caught the same slips either way (30 and 29 of 32 said
+     outright, 23 of 32 made in passing).
+   - *Change:* the first look leans toward objecting only on replies of
+     60 words or fewer. *Why:* on short replies that sentence had raised
+     catches from 32 to 39 of 40; on long ones it bought nothing. The 60
+     is a guess between the two lengths measured. *Result:* not seen by
+     hand before the default changed again at item 7.
+5. **The chip on the message bubble** (third build), asked for by the
+   maintainer: the check's result beside "Director accepted".
+6. **The tracked state was taken out of the check, then put back**
+   (third build, reverted in the fourth). This one was a mistake.
+   - *Seen:* objections quoting the app's tracked clothing list as "the
+     chat established", and two replies rewritten on them. The maintainer
+     asked whether looking at that list was by design.
+   - *Change:* the check's request left out the app's tracked state.
+     *Why it was expected to help:* the check had been agreed as "the
+     chat only", and the tracked list was assumed to have fallen behind
+     the scene, so that judging against it was rewriting good replies.
+     That assumption was never checked; nothing showed whether the list
+     or the reply was the one that was wrong.
+   - *Result:* worse. With the tracked state gone the check took a scene
+     from before a `---` time skip as how things still stood, and
+     objected to a reply that was right. Put back the same day.
+7. **The second look with thinking never finished on Gemma** (second and
+   third builds).
+   - *Seen:* on Gemma 4, 6 of 8 slower looks thought until their
+     2,500-token limit and gave no answer, about 22 seconds each, before
+     the reply was spoken or scored. The reply text itself was never cut.
+     The maintainer's response-length setting does not apply to the
+     check.
+   - *Not done, and why:* raising the limit. The 2,500 was a round number
+     chosen when the measuring tool was written, never measured. Measured
+     afterwards on Gemma, on long made-up replies: with 8,000 tokens of
+     room, 11 of 12 slower looks used all 8,000 and gave no answer (the
+     one that answered used 3,320); with 4,000, 0 of 6 answered, and 2 of
+     6 at a normal temperature in place of the check's fixed one.
+   - *What Gemma does with the room:* it works through the reply one
+     sentence at a time, numbering each check ("Contradiction 77: …
+     Check: Consistent"), and goes round again without concluding. The
+     question tells it to "look at each thing a person does, uses or says
+     in the reply", and with thinking on it does exactly that. So more
+     room does not help; a slower look on Gemma would need a different
+     question. The app has no way to shorten Gemma's thinking.
+   - *Change:* the default's second step is a second quick question with
+     thinking off: "can the two things you quoted both be true?" The
+     look with thinking stays as a choice.
+   - *Why it was expected to fix it:* with no thinking there is nothing
+     to run out of room, and the measurements showed that an objection to
+     a good reply mostly quotes two things that agree, which the model
+     admits when asked directly. On Gemma, long replies: the first look
+     alone objected to 16 of 19 good replies; with the second question, 1
+     of 19, in about a quarter of a second more, and 0 of 52 second
+     questions went unanswered.
+   - *What it cost:* it catches fewer slips than a look with thinking
+     that does answer. See the first Known gap.
+
+### Known gaps
+
+- **The default catches about a third of the subtle slips in long
+  replies.** Measured with thinking off on replies of about 30 sentences
+  in 16,000-token made-up chats:
+
+  | Model | Good replies rewritten | Slips said outright caught | Slips made in passing caught | Added time |
+  |---|---|---|---|---|
+  | Gemma 4 | 1 of 19 | 11 of 19 | 7 of 19 | about 1 second |
+  | Qwen3.8-Flash-Next | 1 of 30 | 27 of 32 | 11 of 32 | about 3 seconds |
+
+  - *Where the misses are:* in a long reply the first look often quotes
+    the wrong sentence. When it quoted the real slip, the second question
+    kept it 16 times of 17 on Gemma and 39 of 39 on Qwen. When it quoted
+    something else, 2 of 19 and 0 of 21.
+  - On short replies it does not have this problem: on six made-up pairs
+    through the app's own code, both servers caught 6 of 6, rewrote no
+    good reply, and left no question unanswered.
+  - Qwen with a thinking second look caught 29 and 23 of 32 with no good
+    reply rewritten, when it answered.
+- **Capping Gemma's thinking was measured and is no better than no
+  thinking.** A vLLM server cuts thinking off at `thinking_token_budget`
+  tokens and the answer follows, so a capped second look always ends.
+  On Gemma, long replies, after the first look: a narrow question with
+  thinking capped at 400 tokens caught 11 of 19 slips said outright and 7
+  of 19 made in passing and rewrote 1 of 19 good replies, in about 7
+  seconds; the full question capped at 800 caught 11 and 8, in about 12
+  seconds. The no-thinking second question in the same run caught 11 and
+  10 and rewrote 2 of 19, in a fifth of a second. The app does not send
+  that field.
+- **Checking a long reply six sentences at a time was measured and not
+  adopted.** On Gemma it caught 12 of 19 slips said outright and 12 of 19
+  made in passing, and rewrote 6 of 19 good replies. Some of those six
+  were fair objections to the made-up replies, so the true rate is lower
+  by an unknown amount.
+- **The design is not the right one, and three things about it will not
+  be fixed by wording.**
+  - The first question asks for one verdict over a whole reply. On a
+    long reply that verdict carries little: Gemma says "contradicts" to
+    most good replies, and the accuracy comes from the second question.
+  - It has two sources for how things stand, the chat and the app's
+    tracked state, and cannot tell which is right when they disagree. It
+    always rewrites the reply, and it words what it quotes from the
+    tracked state as "the chat established".
+  - The tracked state covers the character and not the user's own
+    character, so a slip about what the user's character has on is
+    judged from the chat alone.
+  - A check that first lists what the reply shows about the scene, then
+    compares each item with the current scene state using the narrow
+    question, and only flags the rest, is the direction in `TODO.md`. It
+    is not built or measured.
+- **The second look with thinking can run out of room and give no
+  answer,** which is why it is no longer the default: Gemma 4 as in item
+  7 above, and Qwen in measuring on 27 of 30 long replies that were
+  fine. The reply is kept either way, after the wait.
+- **Measured on made-up chats, not real ones,** with 19 to 32 replies in
+  each cell; the counts move by a few from run to run. The hand test
+  covers about 14 real replies.
+- **The fourth build has not been tried by hand** (the no-thinking
+  default, the tracked state back, the chip). Nothing has been tried on
+  Android.
+- **Min-P is still sent to a server that refuses it.** The error is
+  visible now, but the reply is not retried without Min-P; see `TODO.md`.
+  The same refusal on the built-in local engine's stream is still read as
+  an empty reply (not changed, because that engine was not seen to send
+  one).
+- **A rewrite runs the Realism scoring for that turn again,** as a manual
+  regenerate does, which adds seconds per attempt with Realism on. Not
+  measured.
+- A reply that enters a character (an entrance) is checked, and a rewrite
+  of it does not get the one-time entrance instruction again.
+- If the server refuses the rewrite, the first reply stays in the chat
+  with the error after it, and that turn's clock, needs and belongings are
+  not updated, as when a manual regenerate fails.
+- Only the first and the last reply of a turn are kept as swipes; a
+  rewrite that was itself rejected is dropped.
+- A model other than the chat model reads the whole chat for each check.
+  A server of its own takes an address and a model name, with no key.
+- **The phone web app does not have the setting, the pop-up, its line or
+  the marks.** A rewrite still happens for chats driven from it, and its
+  swipes show. Left out on the maintainer's word on 2026-11-12.
+- **The pop-up was tapped through on the desktop's chat page only.** The
+  test opens it over the real page, minimizes it, opens it again and
+  skips. Android uses the same pop-up layer, and its own copy of the
+  collapsed line is checked by reading the one line that mounts it, not
+  by tapping: the test suite's stand-in services cannot build the phone's
+  message box.
+- **What the tests do and do not show.** 46 tests, most through the real
+  chat engine against a stand-in server that returns scripted answers at
+  once, and each of 35 guards was seen to fail when its line was broken.
+  They cannot show a model running out of room. The test against real
+  servers counted a missing answer as "did not confirm", which hid
+  Gemma's failures; it now fails on any missing answer.
+
 ## 2026-11-12 18:26:07 -0600 (CST)
 
 On the `dev` branch, after 1.1.13. Not released yet.
