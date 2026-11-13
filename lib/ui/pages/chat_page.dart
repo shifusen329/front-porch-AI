@@ -38,6 +38,7 @@ import 'package:front_porch_ai/ui/pages/chat_page.regen_shortcut.dart';
 import 'package:front_porch_ai/ui/pages/chat_page.sidebar.dart';
 import 'package:front_porch_ai/ui/pages/chat_page.sidebar_widgets.dart';
 import 'package:front_porch_ai/ui/pages/chat_page.speakers.dart';
+import 'package:front_porch_ai/ui/pages/chat_page.wrong_words.dart';
 import 'package:front_porch_ai/ui/pages/chat_page_overlays.dart';
 import 'package:front_porch_ai/ui/pages/chat_page_sidebar_host.dart';
 import 'package:front_porch_ai/ui/layout/layout.dart';
@@ -112,6 +113,7 @@ class _ChatPageState extends State<ChatPage> {
       handleChatFindShortcut(event, this, _find);
 
   final PromptPickerGate _promptPicker = PromptPickerGate();
+  late final _wrongWords = WrongWordGate(isMounted: () => mounted);
 
   bool _onRegenShortcut(KeyEvent event) => handleChatRegenShortcut(event, this);
 
@@ -208,7 +210,7 @@ class _ChatPageState extends State<ChatPage> {
     if (mounted) setState(() {});
   }
 
-  void _sendCurrentMessage(ChatService chatService) => sendComposerMessage(
+  void _sendCurrentMessage(ChatService chatService) => _wrongWords.send(
     chatService,
     controller: _controller,
     pendingImage: _pendingImage,
@@ -242,6 +244,7 @@ class _ChatPageState extends State<ChatPage> {
     HardwareKeyboard.instance.removeHandler(_regenKeys);
     HardwareKeyboard.instance.removeHandler(_findKeys);
     _find.dispose();
+    _wrongWords.dispose();
     _chatService?.pauseDynamicResponses();
     _chatService?.chatScreenClosed();
     _ttsService?.removeListener(_onTtsChanged);
@@ -367,6 +370,7 @@ class _ChatPageState extends State<ChatPage> {
         chatService: chatService,
         controller: _controller,
         focusNode: _chatFocusNode,
+        aboveBar: WrongWordStrip(gate: _wrongWords, controller: _controller),
         inputBar: PhoneComposer(
           chatService: chatService,
           controller: _controller,
@@ -393,6 +397,7 @@ class _ChatPageState extends State<ChatPage> {
       chatService: chatService,
       controller: _controller,
       focusNode: _chatFocusNode,
+      aboveBar: WrongWordStrip(gate: _wrongWords, controller: _controller),
       inputBar: ChatInputBar(
         chatService: chatService,
         pendingImageBytes: _pendingImage.bytes,

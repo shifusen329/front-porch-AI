@@ -88,6 +88,27 @@ class GeneralTab extends StatelessWidget {
             onChanged: (v) =>
                 storageService.uiSettings.setFollowStreamingReplies(v),
           ),
+          SwitchListTile(
+            key: const ValueKey('wrong-word-check'),
+            contentPadding: EdgeInsets.zero,
+            title: Text(
+              'Check for wrong words before sending',
+              style: TextStyle(color: AppColors.textPrimary(context)),
+            ),
+            subtitle: Text(
+              'When you send a message, your model first looks for words '
+              'that glide typing got wrong, such as "get" for "her". If it '
+              'finds any, the message waits and shows the fix. Adds a '
+              'moment to each send, and is skipped on the built-in local '
+              'engine.',
+              style: TextStyle(
+                fontSize: 12.5,
+                color: AppColors.textSecondary(context),
+              ),
+            ),
+            value: WrongWordSetting.enabled,
+            onChanged: storageService.setWrongWordCheck,
+          ),
           const SizedBox(height: 16),
           if (UpdateService.isSupported) ...[
             Row(

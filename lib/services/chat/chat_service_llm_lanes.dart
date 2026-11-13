@@ -45,6 +45,14 @@ extension ChatServiceLlmLanes on ChatService {
       _llmProvider?.sideLaneService ??
       _koboldService;
 
+  /// The model that checks a typed message for wrong words before it is
+  /// sent, or null where the check is skipped: KoboldCpp answers one request
+  /// at a time, so the check would queue in front of the reply.
+  LLMService? get wrongWordCheckLlm {
+    final llm = _sideLaneLlm;
+    return llm is KoboldService ? null : llm;
+  }
+
   /// Whether the spoken-reply backend is the local KoboldCpp (a test double
   /// says so through [testIsLocalOverride]).
   bool get _mouthIsLocal => testLlmServiceOverride != null

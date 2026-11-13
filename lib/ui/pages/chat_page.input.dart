@@ -147,12 +147,16 @@ class ChatInputArea extends StatelessWidget {
     required this.controller,
     required this.focusNode,
     required this.inputBar,
+    this.aboveBar,
   });
 
   final ChatService chatService;
   final TextEditingController controller;
   final FocusNode focusNode;
   final Widget inputBar;
+
+  /// Sits directly on top of [inputBar], under the helpers.
+  final Widget? aboveBar;
 
   @override
   Widget build(BuildContext context) {
@@ -305,6 +309,7 @@ class ChatInputArea extends StatelessWidget {
         // the turn (the sendMessage direct-address router).
         MentionAutocomplete(controller: controller, focusNode: focusNode),
 
+        ?aboveBar,
         inputBar,
       ],
     );

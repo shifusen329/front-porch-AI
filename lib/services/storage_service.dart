@@ -31,6 +31,7 @@ import 'desktop_spell_check_service.dart';
 import 'kobold/kobold_preset_link_repair.dart';
 import 'reasoning_effort_store.dart';
 import 'storage/storage.dart';
+import 'wrong_word_setting.dart';
 
 class StorageService extends ChangeNotifier {
   final Completer<void> _initCompleter = Completer<void>();
@@ -141,6 +142,17 @@ class StorageService extends ChangeNotifier {
     if (DesktopSpellCheckService.activeLanguage == v) return;
     DesktopSpellCheckService.activeLanguage = v;
     await _prefs?.setString(_k('spell_check_language'), v);
+    notifyListeners();
+  }
+
+  // God-level (not in a *Settings): the wrong-word check before a send.
+  // Kept in WrongWordSetting, which the chat page and the switch read.
+  bool get wrongWordCheck => WrongWordSetting.enabled;
+
+  Future<void> setWrongWordCheck(bool v) async {
+    if (WrongWordSetting.enabled == v) return;
+    WrongWordSetting.enabled = v;
+    await _prefs?.setBool(_k('wrong_word_check'), v);
     notifyListeners();
   }
 
@@ -390,6 +402,8 @@ class StorageService extends ChangeNotifier {
       if (loadedSpell != null && loadedSpell.isNotEmpty) {
         DesktopSpellCheckService.activeLanguage = loadedSpell;
       }
+      WrongWordSetting.enabled =
+          _prefs?.getBool(_k('wrong_word_check')) ?? false;
     } catch (e, st) {
       debugPrint(
         '[Storage] ⚠ settings load failed ($e) — booting with '

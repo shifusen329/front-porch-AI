@@ -172,6 +172,7 @@ export 'mediawiki_search.dart';
 export 'tiddly_wiki.dart';
 export 'wiki_search_service.dart';
 export 'wiki_search_tools.dart';
+export 'wrong_word_check.dart';
 export 'tool_catalog.dart';
 export 'user_tool_cards.dart';
 export 'catalog_round.dart';
