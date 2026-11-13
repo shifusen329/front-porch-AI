@@ -164,6 +164,23 @@ class FakeBackendServer {
   /// Conversation turns rejected via [failNextChatCompletion].
   int chatFailuresServed = 0;
 
+  /// Replies for the next conversation turns, taken in order; [replyPieces]
+  /// once it is empty. Lets a regenerated reply differ from the first.
+  final List<List<String>> chatReplyQueue = [];
+
+  /// Reply checks served (the question a finished reply is asked about the
+  /// chat it was written from; lib/services/chat/reply_check.dart), and the
+  /// body of each.
+  int replyCheckRequests = 0;
+  final List<String> replyCheckBodies = [];
+
+  /// Answers for the reply checks, taken in order. Once it is empty a check
+  /// finds nothing wrong.
+  final List<String> replyCheckAnswers = [];
+
+  /// When set, a reply check waits on this before it answers.
+  Completer<void>? holdReplyCheck;
+
   /// Paths the app hit that this fake doesn't model. Asserted empty: if a
   /// future change adds backend traffic to a chat turn, the failure names
   /// the endpoint instead of a silent 404 skewing behavior.
@@ -288,6 +305,21 @@ class FakeBackendServer {
       if (last is Map && last['content'] is String) {
         lastContent = last['content'] as String;
       }
+    }
+    // Reply check — keyed on the opening words of its question, and before
+    // every other branch: the rest of the request is the whole chat prompt
+    // again, which can hold any of the words the branches below key on.
+    if (lastContent.startsWith('[Out of character: stop the roleplay') ||
+        lastContent.startsWith('Look again at the two things you quoted')) {
+      replyCheckRequests++;
+      replyCheckBodies.add(body);
+      await holdReplyCheck?.future;
+      await _streamSse(req, [
+        replyCheckAnswers.isEmpty
+            ? '{"contradicts": false, "earlier": "", "now": ""}'
+            : replyCheckAnswers.removeAt(0),
+      ]);
+      return;
     }
     // Journal maintenance pass — its prompt teaches the <memory> tag. Checked
     // before the JSON evals because the pass prompt can mention other terms.
@@ -670,7 +702,11 @@ class FakeBackendServer {
 
     chatRequests++;
     lastChatBody = body;
-    await _streamSse(req, replyPieces, delay: chatChunkDelay);
+    await _streamSse(
+      req,
+      chatReplyQueue.isEmpty ? replyPieces : chatReplyQueue.removeAt(0),
+      delay: chatChunkDelay,
+    );
   }
 
   Future<void> _streamSse(

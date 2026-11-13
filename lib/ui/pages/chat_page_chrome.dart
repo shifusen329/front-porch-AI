@@ -63,6 +63,7 @@ class DesktopChatChrome extends StatelessWidget {
                 const LiveGenerationStatusBar(),
                 const NarrationStatusBar(),
                 ChatEvaluationProgress(chatService: chatService, inline: true),
+                const ReplyCheckStrip(),
                 RepaintBoundary(child: inputArea),
               ],
             ),

@@ -107,6 +107,12 @@ class MessageRealismIndicator extends StatelessWidget {
     final verifStatus = (verifData?['status'] as String? ?? '').trim();
     final verifPasses = (verifData?['passes'] as num?)?.toInt() ?? 0;
     final verifReason = (verifData?['reason'] as String? ?? '').trim();
+    // Reply check (reply_check.dart): there only when it rewrote this reply,
+    // or left it standing while still objecting to it. Not part of
+    // realismTouched below: it runs with the Realism Engine off.
+    final checkData = metadata[kReplyCheckMetaKey] as Map<String, dynamic>?;
+    final checkStatus = (checkData?['status'] as String? ?? '').trim();
+    final checkReason = (checkData?['reason'] as String? ?? '').trim();
     // Mood, needs, or the verifier mean the engine scored this reply. A
     // missing bond/trust key on that reply is a dropped zero, not a
     // skipped judge. Say so, the same way Needs says nothing moved. The
@@ -138,6 +144,7 @@ class MessageRealismIndicator extends StatelessWidget {
         chanceTimeEvent.isEmpty &&
         !timeReversal &&
         verifStatus.isEmpty &&
+        checkStatus.isEmpty &&
         pocketReceipts.isEmpty &&
         searchQuery.isEmpty &&
         wikiQuery.isEmpty &&
@@ -370,6 +377,8 @@ class MessageRealismIndicator extends StatelessWidget {
         verifStatus: verifStatus,
         verifPasses: verifPasses,
         verifReason: verifReason,
+        checkStatus: checkStatus,
+        checkReason: checkReason,
         pocketReceipts: pocketReceipts,
       ),
     );

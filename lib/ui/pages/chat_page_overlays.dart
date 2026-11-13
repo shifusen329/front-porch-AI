@@ -269,6 +269,7 @@ List<Widget> buildChatPageOverlays(
         child: CallOverlay(character: character, onEndCall: onEndCall),
       ),
     ChatEvaluationProgress(chatService: chatService),
+    const ReplyCheckPopup(),
     // ONNX model download progress overlay
     Positioned.fill(
       child: Consumer<ExpressionClassifierService>(

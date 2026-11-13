@@ -30,6 +30,7 @@ import 'package:front_porch_ai/app_version.dart';
 import 'desktop_spell_check_service.dart';
 import 'kobold/kobold_preset_link_repair.dart';
 import 'reasoning_effort_store.dart';
+import 'reply_check_setting.dart';
 import 'storage/storage.dart';
 import 'wrong_word_setting.dart';
 
@@ -153,6 +154,14 @@ class StorageService extends ChangeNotifier {
     if (WrongWordSetting.enabled == v) return;
     WrongWordSetting.enabled = v;
     await _prefs?.setBool(_k('wrong_word_check'), v);
+    notifyListeners();
+  }
+
+  // God-level (not in a *Settings): the reply check. Kept in
+  // ReplyCheckSetting; [change] sets its fields.
+  Future<void> updateReplyCheck(void Function() change) async {
+    change();
+    await ReplyCheckSetting.save(_prefs, _k);
     notifyListeners();
   }
 
@@ -404,6 +413,7 @@ class StorageService extends ChangeNotifier {
       }
       WrongWordSetting.enabled =
           _prefs?.getBool(_k('wrong_word_check')) ?? false;
+      ReplyCheckSetting.load(_prefs, _k);
     } catch (e, st) {
       debugPrint(
         '[Storage] ⚠ settings load failed ($e) — booting with '

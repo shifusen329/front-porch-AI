@@ -109,6 +109,7 @@ class GeneralTab extends StatelessWidget {
             value: WrongWordSetting.enabled,
             onChanged: storageService.setWrongWordCheck,
           ),
+          const ReplyCheckRow(),
           const SizedBox(height: 16),
           if (UpdateService.isSupported) ...[
             Row(
