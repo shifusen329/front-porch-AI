@@ -115,9 +115,22 @@ const Set<String> kHighMaxEffortHint = {'none', 'high', 'max'};
 /// Kimi K2.6 official: low / high / max; thinking can be switched off.
 const Set<String> kLowHighMaxEffortHint = {'none', 'low', 'high', 'max'};
 
+/// Qwen3.8-Flash-Next official: low / medium / xhigh (its default); thinking
+/// can be switched off. Its chat template raises on any other level, `high`
+/// included, and the request fails (model card; probed on vLLM 2026-11-11).
+const Set<String> kLowMediumXhighEffortHint = {
+  'none',
+  'low',
+  'medium',
+  'xhigh',
+};
+
 /// Family hints only. `:thinking` alone is not a ladder.
 Set<String>? reasoningEffortHintForModel(String model) {
   final id = model.toLowerCase();
+  if (id.contains('qwen3.8') && id.contains('flash-next')) {
+    return kLowMediumXhighEffortHint;
+  }
   if (id.contains('deepseek') && id.contains(':thinking')) {
     return kHighMaxEffortHint;
   }
@@ -144,6 +157,9 @@ Set<String>? reasoningEffortSupportedFor(String model) {
 /// any thinking tier exists.
 String nearestReasoningEffort(String requested, Set<String> supported) {
   if (supported.contains(requested)) return requested;
+  // A ladder that skips `high` but has `xhigh` (Qwen3.8-Flash-Next) reads
+  // High as its strong tier; the tie below would hand it the weaker one.
+  if (requested == 'high' && supported.contains('xhigh')) return 'xhigh';
   final req =
       kReasoningEffortRank[requested] ?? kReasoningEffortRank['medium']!;
   final thinking = supported.where((s) => s != 'none');
@@ -157,6 +173,25 @@ String nearestReasoningEffort(String requested, Set<String> supported) {
     if (da != db) return da < db ? a : b;
     return kReasoningEffortRank[a]! < kReasoningEffortRank[b]! ? a : b;
   });
+}
+
+/// The top-level `reasoning_effort` for [model] on a local
+/// OpenAI-compatible server, or null to send none.
+///
+/// A local server ignores the OpenRouter `reasoning` object, so the
+/// strength never reached it. Qwen3.8-Flash-Next reads this field, and its
+/// template fails the request on a level outside its own three, so the
+/// value comes from that ladder and nowhere else. Every other model gets
+/// null: a level its template does not know could fail its requests too.
+String? localServerReasoningEffort(String model, String requested) {
+  if (requested.isEmpty) return null;
+  if (!identical(
+    reasoningEffortHintForModel(model),
+    kLowMediumXhighEffortHint,
+  )) {
+    return null;
+  }
+  return nearestReasoningEffort(requested, kLowMediumXhighEffortHint);
 }
 
 /// Value that will go on the wire for [model] given the user's [requested].

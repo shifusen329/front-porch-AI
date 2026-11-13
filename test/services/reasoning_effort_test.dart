@@ -2,6 +2,8 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
 import 'package:flutter_test/flutter_test.dart';
+import 'package:front_porch_ai/services/llm_service.dart';
+import 'package:front_porch_ai/services/open_router/open_router_chat_payload.dart';
 import 'package:front_porch_ai/services/reasoning_effort.dart';
 
 void main() {
@@ -141,5 +143,80 @@ void main() {
       'minimal',
       reason: 'rewriting to none would turn thinking off on Nano/OpenRouter',
     );
+  });
+
+  // The model card and its chat template: xhigh (the default), medium and
+  // low. The template raises on anything else, so a request carrying
+  // `high` fails outright (probed on vLLM 2026-11-11).
+  test('Qwen3.8-Flash-Next: Low / Medium / Extra high, High sent as xhigh', () {
+    const model = 'Qwen3.8-Flash-Next-Uncensored-NVFP4';
+    expect(reasoningEffortChipsFor(model), ['low', 'medium', 'xhigh']);
+    expect(wireReasoningEffort(model, 'low'), 'low');
+    expect(wireReasoningEffort(model, 'medium'), 'medium');
+    expect(wireReasoningEffort(model, 'high'), 'xhigh');
+    expect(reasoningEffortDisplayedSelection(model, 'high'), 'xhigh');
+    expect(reasoningEffortIsToggleOnly(model), isFalse);
+    expect(reasoningEffortIsMandatory(model), isFalse);
+    // Another Qwen is not guessed at.
+    expect(reasoningEffortChipsFor('Qwen3.8-27B'), ['low', 'medium', 'high']);
+  });
+
+  group('thinking strength on a local server', () {
+    const qwen = 'Qwen3.8-Flash-Next-Uncensored-NVFP4';
+    Map<String, dynamic> payload(
+      String model, {
+      String effort = 'high',
+      bool thinking = true,
+      int? budget,
+      String url = 'http://192.168.0.104:8006/v1',
+    }) => openRouterChatPayload(
+      GenerationParams(
+        prompt: 'hi',
+        reasoningEnabled: thinking,
+        reasoningEffort: effort,
+        reasoningMaxTokens: budget,
+      ),
+      apiUrl: url,
+      modelName: model,
+      stream: true,
+    );
+
+    test('Qwen3.8-Flash-Next gets a top-level level its template takes', () {
+      expect(payload(qwen, effort: 'low')['reasoning_effort'], 'low');
+      expect(payload(qwen, effort: 'medium')['reasoning_effort'], 'medium');
+      expect(payload(qwen, effort: 'high')['reasoning_effort'], 'xhigh');
+      expect(payload(qwen)['chat_template_kwargs'], {'enable_thinking': true});
+    });
+
+    test('thinking off, a zero budget and no strength send none', () {
+      expect(
+        payload(qwen, thinking: false).containsKey('reasoning_effort'),
+        isFalse,
+      );
+      expect(payload(qwen, budget: 0).containsKey('reasoning_effort'), isFalse);
+      expect(
+        payload(qwen, effort: '').containsKey('reasoning_effort'),
+        isFalse,
+      );
+    });
+
+    test('other models and cloud hosts get the request they got before', () {
+      expect(
+        payload('gemma-4-26b-a4b-it').containsKey('reasoning_effort'),
+        isFalse,
+      );
+      expect(
+        payload('moonshotai/kimi-k2.6').containsKey('reasoning_effort'),
+        isFalse,
+        reason: 'a known ladder of another family is not sent this way',
+      );
+      expect(
+        payload(
+          qwen,
+          url: 'https://openrouter.ai/api/v1',
+        ).containsKey('reasoning_effort'),
+        isFalse,
+      );
+    });
   });
 }

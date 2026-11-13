@@ -15,6 +15,8 @@ const RANK: Record<string, number> = {
 
 const HIGH_MAX = new Set(['none', 'high', 'max'])
 const LOW_HIGH_MAX = new Set(['none', 'low', 'high', 'max'])
+// Qwen3.8-Flash-Next official: low / medium / xhigh (its default).
+const LOW_MEDIUM_XHIGH = new Set(['none', 'low', 'medium', 'xhigh'])
 
 export function reasoningEffortTitle(id: string): string {
   switch (id) {
@@ -44,6 +46,7 @@ export function reasoningEffortBlurb(id: string): string {
 function supportedFor(model: string): Set<string> | null {
   if (!model) return null
   const id = model.toLowerCase()
+  if (id.includes('qwen3.8') && id.includes('flash-next')) return LOW_MEDIUM_XHIGH
   // `:thinking` is Nano's "use the thinking variant" tag, not a ladder.
   if (id.includes('deepseek') && id.includes(':thinking')) return HIGH_MAX
   if (id.includes('glm-5.2') || id.includes('glm5.2')) return HIGH_MAX
@@ -53,6 +56,8 @@ function supportedFor(model: string): Set<string> | null {
 
 function nearest(requested: string, supported: Set<string>): string {
   if (supported.has(requested)) return requested
+  // A ladder that skips `high` but has `xhigh` reads High as its strong tier.
+  if (requested === 'high' && supported.has('xhigh')) return 'xhigh'
   const req = RANK[requested] ?? RANK.medium
   const thinking = [...supported].filter((s) => s !== 'none')
   const pool = (thinking.length ? thinking : [...supported]).filter((s) => s in RANK)

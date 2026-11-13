@@ -159,6 +159,15 @@ Map<String, dynamic> openRouterChatPayload(
   if (isLocalRemoteUrl(apiUrl)) {
     final thinkOn = params.reasoningEnabled && params.reasoningMaxTokens != 0;
     payload['chat_template_kwargs'] = {'enable_thinking': thinkOn};
+    // Thinking strength for a model whose own levels are known to reach a
+    // local server this way (see localServerReasoningEffort).
+    if (thinkOn) {
+      final effort = localServerReasoningEffort(
+        modelName,
+        params.reasoningEffort,
+      );
+      if (effort != null) payload['reasoning_effort'] = effort;
+    }
     // Heretic / uncensored templates `{% set enable_thinking = true %}`
     // overwrite the kwarg. oMLX and llama.cpp honour thinking_budget: 0
     // as a decode-time force-close (mlx-lm handles budget=0; oMLX's

@@ -59,4 +59,14 @@ describe('reasoningEffort', () => {
     expect(reasoningEffortChipsFor('acme/gpt-lite')).toEqual(['low', 'medium', 'high'])
     expect(reasoningEffortDisplayedSelection('acme/gpt-lite', 'low')).toBe('low')
   })
+
+  it('Qwen3.8-Flash-Next shows Low / Medium / Extra high and sends High as xhigh', () => {
+    const qwen = 'Qwen3.8-Flash-Next-Uncensored-NVFP4'
+    expect(reasoningEffortChipsFor(qwen)).toEqual(['low', 'medium', 'xhigh'])
+    expect(wireReasoningEffort(qwen, 'low')).toBe('low')
+    expect(wireReasoningEffort(qwen, 'medium')).toBe('medium')
+    expect(wireReasoningEffort(qwen, 'high')).toBe('xhigh')
+    expect(reasoningEffortDisplayedSelection(qwen, 'high')).toBe('xhigh')
+    expect(reasoningEffortChipsFor('Qwen3.8-27B')).toEqual(['low', 'medium', 'high'])
+  })
 })
