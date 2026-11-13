@@ -123,4 +123,75 @@ void main() {
       ),
     );
   });
+
+  // vLLM with speculative decoding refuses Min P this way: status 200, the
+  // refusal as the stream's only chunk, then [DONE]. The bytes are that
+  // server's own. Read as a chunk with no words, it was an empty reply.
+  test('a refusal sent inside the stream is an error, not an empty '
+      'reply', () async {
+    const refusal =
+        'The min_p and logit_bias sampling parameters are not yet supported '
+        'with speculative decoding.';
+    final server = await HttpServer.bind(InternetAddress.loopbackIPv4, 0);
+    server.listen((req) async {
+      await req.drain<void>();
+      req.response.headers.contentType = ContentType('text', 'event-stream');
+      req.response.write(
+        'data: {"error": {"message": "$refusal", '
+        '"type": "BadRequestError", "param": null, "code": 400}}\n\n',
+      );
+      req.response.write('data: [DONE]\n\n');
+      await req.response.close();
+    });
+    addTearDown(() => server.close(force: true));
+
+    final service = OpenRouterService(
+      apiUrl: 'http://127.0.0.1:${server.port}/v1',
+      modelName: 'test-model',
+    );
+    await expectLater(
+      service
+          .generateStream(
+            const GenerationParams(prompt: 'Mira: hello', minP: 0.1),
+          )
+          .toList(),
+      throwsA(
+        isA<Exception>().having((e) => '$e', 'message', contains(refusal)),
+      ),
+    );
+  });
+
+  test('a chunk with no choices or that cannot be read is still '
+      'skipped', () async {
+    final server = await HttpServer.bind(InternetAddress.loopbackIPv4, 0);
+    server.listen((req) async {
+      await req.drain<void>();
+      req.response.headers.contentType = ContentType('text', 'event-stream');
+      req.response.write('data: {"choices": [], "usage": {"total": 3}}\n\n');
+      req.response.write('data: {not json\n\n');
+      req.response.write(
+        'data: ${jsonEncode({
+          'choices': [
+            {
+              'delta': {'content': 'hi'},
+            },
+          ],
+        })}\n\n',
+      );
+      req.response.write('data: [DONE]\n\n');
+      await req.response.close();
+    });
+    addTearDown(() => server.close(force: true));
+
+    final service = OpenRouterService(
+      apiUrl: 'http://127.0.0.1:${server.port}/v1',
+      modelName: 'test-model',
+    );
+    expect(
+      await service
+          .generateStream(const GenerationParams(prompt: 'Mira: hello'))
+          .toList(),
+      ['hi'],
+    );
+  });
 }

@@ -379,13 +379,9 @@ class OpenRouterService extends LLMService implements LlmApiEndpoint {
           final data = line.startsWith('data: ')
               ? line.substring(6)
               : line.substring(5);
-          try {
-            final json = jsonDecode(data);
-            for (final out in ingestChoice(json['choices']?[0])) {
-              yield out;
-            }
-          } catch (_) {
-            // Skip malformed chunks
+          // A malformed chunk is skipped; a refusal sent as a chunk throws.
+          for (final out in ingestChoice(streamedFirstChoice(data))) {
+            yield out;
           }
         }
       }
@@ -397,12 +393,9 @@ class OpenRouterService extends LLMService implements LlmApiEndpoint {
             ? remaining.substring(6)
             : remaining.substring(5);
         if (data != '[DONE]') {
-          try {
-            final json = jsonDecode(data);
-            for (final out in ingestChoice(json['choices']?[0])) {
-              yield out;
-            }
-          } catch (_) {}
+          for (final out in ingestChoice(streamedFirstChoice(data))) {
+            yield out;
+          }
         }
       }
 

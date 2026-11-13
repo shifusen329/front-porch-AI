@@ -20,4 +20,5 @@ export 'omlx_samplers.dart';
 export 'open_router_catalog.dart';
 export 'open_router_chat_payload.dart';
 export 'open_router_clients.dart';
+export 'open_router_stream_chunk.dart';
 export 'open_router_tool_call.dart';

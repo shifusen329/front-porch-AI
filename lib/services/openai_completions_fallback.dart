@@ -5,6 +5,7 @@ import 'dart:convert';
 
 import 'package:http/http.dart' as http;
 import 'package:front_porch_ai/services/llm_service.dart';
+import 'package:front_porch_ai/services/open_router/open_router.dart';
 import 'package:front_porch_ai/utils/reasoning_markers.dart';
 
 /// oMLX (and some local MLX servers) register VLMs as completions-only:
@@ -92,15 +93,10 @@ String? _textFromSseLine(String line) {
       ? line.substring(6)
       : line.substring(5);
   if (data == '[DONE]') return _kDone;
-  try {
-    final json = jsonDecode(data);
-    final choice = json['choices']?[0];
-    if (choice is! Map) return null;
-    final text = choice['text'];
-    return text is String ? text : null;
-  } catch (_) {
-    return null;
-  }
+  final choice = streamedFirstChoice(data);
+  if (choice is! Map) return null;
+  final text = choice['text'];
+  return text is String ? text : null;
 }
 
 /// POST `/completions` (base already includes `/v1`).
