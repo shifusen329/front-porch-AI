@@ -1,15 +1,17 @@
 # TODO — ordered by value for the effort
 
-**Released:** 1.1.6 on 2026-11-01: replies after a thought block no longer lose their first words. Earlier that day, 1.1.5: The Stoop button gone from the desktop sidebar, and CLAUDE.md's fork rules and dev server notes; 1.1.4: the model names the place for scene backgrounds. On 2026-10-31, 1.1.3: the image generator's reasons and the reForge reload fix, Esc closes the Image Studio, About links open this fork, no Discord or Buy Me a Coffee in the sidebar; 1.1.2: the debug log, Expression Images → Display → None, Esc goes back, markdown formatting, and Install reopens the app on Windows. All on `dev`; pushed to `origin/dev` up to 1.1.5, and 1.1.6 is not pushed yet.
+**Released:** 1.1.13 on 2026-11-11: Impersonate rewritten (one request for every server, its own system text in place of the chat's, the message box cleaned of name labels and repeated words). 1.1.9 to 1.1.12 on 2026-11-10 each fixed one Impersonate fault and brought another; 1.1.13 replaces them. 1.1.8 on 2026-11-10: pictures, videos and hidden notes in messages, Narrate All reading ahead. 1.1.7 on 2026-11-08: a `---` line means time passed, speech asked for sooner, the system prompt popup fixed on a phone. 1.1.6 on 2026-11-01: replies after a thought block no longer lose their first words. All on `dev`. `origin/dev` is still at 1.1.5: 1.1.6 to 1.1.13 (27 commits) are not pushed.
 
-**Before that:** 1.1.1 on 2026-10-30, published through the updater: embeddings in the Image Studio, Prompt format on the phone web app, and the scene painting setup path fixed. Earlier that day, 1.1.0: missing scene places painted with the image generator; 1.0.4: chat backgrounds that follow the scene (each character's Scenes), and 1.0.3: library sync between devices (Settings → Sync), and Select, Clear, Replace and Undo in the Avatar Gallery. Before that, 1.0.2 on 2026-10-29: import from any file app on Android, 40 expressions with alternates, the new Android icon. All on `dev`, pushed to `origin/dev`.
+**Before that:** 1.1.5 on 2026-11-01: The Stoop button gone from the desktop sidebar, and CLAUDE.md's fork rules and dev server notes; 1.1.4: the model names the place for scene backgrounds. On 2026-10-31, 1.1.3: the image generator's reasons and the reForge reload fix, Esc closes the Image Studio, About links open this fork, no Discord or Buy Me a Coffee in the sidebar; 1.1.2: the debug log, Expression Images → Display → None, Esc goes back, markdown formatting, and Install reopens the app on Windows.
+
+**Earlier:** 1.1.1 on 2026-10-30, published through the updater: embeddings in the Image Studio, Prompt format on the phone web app, and the scene painting setup path fixed. Earlier that day, 1.1.0: missing scene places painted with the image generator; 1.0.4: chat backgrounds that follow the scene (each character's Scenes), and 1.0.3: library sync between devices (Settings → Sync), and Select, Clear, Replace and Undo in the Avatar Gallery. Before that, 1.0.2 on 2026-10-29: import from any file app on Android, 40 expressions with alternates, the new Android icon. All on `dev`, pushed to `origin/dev`.
 
 **Next:** move builds and test runs to a dev server (see "Dev server" below), so they stop interrupting the desktop.
 
 | # | Item | Value | Effort | Why this position |
 |---|------|-------|--------|-------------------|
 | 1 | ~~Clear and bulk-delete in the Avatar Gallery~~ | Medium | Small | **Released in 1.0.3.** Select, Clear, Replace on ZIP import and Undo, on desktop, Android and the phone web app. |
-| 2 | Automatic updates | Medium | Small | The updater shipped in 1.0.1 and has published up to 1.1.6; Install now reopens the app on Windows since 1.1.2 (`3d57684c`). What's left is a few settings and one Android API. |
+| 2 | Automatic updates | Medium | Small | The updater shipped in 1.0.1 and has published up to 1.1.13; Install now reopens the app on Windows since 1.1.2 (`3d57684c`). What's left is a few settings and one Android API. |
 | 3 | Your own voice from a clip | Medium | Small–medium | Recording, Whisper and voice lists already exist. It needs one upload endpoint on OmniVoice. |
 | 4 | Backgrounds that follow the scene | High | Medium–large | **Phase 1 released in 1.0.4** (character Scenes, matching by words, crossfade, phone web app). **Phase 2a released in 1.1.0:** missing places painted with the image generator (tags from the side lane, a day and a night picture per place). **Phase 2c released in 1.1.4:** the model names the place from each reply, so any place the story reaches is painted and switched to. Phase 2b: worlds, exports. |
 | 5 | Library sync across devices | High | Large | **Phase 1 released in 1.0.3** (whole-library Send / Get, Undo). Phase 2 (merging chats) needs its own schema plan. |
@@ -179,7 +181,7 @@ Builds, test suites and window-opening runs move off the desktop. CLAUDE.md → 
 
 ## Follow-ups from the clipped replies, 1.1.6 (small)
 
-- [ ] **Push `dev`** (1.1.6 and its fix, `a49ace7b`), so the fork's source matches what is running.
+- [ ] **Push `dev`:** `origin/dev` is at 1.1.5; 1.1.6 to 1.1.13 and the two changes after it (30 commits) are local only, so the fork's source is behind what is running.
 - [ ] **See the fix on a live split:** the piece where the thinking ends and the reply starts came together in 1 of 4 direct requests to vLLM with stop sequences, and in none of 37 through the app (16 of them sent without the app's sampler settings; why the app's requests split differently isn't known). A test that relays a real server and compares what the app keeps with what the server sent would catch it whenever it happens; the one used on 2026-11-01 was temporary.
 - [ ] **A broken apostrophe:** Reina's second swipe of her 16:25 reply on 2026-11-01 reads "Reina�s" (U+FFFD where a curly apostrophe should be). Seen once; likely from the model or server, not checked.
 - [ ] **The three clipped replies** (Reina 2026-11-01, Felicity and Tsumugi 2026-10-29) stay clipped until they are regenerated or swiped.
@@ -192,6 +194,50 @@ Builds, test suites and window-opening runs move off the desktop. CLAUDE.md → 
 - [ ] **A corrected typo shows the typed start twice:** the reply's copy of the typed words is only taken out when it matches them (case, spacing, `*`, quote and dash styles aside).
 - [ ] **Impersonate's own thinking filter** drops a whole streamed piece that holds `</think>`, reply words in it included. Thinking is off for Impersonate, so it only shows on a server that thinks anyway.
 - [ ] **Replies run about three times the length of the user's own messages** on both servers, under the old request and the new. One line of the closing instruction sets it.
+- [ ] **Run the real-library check before any change to Impersonate's request:** `test/live/impersonate_live_test.dart` with `IMPERSONATE_LIVE_URLS` and the `IMPERSONATE_LIBRARY_*` variables (a copy of the database and settings, chat ids, a folder for the replies; the file's header lists them). The made-up chat in the same file passes every request shape, which is how 1.1.9 to 1.1.12 got out.
+- [ ] **The who-wrote-it checker misjudged one chat** (3 of 6 of its own lines), so that chat's replies were only checked for labels, repeats and length. A chat where the user writes in third person may need a different question.
+- [ ] **Run `git worktree prune`.** The three temporary copies in `%LOCALAPPDATA%\Temp` (`fpai-fix`, `fpai-1113` with its copy of `tools/publish_update.env`, and `fpai-picks`) were gone from disk on 2026-11-12, but git still lists them. `fpai-smb` is still there, for the network-share trial that is on hold.
+
+## Wrong-word check before sending (from 2026-11-12)
+
+Committed (`fab879c6`), not released. See `CHANGE_LOG.md`.
+
+- [ ] Hand check on the phone: turn it on, glide-type some messages, and
+      see whether the strip catches the wrong words and stays out of the
+      way otherwise.
+- [ ] Underline the wrong word in the box as well as naming it in the
+      strip.
+- [ ] The phone web app does not have it (left out on 2026-11-12).
+- [ ] Try it on a cloud service. Only the two local-network servers were
+      measured.
+- [ ] Android sync to a network share is on hold from the same day: its
+      library trial needs a sign-in that can write to the share.
+
+## Thinking strength on your own servers (from 2026-11-11)
+
+Committed (`7814a621`), not released: `lib/services/reasoning_effort.dart`, `lib/services/open_router/open_router_chat_payload.dart`, `web_ui/src/utils/reasoningEffort.ts` and their tests.
+
+- [ ] **Look at Settings** on the desktop and the phone web app: the strength choices for that model should read Low, Medium, Extra high. On a local-network server the request now carries `reasoning_effort` as `low`, `medium` or `xhigh` (High is sent as `xhigh`; the model's template fails the request on any other level).
+- [ ] **KoboldCpp still sends the app's own level names** (`lib/services/openai_chat_stream.dart`), so Qwen3.8-Flash-Next there with thinking on and High may be refused. Send it through `wireReasoningEffort` once there is a KoboldCpp to test on.
+- [ ] **Learn a model's levels from its refusal:** Qwen's error reads "Supported types are xhigh (default), medium, and low"; `supportedReasoningEffortsFromError` only knows "Supported values:". Reading the other wording would cover the next model without a name check.
+- [ ] **Other Qwen3.8 builds are not guessed at** (only names with `qwen3.8` and `flash-next`). Check the 27B builds' templates before adding them.
+- [ ] **Gemma 4 has on and off only.** A strength set in the app does nothing for it, and Settings still offers Low / Medium / High. Either hide the strength for it, or offer a thinking limit instead (next item).
+- [ ] **A thinking limit for vLLM (optional):** `thinking_token_budget` at the top level of the request caps thinking on both servers, by cutting it off mid-sentence one token short of the number; the model still answers. The app's `thinking_budget` is a different field and vLLM ignores it. Without a limit Gemma 4 spent the whole reply thinking on 2 to 4 of 16 hard prompts. Worth a setting only with a generous default (2,048 changed little; 128 cut most thoughts short).
+- [ ] **Wording in the system prompt is not a control:** on Gemma 4, "keep your thinking brief" moved the median by a quarter at most and "at most 100 tokens" gave a median of 624; "think carefully" raised it by about 40%. On Qwen the three official levels thought about the same amount.
+
+## Upstream v1.7.0: 27 commits ready to pick (prepared 2026-11-11)
+
+`upstream/main` (linux4life1, `463a9fdd`, 2026-11-07) has 254 commits the fork lacks. 27 apply cleanly in this order on `dev` at 1.1.13; the result analyzes with no errors, web lint and its touched tests pass, and the 34 touched Dart test files show only the failures plain `dev` already has on this PC. Nothing is picked yet.
+
+- [ ] **Pick them** with `git cherry-pick -x`, in this order: `f21363b2 149aaa5b 0aaf27b0 14bacf0a e2fcb6bd 02216cce aab57df1 2045af09 61761602 da951dcd 17e4aae1 5caddbdc 8ed7c018 9aa5ccf2 6f8517c3 a9eea396 136336dc 90c0ba77 8ff46d17 67317f4b e4818320 2876ee5d 408c43ee 69c001ee 517b584b 10b3c2d3 bbd39b7c`.
+  - `6f8517c3`, `a9eea396` and `136336dc` touch `web_ui/e2e/journeys.spec.ts`, which has uncommitted rename edits: commit the rename first, or pick those three after it.
+  - **Decide on `17e4aae1` first** (46 files): it makes Porch Life's Afterglow the one gate for Lust in the Realism Engine. A change in behaviour, not a bug fix.
+  - 7 of the 9 test-only commits change the window-opening suites (theme, browser journeys), which were not run.
+- [ ] **Left out, pieces of upstream's Locations feature (14):** they merge cleanly and then do not compile without its database upgrade (`parentWorldId`). They come with the database decision below.
+- [ ] **Database, your decision (7):** upstream went from schema 60 to 65: `7c48a850 9ac0687c e87ee126 619a9cdf 2f3e9620 04f26078 3dc8f4ef` (places inside worlds, one world per character and per group, a per-chat Pockets switch, a half-typed message that survives closing the chat). They change the library on disk; plan them as one upgrade, not as picks.
+- [ ] **Also your decision (12):** 4 that add dependencies (the Ambient Stage and its sounds, starter worlds, atomic settings saves), 2 that touch The Stoop, and installer or platform changes (`c413a8fa`, the Windows title bar in Light mode, applies cleanly).
+- [ ] **Conflicting with the fork (144):** mostly World from Wiki (25), chat internals (16), worlds (14) and groups (10). Many fail only because an earlier commit on the same file did; they need merging by hand, starting from the oldest. Upstream also has its own Impersonate fix for the Author's Note line (`fix(impersonate): open the Author's Note seat on its own line`), which conflicts with 1.1.13.
+- [ ] **Not picked on purpose (46):** upstream's docs, release notes, CI and dependency bumps (42), three refreshed golden images of upstream's screens and one switch for a feature that was not picked.
 
 ## Follow-ups from removing The Stoop button (small)
 

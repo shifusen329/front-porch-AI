@@ -3,6 +3,95 @@
 Changes on the `dev` branch, newest first. Each entry names the commit that
 carries it; `git log` has the full detail.
 
+## 2026-11-12 18:26:07 -0600 (CST)
+
+On the `dev` branch, after 1.1.13. Not released yet.
+
+### Added
+
+- **A check for wrong words before a message is sent** (`fab879c6`).
+  Glide typing on a phone puts in real words that are the wrong word, such
+  as "I look at get with suspicion" for "her". A spell checker cannot see
+  these.
+  - **Settings, General: "Check for wrong words before sending".** Off by
+    default. It is on the desktop and in the Android app.
+  - With it on, pressing send first asks your model server about the one
+    message you typed. If it finds a wrong word, the message stays in the
+    box and a strip above it shows each fix ("get → her"). Tap a fix to
+    apply it, **Fix and send** to apply them all and send, or **Send as
+    is**.
+  - **The message is never lost or held up by the check.** If the check
+    finds nothing, fails, or takes longer than 4 seconds, the message is
+    sent as typed. Pressing send again while it checks sends at once.
+  - Only the typed message is sent for checking, with thinking off. It
+    goes to the same server your chat already uses.
+  - It is skipped on the built-in local engine (KoboldCpp), which answers
+    one request at a time, for slash commands, and for one-word messages.
+
+### Known gaps
+
+- **Measured on made-up sentences, not real typing.** Through the app's
+  own request code, on 45 glide-style mistakes and 43 correct sentences:
+  Qwen3.8-Flash-Next fixed 32 to 34 to the exact word and Gemma 4 fixed
+  38, with 0 or 1 false alarms. Each check took 0.2 to 0.3 seconds. The
+  count moves by a few from run to run.
+- **It misses wrong words that still read as a sentence,** such as "Shy
+  looks away" and "I take her band".
+- **Not yet tried by hand** on a phone or the desktop. Checked by 26
+  tests, three of them through the real chat page against a listening
+  server, and each of its 12 safety guards was seen to fail when the line
+  it guards was broken.
+- **The phone web app does not have it.** Left out on the maintainer's
+  word on 2026-11-12; the project's rule would otherwise want it there.
+- The wrong word is named in the strip but not underlined in the box.
+- A separate small request did not make either server re-read a long
+  stored chat (measured: 0.1 to 0.3 seconds after the check, against 2 to
+  2.7 seconds cold). Other kinds of server were not measured.
+- **Harper was tried first and dropped.** The grammar library flagged 4 of
+  42 such mistakes and missed the sentence above, so it was not added, and
+  no Rust was added to the build.
+
+## 2026-11-11 14:18:52 -0600 (CST)
+
+On the `dev` branch, after 1.1.13. Not released yet.
+
+### Changed
+
+- **Thinking strength reaches Qwen3.8-Flash-Next on your own server**
+  (`7814a621`). A local-network server ignored the way the app sent the
+  strength, so the model always thought at its default (its strongest).
+  - With **Request thinking** on, the request now carries a top-level
+    `reasoning_effort`, the field the model's card and chat template
+    document, set to one of the model's own three levels: `low`, `medium`
+    or `xhigh`.
+  - **High is sent as `xhigh`.** The model has no `high`, and its template
+    fails the whole request on any level it doesn't know.
+  - Settings shows this model's real choices, **Low**, **Medium** and
+    **Extra high**, on the desktop, Android and the phone web app. A saved
+    High shows as Extra high.
+  - Only models named `Qwen3.8-Flash-Next` on a local-network address get
+    the new field. Every other model and every cloud service gets the
+    request it got before.
+
+### Known gaps
+
+- Checked with the app's own request against a real vLLM server: Low,
+  Medium and High were all accepted, and the prompt the server built
+  differed at each level (69, 43 and 81 prompt tokens). Not yet tried by
+  hand in the app, and the Settings screens were not looked at.
+- The level is an instruction in the prompt, not a limit. In a probe of 8
+  runs per level, Low, Medium and Extra high thought about the same amount
+  (medians of 866, 1,143 and 858 characters).
+- KoboldCpp still sends the app's own level names, so this model run
+  through KoboldCpp with thinking on and High may be refused. Not tested;
+  no KoboldCpp was at hand.
+- Gemma 4 has no strength levels, only on and off: its card, its chat
+  template and Google's guide document nothing else, and a strength set in
+  the app does nothing for it. Wording in the system prompt moved its
+  thinking by a quarter at most in a probe and never held it to a stated
+  limit. A vLLM server's `thinking_token_budget` does limit it, by cutting
+  the thinking off mid-sentence; the app does not send that field.
+
 ## 2026-11-11 10:00:05 -0600 (CST)
 
 On the `dev` branch. This is 1.1.13.
