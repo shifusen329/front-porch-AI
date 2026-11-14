@@ -69,7 +69,7 @@ class EnhancePorchLifeReview extends StatelessWidget {
             children: [
               Expanded(
                 child: Text(
-                  'Porch Life (wardrobe, ambitions, likes)',
+                  'Patio Life (wardrobe, ambitions, likes)',
                   style: TextStyle(
                     fontSize: 14,
                     fontWeight: FontWeight.w600,

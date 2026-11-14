@@ -84,7 +84,7 @@ void main() {
     expect(out.statusCode, 200);
     expect(
       out.headers['content-disposition'],
-      "attachment; filename*=UTF-8''Front%20Porch%20characters%20(2).porchpack",
+      "attachment; filename*=UTF-8''Side%20Patio%20characters%20(2).porchpack",
     );
     // The phone says "Groups were left out." from these, as the desktop does.
     expect(out.headers['x-porch-count'], '2');

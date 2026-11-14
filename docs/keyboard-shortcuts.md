@@ -1,6 +1,6 @@
 # Keyboard Shortcuts
 
-Front Porch AI keeps keyboard handling deliberately small. There are only a handful of real shortcuts — everything else follows your operating system's normal behavior.
+Side Patio AI keeps keyboard handling deliberately small. There are only a handful of real shortcuts — everything else follows your operating system's normal behavior.
 
 Throughout this page: on macOS use **⌘ Command**; on Windows and Linux use **Ctrl**.
 
@@ -40,7 +40,7 @@ The keyboard shortcut is desktop app only — the browser/phone UI has the ⟳ b
 1. **In a text box, it lets go of the cursor first.** What you typed stays. Press `Esc` again to go on.
 2. **A menu, dialog, sheet or drawer that's open closes.** One that can't be closed (one showing progress, say) stays up. The Image Studio ignores a click outside it, so a stray click doesn't lose your work, but `Esc` closes it like its ✕ does.
 3. **Otherwise the screen goes back.** A chat goes back to the library. A page you opened from the sidebar (Settings, Manage Models, Worlds…) goes back to the page you were on before it.
-4. **On Home**, it first returns Porch Stories or Waifu Coder to Chats, then leaves select mode, then goes up out of the folder you're in.
+4. **On Home**, it first returns Patio Stories or Waifu Coder to Chats, then leaves select mode, then goes up out of the folder you're in.
 
 If you have unsaved edits, leaving with `Esc` asks first, the same as the back button or a sidebar tap. On the first screen the app opened on, `Esc` does nothing; it never closes the app.
 
@@ -86,7 +86,7 @@ Every text field in the app (chat box, character editor, story editor…) suppor
 
 Chat bubbles are the same: drag across the spoken line (and an expanded Thought) and use **Copy** or `Ctrl / ⌘ + C`. The name and buttons on the bubble are not part of that selection.
 
-macOS **Edit → Find** (`⌘F`) is not in the menu. It used to be a leftover from the app template and did nothing on the chat canvas. The browser UI may still open the browser’s own Find — that is the browser, not Front Porch.
+macOS **Edit → Find** (`⌘F`) is not in the menu. It used to be a leftover from the app template and did nothing on the chat canvas. The browser UI may still open the browser’s own Find — that is the browser, not Side Patio.
 
 `Esc` goes back (see [Esc Goes Back](#esc-goes-back)) and `Tab` moves focus between controls. In the small single-line prompts (renaming a folder, searching for a model, typing a tag), **Enter** confirms instead of adding a line.
 
@@ -103,7 +103,7 @@ A few extras that only exist in the browser UI:
 | Shortcut | Action |
 |---|---|
 | `Esc` | Back out, as above. While you're typing it first dismisses the `@` mention or `/` command list |
-| `←` / `→` | Turn the page in the Porch Stories reader |
+| `←` / `→` | Turn the page in the Patio Stories reader |
 
 ---
 
@@ -111,6 +111,6 @@ A few extras that only exist in the browser UI:
 
 Actions like flipping between alternate greetings, Director Mode, forking a chat from a message, and voice input are buttons in the chat interface rather than hotkeys. Navigation (Home, Manage Models, Settings, User Persona, Worlds, Backups & Restore, and so on) lives in the left sidebar.
 
-The app doesn't register any system-wide hotkeys — nothing triggers while Front Porch AI is in the background.
+The app doesn't register any system-wide hotkeys — nothing triggers while Side Patio AI is in the background.
 
 *If there's a shortcut you wish existed, tell me on [Discord](https://discord.gg/e4tET6rpdv) — this is the kind of thing user requests genuinely shape.*

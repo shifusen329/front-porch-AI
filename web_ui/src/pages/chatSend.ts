@@ -20,11 +20,11 @@ export function describeSendFailure(e: unknown): string {
       return 'Your web session has expired. Sign in again on this device, then tap Try again.';
     }
     if (e.status >= 500) {
-      return `Front Porch AI ran into a problem on your computer (${e.message}). Check it is still running, then tap Try again.`;
+      return `Side Patio AI ran into a problem on your computer (${e.message}). Check it is still running, then tap Try again.`;
     }
-    return `Front Porch AI would not accept that message: ${e.message}`;
+    return `Side Patio AI would not accept that message: ${e.message}`;
   }
-  return "Couldn't reach Front Porch AI. Check the app is still open on your computer and that this device is still on the same network, then tap Try again.";
+  return "Couldn't reach Side Patio AI. Check the app is still open on your computer and that this device is still on the same network, then tap Try again.";
 }
 
 /** POST one line of chat. Returns `{ok:true}` when it landed, and otherwise the

@@ -22,7 +22,7 @@ export function importResultMessage(r: ImportOutcome): string {
   if (r.fullRestore) {
     return r.warning
       ? `Chat imported (with note: ${r.warning})`
-      : 'Chat imported with full Front Porch state';
+      : 'Chat imported with full Side Patio state';
   }
   return r.warning
     ? `Chat imported as dialogue only (${r.warning})`

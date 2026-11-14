@@ -83,7 +83,7 @@ The text between `\(` and `)` is **not** read using the wildcard table above —
 
 - `\)` (backslash + close paren) matches a **literal `)` character** — it does NOT close the group. Only a bare `)` closes the group.
 - `\d` and `\w` still work, because standard regex has them too. (Small difference: inside a group, `\w` also matches the underscore `_`; the `\w` wildcard outside a group does not.)
-- **`\a`, `\l` and `\p` do NOT work inside a group.** Those three are Front Porch wildcards, not standard regex, so the engine reads them as the plain letters `a`, `l` and `p`. `\(\a+)` on `banana` captures the letter `a` — not "any printable character". Nothing warns you: the rule saves normally and simply matches the wrong thing.
+- **`\a`, `\l` and `\p` do NOT work inside a group.** Those three are Side Patio wildcards, not standard regex, so the engine reads them as the plain letters `a`, `l` and `p`. `\(\a+)` on `banana` captures the letter `a` — not "any printable character". Nothing warns you: the rule saves normally and simply matches the wrong thing.
 
 Inside a group, use standard character classes instead: `[a-zA-Z]` for any letter, `[0-9]` for any digit, `.` for any character. **Find:** `\([a-zA-Z]+)` on `hello` captures `hello`.
 

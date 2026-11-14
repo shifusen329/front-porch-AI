@@ -78,7 +78,7 @@ class AudiobookGeneratorService extends ChangeNotifier {
     final sequentialTexts = <String>[];
 
     // Standard book title sequence
-    sequentialTexts.add("${project.title}. A story by Front Porch A I.");
+    sequentialTexts.add("${project.title}. A story by Side Patio A I.");
     if (project.cast.isNotEmpty) {
       sequentialTexts.add(
         "Starring ${project.cast.map((c) => c.name).join(', ')}.",

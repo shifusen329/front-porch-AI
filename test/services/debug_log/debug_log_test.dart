@@ -70,7 +70,7 @@ void main() {
 
       final text = await log.contents();
       final lines = text.trimRight().split('\n');
-      expect(lines.first, startsWith('==== Front Porch AI '));
+      expect(lines.first, startsWith('==== Side Patio AI '));
       expect(lines.first, contains('debug log turned on'));
       expect(lines[1], '2026-10-31 11:02:03.004  [Chat] before');
       expect(lines[2], '2026-10-31 11:02:04.004  [Chat] after');

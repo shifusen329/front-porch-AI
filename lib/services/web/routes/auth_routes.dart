@@ -84,7 +84,7 @@ class WebAuthRoutes {
     if (!_isFirstPartyRequest(request)) {
       return JsonResponse.forbidden(
         'This setup request came from another website, so it was refused. '
-        'Open the Front Porch AI web page yourself and create the account '
+        'Open the Side Patio AI web page yourself and create the account '
         'there.',
       );
     }

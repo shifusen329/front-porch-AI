@@ -67,7 +67,7 @@ Future<void> _navigateTo(WidgetTester tester, int targetStep) async {
     'Personality',
     'Dialogue',
     'Lorebook',
-    'Porch Life',
+    'Patio Life',
     'Review & Create',
   ];
   // Enter name — required for the step 0 → 1 guard check.

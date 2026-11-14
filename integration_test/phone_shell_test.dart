@@ -106,7 +106,7 @@ void main() {
 
     // The app opens on Chats; the library is Porch's first sub-tab.
     final nav = find.byType(NavigationBar);
-    await tester.tap(find.descendant(of: nav, matching: find.text('Porch')));
+    await tester.tap(find.descendant(of: nav, matching: find.text('Patio')));
     await tester.pumpAndSettle();
     await tester.tap(find.byTooltip('Actions for $_kName').first);
     await tester.pumpAndSettle();
@@ -279,7 +279,7 @@ Future<void> _walkTheBar(WidgetTester tester, Finder nav) async {
     await frames();
   }
 
-  await tester.tap(find.descendant(of: nav, matching: find.text('Porch')));
+  await tester.tap(find.descendant(of: nav, matching: find.text('Patio')));
   await frames();
   final porch = selected();
 
@@ -297,7 +297,7 @@ Future<void> _walkTheBar(WidgetTester tester, Finder nav) async {
   await porchTab('Worlds');
   expect(find.text('World Management'), findsOneWidget);
   await porchTab('Stories');
-  expect(find.text('Porch Stories'), findsOneWidget);
+  expect(find.text('Patio Stories'), findsOneWidget);
   await porchTab('Characters');
 
   // Images opens the studio over the tabs; closing it lands back here.

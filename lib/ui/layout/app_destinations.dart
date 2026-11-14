@@ -84,7 +84,7 @@ const appDestinations = <AppDestination>[
   ),
   AppDestination(
     kPorchDestination,
-    'Porch',
+    'Patio',
     Icons.deck_outlined,
     PhonePlacement.tab,
   ),

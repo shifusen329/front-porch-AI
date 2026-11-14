@@ -34,7 +34,7 @@ void main() {
     );
 
     expect(
-      find.text("Front Porch AI couldn't open its database"),
+      find.text("Side Patio AI couldn't open its database"),
       findsOneWidget,
     );
     expect(find.textContaining('full disk'), findsOneWidget);
@@ -53,7 +53,7 @@ void main() {
     );
 
     expect(
-      find.text("Front Porch AI couldn't read its settings"),
+      find.text("Side Patio AI couldn't read its settings"),
       findsOneWidget,
     );
     expect(find.textContaining('shared_preferences.json'), findsOneWidget);

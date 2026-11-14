@@ -599,7 +599,7 @@ void main() {
       final b = await _receiver(rootB);
       await b.useServer(server);
       final outcome = await b.sync.prepareGet() as SyncFailed;
-      expect(outcome.message, contains('Update Front Porch AI here first'));
+      expect(outcome.message, contains('Update Side Patio AI here first'));
     });
   });
 

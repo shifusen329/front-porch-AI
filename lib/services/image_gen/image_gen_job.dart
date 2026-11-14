@@ -280,11 +280,11 @@ class ImageGenJob {
               // carries that decoder.
               safe = Platform.isMacOS
                   ? 'Draw Things pictures can’t be unpacked — this copy of '
-                        'Front Porch AI is missing its image decoder. '
+                        'Side Patio AI is missing its image decoder. '
                         'Reinstalling usually fixes it; until then, pick '
                         'another image backend.'
                   : 'Draw Things pictures can only be unpacked on macOS. '
-                        'Front Porch AI on ${Platform.operatingSystem} can '
+                        'Side Patio AI on ${Platform.operatingSystem} can '
                         'talk to Draw Things but can’t turn its output into '
                         'an image — use ComfyUI or Automatic1111 instead.';
             } else if (msg.contains('CLI returned no parseable') ||

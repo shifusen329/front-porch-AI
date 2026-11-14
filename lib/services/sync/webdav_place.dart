@@ -300,7 +300,7 @@ class WebDavPlace extends SyncPlace {
   @override
   Future<void> probe() async {
     final name = 'probe-${Random().nextInt(1 << 32).toRadixString(16)}.txt';
-    final body = utf8.encode('Front Porch AI connection test');
+    final body = utf8.encode('Side Patio AI connection test');
     await _ensureFolders(name);
     var res = await _send('PUT', name, body: body);
     if (res.statusCode >= 300) _fail(res.statusCode, 'writing a test file');

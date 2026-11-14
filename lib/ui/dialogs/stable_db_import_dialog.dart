@@ -112,7 +112,7 @@ class StableDbImportDialog extends StatelessWidget {
 
               // Title
               Text(
-                'Welcome to Front Porch AI — Nightly',
+                'Welcome to Side Patio AI — Nightly',
                 textAlign: TextAlign.center,
                 style: TextStyle(
                   color: AppColors.textPrimary(context),

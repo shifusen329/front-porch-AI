@@ -28,17 +28,17 @@ export function describeChatLoadFailure(e: unknown): ChatLoadFailure {
     if (e.status >= 500) {
       return {
         signedOut: false,
-        message: `Front Porch AI ran into a problem on your computer (${e.message}). Check it is still running, then tap Try again.`,
+        message: `Side Patio AI ran into a problem on your computer (${e.message}). Check it is still running, then tap Try again.`,
       };
     }
     return {
       signedOut: false,
-      message: `Front Porch AI could not open this chat: ${e.message}`,
+      message: `Side Patio AI could not open this chat: ${e.message}`,
     };
   }
   return {
     signedOut: false,
     message:
-      "Couldn't reach Front Porch AI. Check the app is still open on your computer and that this device is still on the same network, then tap Try again.",
+      "Couldn't reach Side Patio AI. Check the app is still open on your computer and that this device is still on the same network, then tap Try again.",
   };
 }

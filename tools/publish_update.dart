@@ -32,13 +32,14 @@ import 'package:path/path.dart' as p;
 
 const _appVersionFile = 'lib/app_version.dart';
 const _setupScript = 'installers/windows/setup.iss';
-const _setupOutput = 'installers/windows/Front_Porch_AI_Setup.exe';
+const _setupOutput = 'installers/windows/Side_Patio_AI_Setup.exe';
 const _windowsBuild = 'build/windows/x64/runner/Release';
 const _vcRedist = 'build/windows/x64/runner/vc_redist.x64.exe';
 const _apkOutput = 'build/app/outputs/flutter-apk/app-debug.apk';
 const _gradleApk = 'build/app/outputs/apk/debug/app-debug.apk';
+// Side Patio AI since 1.2.0; Front Porch AI names before it.
 final _ours = RegExp(
-  r'^Front_Porch_AI_(?:Setup_)?(\d+\.\d+\.\d+)\.(?:exe|apk)$',
+  r'^(?:Side_Patio_AI|Front_Porch_AI)_(?:Setup_)?(\d+\.\d+\.\d+)\.(?:exe|apk)$',
 );
 
 Future<void> main(List<String> args) async {
@@ -120,6 +121,15 @@ Future<void> _publish(List<String> args) async {
   );
   final buildArgs = ['--build-name=$version', '--build-number=$versionCode'];
   try {
+    // A clean bundle folder: the installer ships everything in it, and the
+    // program was renamed (front_porch_ai.exe -> side_patio_ai.exe), so a
+    // leftover old program must not ride along.
+    final bundle = Directory(_windowsBuild);
+    if (bundle.existsSync()) bundle.deleteSync(recursive: true);
+    // CMake keeps the install folder it worked out on its first run, which
+    // named the old program; a fresh configure works it out again.
+    final cache = File('build/windows/x64/CMakeCache.txt');
+    if (cache.existsSync()) cache.deleteSync();
     await _run(_flutter(), ['build', 'windows', '--release', ...buildArgs]);
     await _vcRedistOnce();
     await _run(_iscc(), [
@@ -146,9 +156,9 @@ Future<void> _publish(List<String> args) async {
 
   final windows = await _Upload.of(
     _setupOutput,
-    'Front_Porch_AI_Setup_$version.exe',
+    'Side_Patio_AI_Setup_$version.exe',
   );
-  final android = await _Upload.of(_apkOutput, 'Front_Porch_AI_$version.apk');
+  final android = await _Upload.of(_apkOutput, 'Side_Patio_AI_$version.apk');
   final feed = const JsonEncoder.withIndent('  ').convert({
     'version': version,
     'published': DateTime.now().toUtc().toIso8601String(),

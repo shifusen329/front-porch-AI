@@ -267,7 +267,7 @@ export function RealismFormSection({
           <div className="card realism-card" data-testid="character-pockets-panel">
             <ToggleRow
               label="Pockets & Wardrobe"
-              hint="When off, this character skips inventory tracking even if Porch Life has Pockets on. Old cards stay on."
+              hint="When off, this character skips inventory tracking even if Patio Life has Pockets on. Old cards stay on."
               value={v.pocketsEnabled}
               onChange={(b) => set({ pocketsEnabled: b })}
             />
@@ -293,7 +293,7 @@ export function RealismFormSection({
                     set({ inventory: chipsToInventory(inventoryToChips(v.inventory).worn, a) })
                   }
                   placeholder="e.g. car keys"
-                  helper="Tracked when this character's Pockets switch is on and Porch Life has Pockets on. Up to 8 of each; the oldest drops off if a character picks up more."
+                  helper="Tracked when this character's Pockets switch is on and Patio Life has Pockets on. Up to 8 of each; the oldest drops off if a character picks up more."
                 />
               </>
             ) : (

@@ -41,7 +41,7 @@ class CreatorStepIndicator extends StatelessWidget {
         _stepLine(context),
         _stepDot(context, 3, 'Lorebook'),
         _stepLine(context),
-        _stepDot(context, 4, 'Porch Life'),
+        _stepDot(context, 4, 'Patio Life'),
         _stepLine(context),
         _stepDot(context, 5, 'Review'),
         _stepLine(context),
@@ -174,7 +174,7 @@ class CreatorNavButtons extends StatelessWidget {
     'Personality',
     'Dialogue',
     'Lorebook',
-    'Porch Life',
+    'Patio Life',
     'Review & Create',
   ];
 

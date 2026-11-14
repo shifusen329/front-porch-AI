@@ -175,7 +175,7 @@ String openCodeUpgradeHonesty({
 }) {
   final remoteBit = (remote == null || remote.isEmpty)
       ? ''
-      : ' Porch uses $remote.';
+      : ' Side Patio uses $remote.';
   if (installed == null || installed.isEmpty) {
     return 'OpenCode is not in the closet yet (~${megabytes}MB).'
         '$remoteBit Homebrew is not used.';

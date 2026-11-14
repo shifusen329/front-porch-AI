@@ -106,7 +106,7 @@ class EngineHealth extends ChangeNotifier {
   /// action) — everything a Discord bug report needs in one paste.
   String buildReport() {
     final b = StringBuffer()
-      ..writeln('Front Porch AI $appVersion (${Platform.operatingSystem})')
+      ..writeln('Side Patio AI $appVersion (${Platform.operatingSystem})')
       ..writeln('Engine status this session:');
     for (final e in entries) {
       b.write('- ${e.name}: ');

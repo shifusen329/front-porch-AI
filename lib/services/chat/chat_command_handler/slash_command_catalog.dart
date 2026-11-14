@@ -53,7 +53,7 @@ const List<SlashCommandInfo> kSlashCommands = [
   SlashCommandInfo(
     'speak',
     '/speak [name]',
-    'Anyone on the porch (host, guest, or group member) takes a turn now',
+    'Anyone on the patio (host, guest, or group member) takes a turn now',
   ),
   SlashCommandInfo(
     'exit',

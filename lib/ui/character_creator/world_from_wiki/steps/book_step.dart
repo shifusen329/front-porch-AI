@@ -103,7 +103,7 @@ class WorldFromWikiBookStep extends StatelessWidget {
               const SizedBox(height: 8),
               if (saved.isEmpty)
                 Text(
-                  'Save a Fandom or Tiddly URL in Porch Life first.',
+                  'Save a Fandom or Tiddly URL in Patio Life first.',
                   style: TextStyle(color: StudioColors.mutedOf(context)),
                 )
               else

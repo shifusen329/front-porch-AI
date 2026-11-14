@@ -184,7 +184,7 @@ String systemRoleIdentityFor({
 /// The system content present in EVERY arm — short, and self-describing so it
 /// can never be mistaken for user content if it surfaces in a log.
 const String kSystemRoleProbeMarker =
-    'This is an automated capability check from Front Porch AI. It measures '
+    'This is an automated capability check from Side Patio AI. It measures '
     'whether this model actually receives system messages. No reply is '
     'needed and nothing here is part of any conversation.';
 

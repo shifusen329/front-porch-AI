@@ -41,7 +41,7 @@ export function ChatPackageBar({
     try {
       const blob = await api.getForBlob(`/api/chat/export.${lane}`);
       downloadBlob(blob, chatExportFilename(title, lane));
-      setMsg(lane === 'fpchat' ? 'Full Front Porch chat exported' : 'Transcript exported');
+      setMsg(lane === 'fpchat' ? 'Full Side Patio chat exported' : 'Transcript exported');
       setExportOpen(false);
     } catch (e) {
       setErr(e instanceof ApiError ? e.message : 'Export failed');
@@ -119,7 +119,7 @@ export function ChatPackageBar({
           <div className="modal" onClick={(e) => e.stopPropagation()}>
             <h3>Export Chat</h3>
             <p>
-              Full Front Porch keeps Realism, Needs, swipes, journal, Growth,
+              Full Side Patio keeps Realism, Needs, swipes, journal, Growth,
               and objectives so you can reimport and fork mid-history.
             </p>
             <p>
@@ -130,7 +130,7 @@ export function ChatPackageBar({
                 Transcript (JSONL)
               </button>
               <button type="button" className="primary" disabled={busy} onClick={() => void exportChat('fpchat')}>
-                Full Front Porch
+                Full Side Patio
               </button>
             </div>
           </div>
@@ -145,7 +145,7 @@ export function ChatPackageBar({
               This chat was exported for “{mismatch.packageName}”, but the open
               card is “{mismatch.activeName}”.
             </p>
-            <p>Restore full Front Porch state anyway, or import dialogue only?</p>
+            <p>Restore full Side Patio state anyway, or import dialogue only?</p>
             <div className="modal-actions">
               <button
                 type="button"

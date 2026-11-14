@@ -113,7 +113,7 @@ export function DebugLogSettings() {
       <h3>Debug log</h3>
       <p className="reading-blurb">
         Keeps what the app does, its warnings and its errors, with the time, in a file on the
-        computer running Front Porch AI. Turn it on, do what goes wrong, then download a copy to
+        computer running Side Patio AI. Turn it on, do what goes wrong, then download a copy to
         share. Keys and passwords are blanked out, but the log can hold parts of your chats, so
         look it over before you post it.
       </p>

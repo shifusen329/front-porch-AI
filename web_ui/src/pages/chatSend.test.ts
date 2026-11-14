@@ -45,7 +45,7 @@ describe('postChatSend', () => {
     expect(out.ok).toBe(false);
     if (out.ok) return;
     expect(out.text).toBe('a long message I do not want to retype');
-    expect(out.message).toContain("Couldn't reach Front Porch AI");
+    expect(out.message).toContain("Couldn't reach Side Patio AI");
   });
 
   it('hands the typed text back when the session is gone', async () => {

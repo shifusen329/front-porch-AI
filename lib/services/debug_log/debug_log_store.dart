@@ -317,7 +317,7 @@ class DebugLog extends ChangeNotifier {
         : kProfileMode
         ? 'profile'
         : 'debug';
-    return '==== Front Porch AI $appVersion · ${Platform.operatingSystem} '
+    return '==== Side Patio AI $appVersion · ${Platform.operatingSystem} '
         '${Platform.operatingSystemVersion} · $mode build · $reason · '
         '${_time(_now())} ====';
   }

@@ -1,10 +1,31 @@
-; Inno Setup Script for Front Porch AI
+; Inno Setup Script for Side Patio AI (a modified version of Front Porch AI)
 ; Produces a Windows installer with AGPL V3 license acceptance
 
-#define MyAppName "Front Porch AI"
-#define MyAppPublisher "linux4life1"
-#define MyAppURL "https://github.com/linux4life1/front-porch-AI"
-#define MyAppExeName "front_porch_ai.exe"
+#define MyAppName "Side Patio AI"
+#define MyAppPublisher "GoFig Studios"
+#define MyAppURL "https://github.com/shifusen329/front-porch-AI"
+#define MyAppExeName "side_patio_ai.exe"
+
+; ── The Front Porch AI -> Side Patio AI move (1.2.0) ─────────────────────────
+; The same AppId keeps this an upgrade. After the files are in, [Code] moves
+; what the old name owned: the settings folder (named by the program's company
+; and product names in windows/runner/Runner.rc) is COPIED to the new one, the
+; old program folder and Start Menu group are removed. The library under
+; Documents\FrontPorchAI is not touched; Settings -> Change Data Directory moves
+; it and re-points its saved paths.
+;
+; The roots are defines so installers/windows/migration_test/run.ps1 can run the
+; whole move in a scratch folder under a scratch AppId.
+#define LegacyAppName "Front Porch AI"
+#define LegacyExeName "front_porch_ai.exe"
+#ifndef InstallRoot
+  #define InstallRoot "{localappdata}"
+#endif
+#ifndef SettingsRoot
+  #define SettingsRoot "{userappdata}"
+#endif
+#define LegacySettingsDir SettingsRoot + "\com.antigravity\Front Porch AI"
+#define SettingsDir SettingsRoot + "\GoFig Studios\Side Patio AI"
 
 ; ── Channel identity: stable / Beta / Nightly ────────────────────────────────
 ;
@@ -30,6 +51,11 @@
 ; form ({#ifdef ...}...{#else}...{#endif}) mis-parses when a branch contains
 ; nested braces ({localappdata}, {#MyAppName}); that exact bug shipped in
 ; v0.9.9.0.1 and put stable installs in the Beta folder. Never use it here.
+#ifdef MIGRATION_TEST
+  ; Scratch AppId for installers/windows/migration_test; never shipped.
+  #define ChannelAppId "{{5E1D7A63-0B6E-4C0F-9D7E-8F3A2C41B9D5}"
+  #define ChannelSuffix " Migration Test"
+#else
 #ifdef NIGHTLY
   #define ChannelAppId "{{2BBF113C-2BC7-42C3-A654-2BC8478FCDE1}"
   #define ChannelSuffix " Nightly"
@@ -41,6 +67,7 @@
     #define ChannelAppId "{{B7E2F8A1-4D3C-4E5B-9F1A-2C8D6E0F3B9A}"
     #define ChannelSuffix ""
   #endif
+#endif
 #endif
 
 [Setup]
@@ -95,9 +122,9 @@ DefaultDirName={code:GetStableInstallDir}
 DefaultGroupName={#MyAppName}{#ChannelSuffix}
 LicenseFile={#MyAppLicenseFile}
 #ifdef PRE_RELEASE
-OutputBaseFilename=Front_Porch_AI_Beta_Setup
+OutputBaseFilename=Side_Patio_AI_Beta_Setup
 #else
-OutputBaseFilename=Front_Porch_AI_Setup
+OutputBaseFilename=Side_Patio_AI_Setup
 #endif
 OutputDir=.
 Compression=lzma2
@@ -166,13 +193,24 @@ Filename: "{app}\{#MyAppExeName}"; Flags: nowait runasoriginaluser; \
 // AppIds (must match the channel AppIds in the [Setup] section above). Used to
 // read Inno's recorded install directories from the uninstall registry.
 const
+#ifdef MIGRATION_TEST
+  APP_ID_STABLE  = '{5E1D7A63-0B6E-4C0F-9D7E-8F3A2C41B9D5}';
+#else
   APP_ID_STABLE  = '{B7E2F8A1-4D3C-4E5B-9F1A-2C8D6E0F3B9A}';
+#endif
   APP_ID_BETA    = '{FAAC0B26-5672-4005-A81F-DE7CBA31D327}';
   APP_ID_NIGHTLY = '{2BBF113C-2BC7-42C3-A654-2BC8478FCDE1}';
 
 function CorrectStableDir(): String;
 begin
-  Result := ExpandConstant('{localappdata}\Front Porch AI');
+  Result := ExpandConstant('{#InstallRoot}\{#MyAppName}');
+end;
+
+// Where Front Porch AI installed by default. Not a "custom" location: the move
+// to Side Patio AI takes the install out of it.
+function LegacyStableDir(): String;
+begin
+  Result := ExpandConstant('{#InstallRoot}\{#LegacyAppName}');
 end;
 
 function BetaDir(): String;
@@ -205,10 +243,11 @@ begin
   Prev := RecordedInstallDirFor(APP_ID_STABLE);
   if (Prev <> '') and
      (CompareText(Prev, CorrectStableDir()) <> 0) and
+     (CompareText(Prev, LegacyStableDir()) <> 0) and
      (CompareText(Prev, BetaDir()) <> 0) then
     Result := Prev                 // genuine custom path -> honor it
   else
-    Result := CorrectStableDir();  // fresh / already-correct / bugged-Beta -> correct dir
+    Result := CorrectStableDir();  // fresh / already-correct / old default / bugged-Beta -> correct dir
 end;
 
 // True if a Beta-channel build currently owns the "...\Front Porch AI Beta"
@@ -295,14 +334,95 @@ begin
     (not IsRawhideNightlyInstalled());
 end;
 
+#ifndef PRE_RELEASE
+// The running app's "Install now" passes /DIR=<the folder it runs from>, which
+// for every Front Porch AI install is the old default folder. Send that one to
+// the new default instead; any other folder (a custom one) is kept.
+procedure InitializeWizard;
+begin
+  if CompareText(RemoveBackslashUnlessRoot(WizardForm.DirEdit.Text),
+                 LegacyStableDir()) = 0 then
+    WizardForm.DirEdit.Text := CorrectStableDir();
+end;
+#endif
+
+// Copies the folder Src into Dst (made if missing), files and subfolders.
+procedure CopyTree(const Src, Dst: String);
+var
+  FindRec: TFindRec;
+  S, D: String;
+begin
+  ForceDirectories(Dst);
+  if FindFirst(Src + '\*', FindRec) then
+  try
+    repeat
+      if (FindRec.Name <> '.') and (FindRec.Name <> '..') then
+      begin
+        S := Src + '\' + FindRec.Name;
+        D := Dst + '\' + FindRec.Name;
+        if (FindRec.Attributes and FILE_ATTRIBUTE_DIRECTORY) <> 0 then
+          CopyTree(S, D)
+        else if not FileCopy(S, D, False) then
+          Log('Side Patio move: could not copy ' + S);
+      end;
+    until not FindNext(FindRec);
+  finally
+    FindClose(FindRec);
+  end;
+end;
+
+#ifdef MIGRATION_TEST
+  #define LegacyGroupName "Front Porch AI Migration Test Legacy"
+#else
+  #define LegacyGroupName LegacyAppName
+#endif
+
+// Front Porch AI -> Side Patio AI. Runs once the new files are in.
+//   * Settings: copied, never moved, and only when the new folder is not there
+//     yet, so a later install never overwrites them and the old folder stays as
+//     a backup.
+//   * The old default program folder: removed only when it holds the old
+//     program and this install went somewhere else.
+//   * The old Start Menu group and desktop shortcut: removed.
+procedure MoveFromFrontPorch();
+var
+  OldSettings, NewSettings, OldGroup: String;
+begin
+  OldSettings := ExpandConstant('{#LegacySettingsDir}');
+  NewSettings := ExpandConstant('{#SettingsDir}');
+  if DirExists(OldSettings) and not DirExists(NewSettings) then
+  begin
+    Log('Side Patio move: copying settings to ' + NewSettings);
+    CopyTree(OldSettings, NewSettings);
+  end;
+
+  if (CompareText(ExpandConstant('{app}'), LegacyStableDir()) <> 0) and
+     FileExists(LegacyStableDir() + '\{#LegacyExeName}') then
+  begin
+    Log('Side Patio move: removing ' + LegacyStableDir());
+    DelTree(LegacyStableDir(), True, True, True);
+  end;
+
+  OldGroup := ExpandConstant('{autoprograms}\{#LegacyGroupName}');
+  if DirExists(OldGroup) and
+     (CompareText(OldGroup, ExpandConstant('{group}')) <> 0) then
+    DelTree(OldGroup, True, True, True);
+  DeleteFile(ExpandConstant('{autodesktop}\{#LegacyGroupName}.lnk'));
+end;
+
 procedure CurStepChanged(CurStep: TSetupStep);
 begin
   // Runs after files are installed and the uninstall registry is written, so the
   // stable AppId's recorded path already reflects THIS install's location.
   if CurStep = ssPostInstall then
   begin
+#ifndef MIGRATION_TEST
     if SafeToRemoveBetaFolder() then
       DelTree(BetaDir(), True, True, True);
+#endif
+#ifndef PRE_RELEASE
+    MoveFromFrontPorch();
+#endif
   end;
 end;
 

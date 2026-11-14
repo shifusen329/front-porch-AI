@@ -233,7 +233,7 @@ class _SettingsPageState extends State<SettingsPage> {
     final tabs = [
       'General',
       'Appearance',
-      'Porch Life',
+      'Patio Life',
       'Generation',
       'Voice & Media',
       'Backend',

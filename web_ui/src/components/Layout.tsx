@@ -61,14 +61,6 @@ export function Layout({ children }: { children: ReactNode }) {
 
   const footer = (
     <div className="side-footer">
-      <a
-        className="side-discord-btn"
-        href="https://discord.gg/e4tET6rpdv"
-        target="_blank"
-        rel="noopener noreferrer"
-      >
-        <span aria-hidden>💬</span> Join the Discord
-      </a>
       <button className="side-logout link-btn" onClick={logout}>Log out</button>
     </div>
   );
@@ -78,7 +70,7 @@ export function Layout({ children }: { children: ReactNode }) {
     return (
       <div className="app-shell cols">
         <aside className="side-nav">
-          <Link to="/" className="side-brand">Front Porch AI</Link>
+          <Link to="/" className="side-brand">Side Patio AI</Link>
           {links()}
           {footer}
         </aside>
@@ -94,14 +86,14 @@ export function Layout({ children }: { children: ReactNode }) {
         <button className="hamburger icon-btn" aria-label="Open menu" onClick={() => setDrawerOpen(true)}>
           ☰
         </button>
-        <Link to="/" className="app-title">Front Porch AI</Link>
+        <Link to="/" className="app-title">Side Patio AI</Link>
       </header>
       <main className="app-content">{children}</main>
       {drawerOpen && (
         <div className="drawer-backdrop nav-backdrop" onClick={() => setDrawerOpen(false)}>
           <aside className="side-nav nav-drawer" onClick={(e) => e.stopPropagation()}>
             <div className="drawer-head">
-              <Link to="/" className="side-brand" onClick={() => setDrawerOpen(false)}>Front Porch AI</Link>
+              <Link to="/" className="side-brand" onClick={() => setDrawerOpen(false)}>Side Patio AI</Link>
               <button className="icon-btn" aria-label="Close menu" onClick={() => setDrawerOpen(false)}>
                 ✕
               </button>

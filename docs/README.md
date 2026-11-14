@@ -1,4 +1,4 @@
-# Front Porch AI — Documentation
+# Side Patio AI — Documentation
 
 Everything here is written and current. Start with the install guide if you're
 new, or jump straight to whatever you're stuck on.

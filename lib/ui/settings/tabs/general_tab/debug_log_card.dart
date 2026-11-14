@@ -35,7 +35,7 @@ import 'debug_log_viewer.dart';
 /// The name a saved copy of the log is offered under.
 String debugLogSaveName(DateTime at) {
   String two(int n) => n.toString().padLeft(2, '0');
-  return 'front-porch-log-${at.year}-${two(at.month)}-${two(at.day)}-'
+  return 'side-patio-log-${at.year}-${two(at.month)}-${two(at.day)}-'
       '${two(at.hour)}${two(at.minute)}.txt';
 }
 

@@ -250,7 +250,7 @@ void main() {
       expect(find.text('Description'), findsOneWidget);
       expect(find.text('Personality'), findsOneWidget);
       expect(
-        find.text('Porch Life (wardrobe, ambitions, likes)'),
+        find.text('Patio Life (wardrobe, ambitions, likes)'),
         findsOneWidget,
       );
       expect(find.text('Allow 18+ themes'), findsOneWidget);

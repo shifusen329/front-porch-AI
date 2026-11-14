@@ -63,7 +63,7 @@ class KoboldKeeperPlan {
 /// this KoboldCpp before.
 const String kKeeperFailedNote =
     "KoboldCpp's own smart cache looks after chats for this model: keeping "
-    'them ready from Front Porch AI did not work with this version of '
+    'them ready from Side Patio AI did not work with this version of '
     'KoboldCpp before.';
 
 /// The memory the saved chats may use, in MB: the biggest one can be (a chat
@@ -88,7 +88,7 @@ KoboldKeeperPlan koboldKeeperPlan({
 }) {
   if (!ownEngine) {
     return const KoboldKeeperPlan.off(
-      'This KoboldCpp was not started by Front Porch AI, so its saved chats '
+      'This KoboldCpp was not started by Side Patio AI, so its saved chats '
       'are left alone.',
     );
   }

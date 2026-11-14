@@ -91,7 +91,7 @@ class UpdateDialog extends StatelessWidget {
               ),
               children: [
                 const TextSpan(
-                  text: 'A new version of Front Porch AI is available.\n\n',
+                  text: 'A new version of Side Patio AI is available.\n\n',
                 ),
                 TextSpan(
                   text: 'Current: ',
@@ -123,7 +123,6 @@ class UpdateDialog extends StatelessWidget {
             ),
           ),
           // A phone carries no community links (app_destinations.dart).
-          if (!PlatformCaps.current.usesMobileShell) ..._kofi(context),
         ],
       ),
       actions: [
@@ -156,46 +155,6 @@ class UpdateDialog extends StatelessWidget {
         ),
       ],
     );
-  }
-
-  List<Widget> _kofi(BuildContext context) {
-    return [
-      const SizedBox(height: 16),
-      Divider(color: AppColors.borderOf(context)),
-      const SizedBox(height: 12),
-      Text(
-        '☕ Enjoying Front Porch AI?',
-        style: TextStyle(
-          color: AppColors.textPrimary(context),
-          fontSize: 14,
-          fontWeight: FontWeight.w600,
-        ),
-      ),
-      const SizedBox(height: 8),
-      Text(
-        'This project is free, open source, and built with love. If you enjoy this program please consider buying me a coffee. It helps keep development going!',
-        style: TextStyle(
-          color: AppColors.textTertiary(context),
-          fontSize: 13,
-          height: 1.4,
-        ),
-      ),
-      const SizedBox(height: 12),
-      SizedBox(
-        width: double.infinity,
-        child: OutlinedButton.icon(
-          onPressed: () =>
-              launchUrl(Uri.parse('https://ko-fi.com/sosukeaizen37411')),
-          icon: const Icon(Icons.coffee_outlined, size: 18),
-          label: Text('Support on Ko-fi'),
-          style: OutlinedButton.styleFrom(
-            foregroundColor: AccentColors.kofiOf(context),
-            side: BorderSide(color: AccentColors.kofiOf(context), width: 1),
-            padding: const EdgeInsets.symmetric(vertical: 10),
-          ),
-        ),
-      ),
-    ];
   }
 
   /// Renders the non-technical "What's New" changelog from the update feed's
@@ -389,7 +348,7 @@ class UpdateDialog extends StatelessWidget {
               ScaffoldMessenger.of(context).showSnackBar(
                 const SnackBar(
                   content: Text(
-                    'Allow Front Porch AI to install apps, then tap '
+                    'Allow Side Patio AI to install apps, then tap '
                     'Install again.',
                   ),
                 ),

@@ -17,7 +17,7 @@ How a conversation actually works. If the AI will not talk at all, start with [F
   | Card | What it is |
   |---|---|
   | Author's Note | Temporary “it is raining; they are exhausted.” Strength **1–10** = Subtle / Moderate / Strong. |
-  | Character State | Mood, bond/trust, needs, **story clock**, weather, ambitions. Tune icon = per-chat Needs / One-Shot / Afterglow. Passage of Time is Settings → Porch Life only. |
+  | Character State | Mood, bond/trust, needs, **story clock**, weather, ambitions. Tune icon = per-chat Needs / One-Shot / Afterglow. Passage of Time is Settings → Patio Life only. |
   | Journal & Memory | Diary + RAG. [User Guide](user-guide.md#long-term-memory). |
   | Objectives | Goals. Groups open these from the focused member, not a fifth card. |
   | Story Tools | Chaos / Chance Time, Dynamic Responses (AFK), Places, lorebooks. |
@@ -82,7 +82,7 @@ Folder icon **in the input bar** (not the top bar):
 - Manage Chats (every past conversation with this character, plus Start New Chat — also right-click the card on Home)
 - Import / Export — native **`.fpchat`** or SillyTavern JSON/JSONL
 - Context Budget — what the model was actually sent last turn
-- **Turn Into a Story…** — desktop. Names the **project** and which chats to distill; then the Porch Stories wizard takes over.
+- **Turn Into a Story…** — desktop. Names the **project** and which chats to distill; then the Patio Stories wizard takes over.
 
 Home → **Start New Chat** always asks which **persona**. It does not inherit the last chat’s.
 
@@ -111,7 +111,7 @@ If the story keeps naming someone who is not in the cast, a **scene-guest** dial
 
 ## See also
 
-- [Passage of Time / Porch Life](porch-life.md)
+- [Passage of Time / Patio Life](patio-life.md)
 - [Image Studio](image-studio.md)
 - [Web & Phone](web-phone.md)
 - [Characters](characters.md)

@@ -36,7 +36,7 @@ interface Draft extends RealismValues {
   lorebook: LoreEntry[];
 }
 
-const STEPS = ['Identity', 'Personality', 'Dialogue', 'Lorebook', 'Porch Life', 'Review'];
+const STEPS = ['Identity', 'Personality', 'Dialogue', 'Lorebook', 'Patio Life', 'Review'];
 
 const EMPTY: Draft = {
   name: '',
@@ -206,7 +206,7 @@ export function CreateCharacterPage() {
             <ReviewRow label="First message" value={d.firstMessage} />
             <ReviewRow label="Lorebook" value={d.lorebook.length ? `${d.lorebook.length} entr${d.lorebook.length === 1 ? 'y' : 'ies'}` : 'None'} />
             <ReviewRow
-              label="Porch Life"
+              label="Patio Life"
               value={[
                 d.realismEnabled ? `Engine on · bond ${d.shortTermBond}` : 'Engine off',
                 d.chaosModeEnabled ? 'Chaos' : null,

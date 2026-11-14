@@ -47,7 +47,7 @@ bool get isNightlyBuild {
 String windowTitleForVersion(String version) {
   final lower = version.toLowerCase();
   final rawhide = lower.contains('rawhide') || lower.contains('nightly');
-  return rawhide ? 'Front Porch AI Rawhide' : 'Front Porch AI';
+  return rawhide ? 'Side Patio AI Rawhide' : 'Side Patio AI';
 }
 
 String get appWindowTitle => windowTitleForVersion(appVersion);

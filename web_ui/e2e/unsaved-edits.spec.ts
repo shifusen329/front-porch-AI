@@ -16,7 +16,7 @@ test('leaving Create Character with a typed name asks first; staying keeps it', 
   await openRoute(page, '/create');
   const name = page.locator('.wizard-body input').first();
   await name.fill('Unsaved Journey');
-  const home = page.getByRole('link', { name: 'Front Porch AI', exact: true });
+  const home = page.getByRole('link', { name: 'Side Patio AI', exact: true });
 
   await home.click();
   await expect.poll(() => asked.length).toBe(1);

@@ -129,7 +129,7 @@ void main() {
       'Bram Elder',
       'Cora Lind',
     ]);
-    expect(pack.path, endsWith('Front Porch characters (3).porchpack'));
+    expect(pack.path, endsWith('Side Patio characters (3).porchpack'));
 
     final first = await importFromDisk(b, [pack]);
     expect(first.refused, isEmpty, reason: first.message);
@@ -221,7 +221,7 @@ void main() {
     );
     expect(
       (await first).fileName,
-      'Front Porch characters (2).porchpack',
+      'Side Patio characters (2).porchpack',
       reason: 'the first job runs to the end',
     );
     expect(identical(a.chat.activeCharacter, open), isTrue);
@@ -285,9 +285,9 @@ void main() {
     expect(report.refused, [
       contains('“junk.porch” couldn’t be opened'),
       contains('“Bram Elder.porch” couldn’t be opened'),
-      contains('“renamed.porch” isn’t a Front Porch character file'),
+      contains('“renamed.porch” isn’t a .porch character file'),
       contains('“renamed.porchpack” is missing its list of characters'),
-      contains('“future.porchpack” was made by a newer Front Porch AI'),
+      contains('“future.porchpack” was made by a newer Side Patio AI'),
       contains('“short.porchpack” is incomplete: 1 of its 2 characters'),
       contains('“Aria.png” isn’t a .porch or .porchpack file'),
       contains('“pack.zip” isn’t a .porch or .porchpack file'),

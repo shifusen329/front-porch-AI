@@ -27,7 +27,7 @@ import 'slate_theme.dart';
 
 /// The built-in app themes, in picker order.
 enum AppThemeId {
-  porch('porch', 'Porch', 'Default', 'Warm studio brown with porch amber.'),
+  porch('porch', 'Patio', 'Default', 'Warm studio brown with patio amber.'),
   slate('slate', 'Slate', 'Classic', 'The cool navy look from before.'),
   graphite('graphite', 'Graphite', 'Neutral', 'Plain grey with the amber.'),
   midnight('midnight', 'Midnight', 'OLED', 'True black with teal.'),

@@ -26,13 +26,13 @@ export function UnreachablePage() {
   return (
     <div className="auth-screen">
       <div className="card auth-card">
-        <h1>Can’t reach Front Porch AI</h1>
+        <h1>Can’t reach Side Patio AI</h1>
         <p className="muted">
           This page opened from your device’s saved copy, but the computer
-          that runs Front Porch AI isn’t answering right now.
+          that runs Side Patio AI isn’t answering right now.
         </p>
         <p className="muted">
-          On that computer, make sure the Front Porch AI app is open and the
+          On that computer, make sure the Side Patio AI app is open and the
           web server switch is on (Settings → Advanced → Enable Web Server).
           If it’s a laptop, check it isn’t asleep. Then try again.
         </p>

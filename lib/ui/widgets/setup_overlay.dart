@@ -80,7 +80,7 @@ class _SetupOverlayState extends State<SetupOverlay> {
               Text(
                 isChoice
                     ? 'How will you run your AI?'
-                    : 'Starting Front Porch AI',
+                    : 'Starting Side Patio AI',
                 style: Theme.of(context).textTheme.headlineSmall?.copyWith(
                   color: AppColors.textPrimary(context),
                   fontWeight: FontWeight.bold,
@@ -166,7 +166,7 @@ class _SetupOverlayState extends State<SetupOverlay> {
         _choiceButton(
           context,
           icon: Icons.rocket_launch,
-          title: 'KoboldCpp — managed by Front Porch AI (recommended)',
+          title: 'KoboldCpp — managed by Side Patio AI (recommended)',
           subtitle:
               'We download and run the AI engine for you. Starts fetching '
               'now in the background while you set things up.',

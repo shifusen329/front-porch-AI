@@ -152,7 +152,7 @@ void main() {
       utf8.decode(saves.single.bytes),
       contains('[Chat] the reply never came'),
     );
-    expect(saves.single.fileName, matches(r'^front-porch-log-.*\.txt$'));
+    expect(saves.single.fileName, matches(r'^side-patio-log-.*\.txt$'));
     await closeLog(tester);
   });
 

@@ -397,7 +397,7 @@ export function SettingsPage() {
       </div>
 
       <div className="settings-section" data-section="porch-life">
-        <h3 className="settings-section-heading">Porch Life</h3>
+        <h3 className="settings-section-heading">Patio Life</h3>
         <PorchLifeSettings />
       </div>
 
@@ -662,8 +662,9 @@ export function SettingsPage() {
         <section className="card" data-testid="about-license-card">
           <h2>About &amp; License</h2>
           <p className="muted small" style={{ lineHeight: 1.5 }}>
-            Front Porch AI is free, open-source software © 2026 Front Porch AI,
-            licensed under the GNU Affero General Public License v3.0. You are
+            Side Patio AI is free, open-source software: a modified version of
+            Front Porch AI (© 2026 Front Porch AI), licensed under the GNU Affero
+            General Public License v3.0. You are
             free to use, study, modify, and redistribute it under the AGPL. The
             complete source code is available below; if you received this app
             without that source, or as part of a closed-source product, that is a

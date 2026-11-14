@@ -18,7 +18,7 @@ import 'comfy_process_probe_windows.dart';
 import 'windows_api.dart';
 
 const _kNotWritten =
-    'Front Porch could not update its ComfyUI-GGUF loader safely on this '
+    'Side Patio could not update its ComfyUI-GGUF loader safely on this '
     'computer, so it was left alone.';
 
 /// A rename or move that reported success and changed nothing.

@@ -196,8 +196,8 @@ class StudioDeskActions {
         title: 'Use existing GGUF support?',
         content: WarmDialogText(
           'Choose this if your workflow already runs in ComfyUI with a '
-          'compatible loader or extension. Front Porch will skip its GGUF '
-          'compatibility check for $url until Front Porch restarts. ComfyUI '
+          'compatible loader or extension. Side Patio will skip its GGUF '
+          'compatibility check for $url until Side Patio restarts. ComfyUI '
           'will still validate the workflow.',
         ),
         actions: [
@@ -303,13 +303,13 @@ class StudioDeskActions {
     if (!_host.mounted) return;
     final note = settings.imageGenBackend == 'comfyui'
         ? (read
-              ? 'The first group is built into Front Porch. The rest are '
+              ? 'The first group is built into Side Patio. The rest are '
                     'this Comfy’s templates for this mode, then saved '
                     'workflows that match it. A file that could not be '
                     'read is listed separately and is not used.'
               : 'Comfy’s template list could not be read. The names below '
-                    'are built into Front Porch.')
-        : 'These graphs are built into Front Porch. Connect ComfyUI to '
+                    'are built into Side Patio.')
+        : 'These graphs are built into Side Patio. Connect ComfyUI to '
               'also list that install’s templates and saved workflows.';
     await openSheet(
       (context) => StudioGraphSheet(

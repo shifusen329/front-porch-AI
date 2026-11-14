@@ -351,7 +351,7 @@ class _BackupsPageState extends State<BackupsPage> {
             rebound != null
                 ? 'Backup restored. Your library is back to that snapshot.'
                 : 'Backup restored to disk, but the app could not reload it — '
-                      'please close and reopen Front Porch AI.',
+                      'please close and reopen Side Patio AI.',
           ),
         ),
       );

@@ -1,6 +1,6 @@
 # Installation Guide
 
-Front Porch AI runs on Windows, macOS, and Linux. This page covers installing the app, keeping it updated, and building from source if you're a developer.
+Side Patio AI runs on Windows, macOS, and Linux. This page covers installing the app, keeping it updated, and building from source if you're a developer.
 
 If you're wondering whether your computer can handle it, see [What You Need to Run It](getting-started.md#what-you-need-to-run-it) in the Getting Started guide — the short answer is that most machines from the last several years are fine, and a graphics card is helpful but optional.
 
@@ -23,7 +23,7 @@ If you're wondering whether your computer can handle it, see [What You Need to R
 
 1. Download `Front_Porch_AI_Setup.exe` from the [Releases page](https://github.com/linux4life1/front-porch-AI/releases).
 2. Run it and follow the prompts.
-3. Launch Front Porch AI from the Start menu.
+3. Launch Side Patio AI from the Start menu.
 
 A few things the installer quietly handles for you:
 
@@ -36,7 +36,7 @@ A few things the installer quietly handles for you:
 Needs **macOS 13.3 Ventura** or newer (the bundled ONNX runtime is built for 13.3). Monterey and older will not run it.
 
 1. Download `Front_Porch_AI.pkg` from the [Releases page](https://github.com/linux4life1/front-porch-AI/releases). It's the only macOS download — there's no `.dmg` any more.
-2. Double-click it and follow the installer. It places **Front Porch AI** in your **Applications** folder for you.
+2. Double-click it and follow the installer. It places **Side Patio AI** in your **Applications** folder for you.
 3. Launch it from Applications.
 
 > **Tip:** Stable releases are code-signed and **notarized by Apple**, so macOS opens the app without Gatekeeper warnings, "damaged app" scares, or right-click workarounds — on the first launch and every launch after. Very few apps in this space bother with notarization; I do it for every stable release, and for nightly builds too.
@@ -207,7 +207,7 @@ flutter build windows   # or: flutter build linux
 
 On macOS, a plain `flutter build macos` is what you want for local testing.
 
-`./scripts/build-macos.sh` exists too, but read the label before you run it: it is the local equivalent of the **nightly** pipeline, not the stable release one. It builds, code-signs, packages and notarizes — and along the way it renames the bundle to `FrontPorchAI-Rawhide.app`, sets its display name to "Front Porch AI Nightly", and produces `Front_Porch_AI_Rawhide.pkg`. What it does **not** do is change the app's version, so the build still reports itself as a stable release and opens your normal `FrontPorchAI` data folder and database — not the `FrontPorchAI-Beta` one. If you want it sandboxed the way a real nightly is, edit the `appVersion` constant in `lib/app_version.dart` to a pre-release string yourself; that patch is exactly what the nightly workflow applies before it builds. The `.pkg` step also checks for my personal Developer ID Installer certificate by name and stops with an error if it isn't in the keychain, so if you're not me, run it with `--skip-pkg` (and `--skip-sign` as well if you have no signing identity at all).
+`./scripts/build-macos.sh` exists too, but read the label before you run it: it is the local equivalent of the **nightly** pipeline, not the stable release one. It builds, code-signs, packages and notarizes — and along the way it renames the bundle to `FrontPorchAI-Rawhide.app`, sets its display name to "Side Patio AI Nightly", and produces `Front_Porch_AI_Rawhide.pkg`. What it does **not** do is change the app's version, so the build still reports itself as a stable release and opens your normal `FrontPorchAI` data folder and database — not the `FrontPorchAI-Beta` one. If you want it sandboxed the way a real nightly is, edit the `appVersion` constant in `lib/app_version.dart` to a pre-release string yourself; that patch is exactly what the nightly workflow applies before it builds. The `.pkg` step also checks for my personal Developer ID Installer certificate by name and stops with an error if it isn't in the keychain, so if you're not me, run it with `--skip-pkg` (and `--skip-sign` as well if you have no signing identity at all).
 
 That's it — the built bundle is self-contained.
 

@@ -54,7 +54,7 @@ export function SetupPage() {
     <div className="auth-screen">
       <form className="card auth-card" onSubmit={submit}>
         <h1>Welcome</h1>
-        <p className="muted">Create the account that secures remote access to Front Porch AI.</p>
+        <p className="muted">Create the account that secures remote access to Side Patio AI.</p>
         <label>
           Username
           <input value={username} onChange={(e) => setUsername(e.target.value)} autoFocus required />

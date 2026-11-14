@@ -182,7 +182,7 @@ class _ChatToStoryDialogState extends State<ChatToStoryDialog> {
             ),
             const SizedBox(height: 4),
             Text(
-              'Creates a pre-configured Porch Stories project scoped to this '
+              'Creates a pre-configured Patio Stories project scoped to this '
               'chat and opens the Story dashboard — the pipeline distills '
               'your chat, drafts scene by scene, and can export an eBook '
               'when you\'re happy.',

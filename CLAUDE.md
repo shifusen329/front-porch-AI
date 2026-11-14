@@ -39,6 +39,27 @@ rest of the file disagree, this section wins.
   the update dialog's Ko-fi button and the phone web app's Discord link
   are still there. Don't add any back. The Community line at the end of
   this file is upstream's.
+- **The product is Side Patio AI** (since 1.2.0), a modified version of
+  Front Porch AI. On-screen text, the window title, the Windows program
+  (`side_patio_ai.exe`, company `GoFig Studios`, product `Side Patio AI`
+  in `windows/runner/Runner.rc`), the installer, Android's label and the
+  icons use the new name. **Data names keep the old one**: the Dart package
+  `front_porch_ai`, native channels, `Documents\FrontPorchAI`, the
+  `FrontPorchAI` sync folders, the `.porch` format and every prefs key.
+  Renaming any of those strands existing data. Runner.rc's company and
+  product name the Windows settings folder; the installer copies the old
+  one over (`installers/windows/migration_test/run.ps1` tests that move).
+  The Stoop, format names and the xAI sign-in step keep upstream's name.
+- **The features are named for the patio** (2026-11-13): Patio Life, Patio
+  Stories, "A Patio Story", the phone's Patio tab, the Patio theme, "on
+  the patio". This is what the user reads. Everything the user does not
+  read keeps "porch": file, class and variable names (`porch_life_tab`,
+  `porchAmberOf`), the theme's stored id `porch`, tab and section ids,
+  CSS classes and test ids, the `.porch` file format, and prompts sent to
+  the model (rewording a prompt can change what the model writes). Do not
+  rename those. `test/hygiene/brand_words_test.dart` fails when on-screen
+  text says "porch" outside its short allow-list (the credit, the format
+  list, the xAI step, The Stoop, a porch as a place in a scene).
 
 ### Where work runs
 

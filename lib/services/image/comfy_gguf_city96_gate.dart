@@ -114,7 +114,7 @@ T withoutCity96Ask<T>(T Function() body) =>
     runZoned(body, zoneValues: {kCity96NoAsk: true});
 
 const String kCity96ConfirmOnDesktop =
-    'Confirm the update in Front Porch on the computer that runs ComfyUI, '
+    'Confirm the update in Side Patio on the computer that runs ComfyUI, '
     'then generate again.';
 
 /// What the person is asked before their loader is changed.
@@ -255,7 +255,7 @@ class City96Gate {
         City96Check(
           City96State.needsUpdate,
           _needs(
-            'This ComfyUI is on another computer, so Front Porch cannot '
+            'This ComfyUI is on another computer, so Side Patio cannot '
             'update its ComfyUI-GGUF loader. Update ComfyUI-GGUF there.',
           ),
         ),
@@ -300,7 +300,7 @@ class City96Gate {
         City96Check(
           City96State.needsUpdate,
           _needs(
-            'This ComfyUI-GGUF loader is a version Front Porch does not '
+            'This ComfyUI-GGUF loader is a version Side Patio does not '
             'recognize, so it was left alone.',
           ),
         ),
@@ -376,7 +376,7 @@ class City96Gate {
     } else if (asker == null) {
       return City96Check(
         City96State.needsUpdate,
-        _needs('Open Front Porch on this computer to allow the update.'),
+        _needs('Open Side Patio on this computer to allow the update.'),
         true,
       );
     } else {
@@ -390,7 +390,7 @@ class City96Gate {
       if (answer == null) {
         return City96Check(
           City96State.needsUpdate,
-          _needs('Open Front Porch on this computer to allow the update.'),
+          _needs('Open Side Patio on this computer to allow the update.'),
           true,
         );
       }

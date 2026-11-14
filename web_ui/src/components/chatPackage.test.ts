@@ -30,7 +30,7 @@ describe('chatExportFilename', () => {
 describe('importResultMessage', () => {
   it('names a full restore', () => {
     expect(importResultMessage({ fullRestore: true })).toBe(
-      'Chat imported with full Front Porch state',
+      'Chat imported with full Side Patio state',
     );
   });
 

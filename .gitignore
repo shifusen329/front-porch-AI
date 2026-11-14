@@ -231,3 +231,8 @@ installers/**/*.exe
 # and the icon candidates.
 assets/front_porch_android_icon_pack/
 assets/side-patio-gemini.jpg
+
+# Loose logo artwork beside the Android project: a copy of
+# assets/gofigstudios/GFLogo1024x1024.jpg. Its .png siblings are already
+# ignored by the *.png rule above.
+android/GFLogo1024x1024.jpg

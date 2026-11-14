@@ -82,7 +82,7 @@ class ProfileFactsCard extends StatelessWidget {
         title: 'Also written from the interview',
         subtitle: waiting
             ? 'Re-read after the rewrite'
-            : 'Every Front Porch field is filled whether or not you use it. '
+            : 'Every Side Patio field is filled whether or not you use it. '
                   'Mood, time of day and outfit follow once the greeting '
                   'exists.',
         subtitleAmber: waiting,

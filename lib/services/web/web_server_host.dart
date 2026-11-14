@@ -287,7 +287,7 @@ class WebServerHost extends ChangeNotifier {
           msg.contains('shared flag')) {
         return 'Its "door number" (port $port) is already in use by another '
             'program on this computer — usually a second running copy of '
-            'Front Porch AI. Close the other program, or let the app switch '
+            'Side Patio AI. Close the other program, or let the app switch '
             'to a free one.';
       }
       if (code == 13 || code == 10013 || msg.contains('access')) {

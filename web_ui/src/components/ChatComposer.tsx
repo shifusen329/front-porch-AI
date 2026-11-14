@@ -20,7 +20,7 @@ const SLASH_COMMANDS: { cmd: string; args: string; desc: string }[] = [
   { cmd: '/create', args: '<name>: <concept>', desc: 'Create a new guest NPC and bring them into the scene' },
   { cmd: '/join', args: '[--full|--lite] [name]', desc: 'Bring a character in — lite is a Scene Guest (works in a group too); --full is a full member' },
   { cmd: '/promote', args: '[name]', desc: 'Named: that guest becomes a full member. Bare: a 1:1 becomes a group; guests stay Guest until you Promote them' },
-  { cmd: '/speak', args: '[name]', desc: 'Anyone on the porch (host, guest, or group member) takes a turn now' },
+  { cmd: '/speak', args: '[name]', desc: 'Anyone on the patio (host, guest, or group member) takes a turn now' },
   { cmd: '/exit', args: '[name]', desc: 'A guest leaves (narrated); in a group, removes that full member by name' },
   { cmd: '/director', args: '[off]', desc: 'Step out of a group scene to direct it; /director off steps you back in' },
   { cmd: '/whisper', args: '<name> <direction> | /whisper <name> off', desc: 'While directing: a private direction only that character sees, until you clear it' },

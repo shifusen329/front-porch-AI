@@ -244,11 +244,13 @@ class _MyAppState extends State<MyApp>
             font: appearance.font,
             corners: appearance.corners,
           ),
-          builder: (context, child) => EscapeGoesBack(
-            navigatorKey: appNavigatorKey,
-            child: PlatformCaps.current.hasWindowManager
-                ? child!
-                : PhoneSystemBars(child: child!),
+          builder: (context, child) => StudioSplash(
+            child: EscapeGoesBack(
+              navigatorKey: appNavigatorKey,
+              child: PlatformCaps.current.hasWindowManager
+                  ? child!
+                  : PhoneSystemBars(child: child!),
+            ),
           ),
           home: Builder(
             builder: (context) {
@@ -265,7 +267,7 @@ class _MyAppState extends State<MyApp>
                       title: 'Your settings were reset',
                       icon: Icons.settings_backup_restore_rounded,
                       content: const WarmDialogText(
-                        'Front Porch AI found its settings file damaged — '
+                        'Side Patio AI found its settings file damaged — '
                         'this can happen after a crash or power loss — and '
                         'started fresh so the app could open. Your '
                         'characters and chats are unaffected.\n\n'

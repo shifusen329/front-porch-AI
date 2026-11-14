@@ -62,8 +62,8 @@ export function FactsCard({
             {rewriting
               ? 'Re-read after the rewrite'
               : isPhone
-                ? 'Every Front Porch field is filled whether or not you use it. Mood, time of day and outfit follow the greeting.'
-                : 'Every Front Porch field is filled whether or not you use it. Mood, time of day and outfit follow once the greeting exists.'}
+                ? 'Every Side Patio field is filled whether or not you use it. Mood, time of day and outfit follow the greeting.'
+                : 'Every Side Patio field is filled whether or not you use it. Mood, time of day and outfit follow once the greeting exists.'}
           </span>
         </div>
         <button type="button" className="cg-p-small-btn" disabled={dim} onClick={onReread}>

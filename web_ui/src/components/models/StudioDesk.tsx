@@ -121,7 +121,7 @@ export function StudioDesk(props: StudioDeskProps) {
     const url = facts?.savedUrl ?? cfg.comfyUrl;
     if (props.busy || !url) return;
     const confirmed = facts?.loaderSupportConfirmed === true;
-    if (!confirmed && !window.confirm(`Choose this if your workflow already runs in ComfyUI with a compatible loader or extension. Front Porch will skip its GGUF compatibility check for ${url} until Front Porch restarts. ComfyUI will still validate the workflow.`)) return;
+    if (!confirmed && !window.confirm(`Choose this if your workflow already runs in ComfyUI with a compatible loader or extension. Side Patio will skip its GGUF compatibility check for ${url} until Side Patio restarts. ComfyUI will still validate the workflow.`)) return;
     void setLoaderSupport(url, !confirmed).then(refresh)
       .catch((e) => failed(e, 'Could not change the GGUF support check.'));
   };

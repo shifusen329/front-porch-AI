@@ -86,7 +86,7 @@ class HomeModeToggle extends StatelessWidget {
                 onTap: onShowChats,
               ),
               _ModeButton(
-                label: 'Porch Stories',
+                label: 'Patio Stories',
                 icon: Icons.auto_stories,
                 isActive: showStories,
                 showLabel: showLabels,

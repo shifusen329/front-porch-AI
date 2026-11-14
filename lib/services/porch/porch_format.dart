@@ -106,7 +106,7 @@ String porchFileName(String characterName) =>
     '${porchSafeName(characterName)}.$kPorchExtension';
 
 String porchPackFileName(int count) =>
-    'Front Porch characters ($count).$kPorchPackExtension';
+    'Side Patio characters ($count).$kPorchPackExtension';
 
 Uint8List encodePorch(PorchCharacter c, {String appVersion = ''}) {
   final archive = Archive();
@@ -162,8 +162,8 @@ Uint8List encodePorch(PorchCharacter c, {String appVersion = ''}) {
 PorchCharacter decodePorch(Uint8List bytes, {required String fileName}) {
   final files = _unzip(bytes, fileName);
   final manifest = _manifest(files, fileName, kPorchFormatId, () {
-    return '“$fileName” isn’t a Front Porch character file. Export the '
-        'character from Front Porch AI as a .porch file, then import that.';
+    return '“$fileName” isn’t a .porch character file. Export the '
+        'character from Side Patio AI as a .porch file, then import that.';
   });
   _checkVersion(manifest, kPorchFormatVersion, fileName);
 
@@ -245,14 +245,14 @@ List<({String fileName, Uint8List bytes})> decodePorchPack(
   final files = _unzip(bytes, fileName);
   final manifest = _manifest(files, fileName, kPorchPackFormatId, () {
     return '“$fileName” is missing its list of characters, so it can’t be '
-        'read. Export the characters from Front Porch AI again.';
+        'read. Export the characters from Side Patio AI again.';
   });
   _checkVersion(manifest, kPorchPackFormatVersion, fileName);
   final entries = manifest['entries'];
   if (entries is! List || entries.isEmpty) {
     throw PorchRefused(
       '“$fileName” is missing its list of characters, so it can’t be read. '
-      'Export the characters from Front Porch AI again.',
+      'Export the characters from Side Patio AI again.',
     );
   }
   final out = <({String fileName, Uint8List bytes})>[];
@@ -346,12 +346,12 @@ void _checkVersion(Map<String, dynamic> manifest, int known, String fileName) {
   if (v is! int || v < 1) {
     throw PorchRefused(
       '“$fileName” has a contents list this app can’t read. Export it again '
-      'from Front Porch AI, then import the new file.',
+      'from Side Patio AI, then import the new file.',
     );
   }
   if (v > known) {
     throw PorchRefused(
-      '“$fileName” was made by a newer Front Porch AI. Update the app, then '
+      '“$fileName” was made by a newer Side Patio AI. Update the app, then '
       'import it again.',
     );
   }

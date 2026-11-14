@@ -25,6 +25,7 @@ export 'legend_colors.dart';
 export 'model_colors.dart';
 export 'nav_colors.dart';
 export 'reading_size.dart';
+export 'splash_colors.dart';
 export 'realism_colors.dart';
 export 'status_colors.dart';
 export 'themes/app_theme_id.dart';

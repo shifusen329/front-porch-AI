@@ -53,7 +53,7 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(
-      find.text('Porch Life (wardrobe, ambitions, likes)'),
+      find.text('Patio Life (wardrobe, ambitions, likes)'),
       findsOneWidget,
     );
     expect(find.text('After (editable)'), findsOneWidget);

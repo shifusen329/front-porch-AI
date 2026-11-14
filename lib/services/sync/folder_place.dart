@@ -159,7 +159,7 @@ class FolderPlace extends SyncPlace {
     try {
       await _dir.create(recursive: true);
       final probe = _file('probe.txt');
-      await probe.writeAsString('Front Porch AI connection test', flush: true);
+      await probe.writeAsString('Side Patio AI connection test', flush: true);
       await probe.delete();
     } on FileSystemException catch (e) {
       throw SyncPlaceException(

@@ -121,7 +121,7 @@ class _WaifuNewPorchCardState extends State<WaifuNewPorchCard> {
                         ),
                         const SizedBox(height: 14),
                         Text(
-                          'New porch',
+                          'New patio',
                           textAlign: TextAlign.center,
                           style: TextStyle(
                             fontWeight: FontWeight.w900,

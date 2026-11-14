@@ -52,7 +52,7 @@ const kDigestTableLabels = {
   'journal_memories': 'journals',
   'growth_rings': 'Growth Rings',
   'growth_state': 'Growth Rings',
-  'story_projects': 'Porch Stories',
+  'story_projects': 'Patio Stories',
 };
 
 /// The SQLite header's `user_version` (bytes 60–63), read without opening

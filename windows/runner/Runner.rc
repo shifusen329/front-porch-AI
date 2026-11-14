@@ -89,13 +89,13 @@ BEGIN
     BEGIN
         BLOCK "040904e4"
         BEGIN
-            VALUE "CompanyName", "com.antigravity" "\0"
-            VALUE "FileDescription", "Front Porch AI" "\0"
+            VALUE "CompanyName", "GoFig Studios" "\0"
+            VALUE "FileDescription", "Side Patio AI" "\0"
             VALUE "FileVersion", VERSION_AS_STRING "\0"
-            VALUE "InternalName", "front_porch_ai" "\0"
-            VALUE "LegalCopyright", "Copyright (C) 2026 Front Porch AI. All rights reserved." "\0"
-            VALUE "OriginalFilename", "front_porch_ai.exe" "\0"
-            VALUE "ProductName", "Front Porch AI" "\0"
+            VALUE "InternalName", "side_patio_ai" "\0"
+            VALUE "LegalCopyright", "Copyright (C) 2026 GoFig Studios. Portions Copyright (C) 2026 Front Porch AI." "\0"
+            VALUE "OriginalFilename", "side_patio_ai.exe" "\0"
+            VALUE "ProductName", "Side Patio AI" "\0"
             VALUE "ProductVersion", VERSION_AS_STRING "\0"
         END
     END

@@ -49,7 +49,7 @@ class PorchLifeEngineCard extends StatelessWidget {
               'Bond and trust, moods that carry between turns, physical '
               'state — how the character feels about what you just did. '
               'Needs, the story clock and desire all read from it; the '
-              'rest of Porch Life runs with or without it, and every row '
+              'rest of Patio Life runs with or without it, and every row '
               'says which it is.',
           value: engineOn,
           onChanged: storage.realismSettings.setRealismDefault,

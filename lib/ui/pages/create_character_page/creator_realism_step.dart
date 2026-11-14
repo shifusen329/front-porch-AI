@@ -50,7 +50,7 @@ class CreatorRealismStep extends StatelessWidget {
     final d = draft;
     return CreatorStepFrame(
       children: [
-        const CreatorStepTitle('Porch Life'),
+        const CreatorStepTitle('Patio Life'),
         const SizedBox(height: 8),
         const CreatorStepLead(
           'Wardrobe, likes, the story clock and Chaos work with or without '

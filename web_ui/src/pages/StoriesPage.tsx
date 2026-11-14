@@ -103,7 +103,7 @@ export function StoriesPage() {
   return (
     <div className="studio-scope" data-testid="story-shelf">
       <header className="studio-head">
-        <span className="t">Porch Stories</span>
+        <span className="t">Patio Stories</span>
         <span className="s">{count === 0 ? 'no stories yet' : `${count} ${count === 1 ? 'story' : 'stories'}`}</span>
         <span className="spacer" />
         {!narrow && (

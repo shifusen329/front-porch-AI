@@ -143,7 +143,7 @@ export function BookReader({ id, project, chrome }: { id: string; project: Story
               style={{ transform: `translateX(-${page * stride}px)` }}>
               <div className="book-cover" data-anchor="title">
                 <h1>{project.title}</h1>
-                <p className="byline">A Porch Story</p>
+                <p className="byline">A Patio Story</p>
                 {project.concept && <p className="concept">{project.concept}</p>}
               </div>
 

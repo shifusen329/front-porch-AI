@@ -100,8 +100,8 @@ Future<IncomingLibrary?> stageSnapshot({
   }
   if (manifest.schemaVersion > schemaVersion) {
     throw GetRefused(
-      'This library was sent by Front Porch AI ${manifest.appVersion}, '
-      'which is newer than this device\'s. Update Front Porch AI here first.',
+      'This library was sent by Side Patio AI ${manifest.appVersion}, '
+      'which is newer than this device\'s. Update Side Patio AI here first.',
     );
   }
   final problems = incomingPathProblems(manifest.files.map((f) => f.path));
@@ -243,7 +243,7 @@ Future<void> prepareIncomingDatabase(
   }
   if (version > schemaVersion) {
     throw const GetRefused(
-      'This library is from a newer Front Porch AI. Update the app here first.',
+      'This library is from a newer Side Patio AI. Update the app here first.',
     );
   }
   final db = AppDatabase.forReunification(file);

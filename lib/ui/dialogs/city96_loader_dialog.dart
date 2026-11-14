@@ -19,7 +19,7 @@ Future<bool> showCity96LoaderDialog(
       title: const Text('Update the ComfyUI-GGUF loader?'),
       content: SelectableText(
         'Qwen-Image 2.1 GGUF needs a small change to ComfyUI-GGUF before it '
-        'can load. Front Porch will update this file for the ComfyUI at '
+        'can load. Side Patio will update this file for the ComfyUI at '
         '${question.comfyUrl}:\n\n${question.loaderPath}\n\n'
         'The original is kept as loader.py.bak. ComfyUI has to be restarted '
         'afterwards. Other models are not affected either way.'

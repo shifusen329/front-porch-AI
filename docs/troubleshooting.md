@@ -69,7 +69,7 @@ When something goes wrong, this page is the fastest route back to chatting. Find
 3. **Launch from a terminal** so you can see error messages (RAG, engine, crashes):
    - **Windows:** open **cmd** (not by double-clicking the app), then:
      ```bat
-     cd %LOCALAPPDATA%\Front Porch AI
+     cd %LOCALAPPDATA%\Side Patio AI
      front_porch_ai.exe
      ```
      Leave that window open while you use the app — logs stream there. The GUI is a separate window; the command prompt staying “at a blinking cursor” while the app runs is normal on older builds, and on current builds you should see print lines as things happen (embeddings, RAG hits, KoboldCpp, etc.).
@@ -96,7 +96,7 @@ When something goes wrong, this page is the fastest route back to chatting. Find
 
 **Nothing happens, or it dies instantly.**
 
-- **Another copy is already running.** Two copies of Front Porch AI can't share one database. If a previous run is still alive (or still shutting down), the new one can't open the file. Check your task manager for a stray `front_porch_ai` and close it.
+- **Another copy is already running.** Two copies of Side Patio AI can't share one database. If a previous run is still alive (or still shutting down), the new one can't open the file. Check your task manager for a stray `front_porch_ai` and close it.
 - **Leftover AI engine from a previous run.** If the app was force-quit, KoboldCpp can be left running and hold onto its port. Clean up:
   - Windows: Task Manager → end any `koboldcpp` process (`koboldcpp.exe`, or `koboldcpp-oldpc.exe` on older CPUs).
   - macOS/Linux: `pkill -f koboldcpp`
@@ -104,9 +104,9 @@ When something goes wrong, this page is the fastest route back to chatting. Find
 - **macOS — blocked by Gatekeeper.** See the [macOS note](#macos-damaged-warning-and-intel-macs).
 - **Broken download/install.** Re-download the release and reinstall. Your data is safe — it lives in your Documents folder, not the install folder.
 
-**If you get a window that says "Front Porch AI couldn't open its database"** — that's the app telling you exactly what's wrong. It's almost always one of three things: the disk is full, the app doesn't have permission to write to its data folder, or another copy is already running. Free up space, close the other copy, then reopen.
+**If you get a window that says "Side Patio AI couldn't open its database"** — that's the app telling you exactly what's wrong. It's almost always one of three things: the disk is full, the app doesn't have permission to write to its data folder, or another copy is already running. Free up space, close the other copy, then reopen.
 
-**If the web server was the problem, the app fixes it for you.** When the built-in web server fails to start, Front Porch AI turns it off so the next launch comes up clean. If your phone suddenly can't connect, that's why — re-enable it in Settings → Advanced → Web Server.
+**If the web server was the problem, the app fixes it for you.** When the built-in web server fails to start, Side Patio AI turns it off so the next launch comes up clean. If your phone suddenly can't connect, that's why — re-enable it in Settings → Advanced → Web Server.
 
 If it still won't start, **don't delete your data folder** — grab the terminal output and ask on [Discord](https://discord.gg/e4tET6rpdv).
 
@@ -138,7 +138,7 @@ The window opens but shows nothing, or flickers badly:
 
 ### The AI engine won't start
 
-Front Porch AI manages a local AI engine (a program called **KoboldCpp**) for you. When it won't start:
+Side Patio AI manages a local AI engine (a program called **KoboldCpp**) for you. When it won't start:
 
 - **Check the logs first.** Two places show the engine's own words about what went wrong ("failed to load model", "out of memory", etc.):
   - In a chat: the **folder icon** in the row of buttons around the message box at the *bottom* of the chat — not the top bar (its tooltip says *Chat Management*) → **KoboldCpp Log**.
@@ -185,7 +185,7 @@ The app estimates memory needs before you download a model — trust the estimat
 
 ### GPU not detected
 
-- **NVIDIA:** run `nvidia-smi` in a terminal. If that fails, your driver needs installing/updating — reboot afterwards, then relaunch Front Porch AI (it re-detects your hardware on every launch).
+- **NVIDIA:** run `nvidia-smi` in a terminal. If that fails, your driver needs installing/updating — reboot afterwards, then relaunch Side Patio AI (it re-detects your hardware on every launch).
 - **AMD on Linux:** see [the AMD note](#linux-amd-gpu-not-being-used) — it's almost always group permissions.
 - **AMD on Windows / Intel GPUs:** the app uses Vulkan, which works out of the box with current drivers.
 - **Apple Silicon:** Metal acceleration is automatic — nothing to configure.
@@ -246,13 +246,13 @@ A few things can trip it:
 - **First use = model download.** The default voice engine (Kokoro) downloads roughly 380 MB of voice files the first time. Watch for the progress indicator and give it a minute.
 - **Check the engine and voice** in Settings → **Voice & Media** → **Text-to-Speech** → **Configure**. Cloud engines (ElevenLabs, OpenAI) need a valid API key and internet.
 - **A character suddenly sounds "generic".** Characters can carry their own voice (either assigned when you built a group, or baked into the card you imported). If that voice belongs to a different engine than the one you're using now — say the card wants a Kokoro voice while you've switched to Piper — the app can't play it and quietly uses your global voice instead. Either switch the engine back, or set a global default you're happy with under **Text-to-Speech** → **Configure**. Per-member voices for a group are picked on the group setup screen, and those dropdowns only ever list voices that work with your current engine.
-- **A custom Piper voice won't import.** Front Porch AI can import raw Piper voices (desktop only — there's deliberately no web importer). Two rules trip people up: the `.onnx` model needs its matching `.onnx.json` config sitting **next to it** with the same name, and a voice whose name is already installed is refused — rename the file to bring it in under a different name. The import button is **Add custom voice**, top-right of the **Voice Model Browser**.
+- **A custom Piper voice won't import.** Side Patio AI can import raw Piper voices (desktop only — there's deliberately no web importer). Two rules trip people up: the `.onnx` model needs its matching `.onnx.json` config sitting **next to it** with the same name, and a voice whose name is already installed is refused — rename the file to bring it in under a different name. The import button is **Add custom voice**, top-right of the **Voice Model Browser**.
 - **Linux audio:** if nothing in the app plays sound, your system may be missing GStreamer plugins — install your distro's `gstreamer` "good/base" plugin packages.
 
 ### Microphone / speech-to-text not working
 
 1. **OS permission first:**
-   - macOS: System Settings → Privacy & Security → Microphone → allow Front Porch AI.
+   - macOS: System Settings → Privacy & Security → Microphone → allow Side Patio AI.
    - Windows: Settings → Privacy → Microphone.
    - Linux: make sure PipeWire/PulseAudio is running and the mic works in other apps.
 2. **Right device selected?** Settings → **Voice & Media** → **Voice Input (STT)** → pick your actual microphone (or leave it on *System Default*).
@@ -279,8 +279,8 @@ The desktop app serves the web/mobile UI itself, on port **8085** by default. Tu
 When the browser just spins:
 
 - **Check it's actually running.** That same panel shows **Status: Running** or **Stopped**, and — once it's up — the exact address to type, like `http://192.168.1.20:8085`.
-- **macOS 15 and newer asks permission.** The first time the server serves over your network, macOS shows a **Local Network** prompt. If you dismissed it, the phone will never connect: System Settings → Privacy & Security → **Local Network** → switch Front Porch AI on.
-- **Firewalls.** On Windows, allow Front Porch AI through Windows Defender Firewall on **private** networks. On Linux, open the port in `ufw`/`firewalld` if you run one.
+- **macOS 15 and newer asks permission.** The first time the server serves over your network, macOS shows a **Local Network** prompt. If you dismissed it, the phone will never connect: System Settings → Privacy & Security → **Local Network** → switch Side Patio AI on.
+- **Firewalls.** On Windows, allow Side Patio AI through Windows Defender Firewall on **private** networks. On Linux, open the port in `ufw`/`firewalld` if you run one.
 - **Same network?** Phone on mobile data, or on a "guest" Wi-Fi network that isolates devices, won't see your computer. For access from outside the house, use the Tailscale option in the guided setup rather than opening your router.
 - **The server turned itself off.** If a previous start failed, the app disables the web server so it can't wedge your next launch. Flip the switch back on.
 - **Port already taken?** Change the **Port** field in that panel and reconnect using the new number.
@@ -340,7 +340,7 @@ The app automatically snapshots **the database** — your chats, messages, chara
 
 - **If the database is damaged**, a recovery screen appears at launch — click a backup to restore it. Done.
 - **To restore manually, or to make an extra backup before doing something risky**, open **Backups & Restore** in the sidebar. Each snapshot is listed with its date and size, with **Restore** and delete buttons.
-- Restoring reloads your library on the spot — **no app restart needed**. If the reload doesn't take, the app tells you so and asks you to close and reopen Front Porch AI; the restored database is already written to disk at that point, so it comes back up restored.
+- Restoring reloads your library on the spot — **no app restart needed**. If the reload doesn't take, the app tells you so and asks you to close and reopen Side Patio AI; the restored database is already written to disk at that point, so it comes back up restored.
 - **A snapshot is the database file and nothing else.** Portraits and other picture files sit beside the database on disk and are never inside a backup. The practical consequence: a backup will **not** bring back a character you deleted, because deleting one also removes its image file, and no restore puts that back. If there's any chance you'll want a character again, right-click its card on the home grid and **Export PNG** first.
 - Backups live in `KoboldManager/backups/` inside your data folder, named by date and time, if you ever want to copy them elsewhere.
 

@@ -47,7 +47,7 @@ class PorchLifePointerCard extends StatelessWidget {
             child: Text(
               'The Realism Engine, passage of time, weather, the Journal, '
               'dreams, promises, ambitions and the welcome-back recap all live '
-              'in the Porch Life tab now — each one saying plainly what it '
+              'in the Patio Life tab now — each one saying plainly what it '
               'needs.',
               style: TextStyle(
                 fontSize: 12.5,

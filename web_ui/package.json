@@ -3,7 +3,7 @@
   "private": true,
   "version": "0.1.0",
   "type": "module",
-  "description": "Front Porch AI web UI (React + TypeScript + Vite PWA). Builds into ../assets/web_app and is served by the rewritten Dart web server (lib/services/web).",
+  "description": "Side Patio AI web UI (React + TypeScript + Vite PWA). Builds into ../assets/web_app and is served by the rewritten Dart web server (lib/services/web).",
   "scripts": {
     "dev": "vite",
     "build": "tsc --noEmit && vite build",

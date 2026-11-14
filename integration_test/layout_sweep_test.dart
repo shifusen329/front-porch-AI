@@ -349,7 +349,7 @@ void main() {
     );
     Finder settingsTab(String label) => find.widgetWithText(Tab, label);
     Future<void> openLibrary() async {
-      await tester.tap(tab('Porch'));
+      await tester.tap(tab('Patio'));
       await settle();
       await tester.ensureVisible(porchTab('Characters'));
       await tester.tap(porchTab('Characters'));
@@ -378,7 +378,7 @@ void main() {
       await settle();
       scanText();
 
-      await tester.tap(tab('Porch'));
+      await tester.tap(tab('Patio'));
       await settle();
       for (final view in ['Characters', 'Personas', 'Worlds', 'Stories']) {
         where = '${stop.key} Porch/$view';

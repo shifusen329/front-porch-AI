@@ -284,7 +284,7 @@ export function WorldFromWikiPage() {
             <fieldset className="cg-field">
               <legend className="cg-field-label">Wiki</legend>
               {(status?.savedWikis ?? []).length === 0 && (
-                <p className="muted small">Save a Fandom or Tiddly URL in Porch Life first.</p>
+                <p className="muted small">Save a Fandom or Tiddly URL in Patio Life first.</p>
               )}
               {(status?.savedWikis ?? []).map((url) => (
                 <label key={url} className="cg-toggle">

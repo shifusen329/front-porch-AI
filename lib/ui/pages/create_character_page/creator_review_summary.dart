@@ -156,7 +156,7 @@ class CreatorReviewSummary extends StatelessWidget {
                       ),
                       SizedBox(width: 6),
                       Text(
-                        'Porch Life',
+                        'Patio Life',
                         style: TextStyle(
                           color: AppColors.formAccentOf(context),
                           fontSize: 12,

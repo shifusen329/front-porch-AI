@@ -1,8 +1,11 @@
-Front Porch AI
+Side Patio AI
+A modified version of Front Porch AI
+(https://github.com/linux4life1/front-porch-AI).
 Copyright (C) 2026 Front Porch AI
 
 This product is licensed under the GNU Affero General Public License,
-version 3 or later (see LICENSE).
+version 3 or later (see LICENSE). The changes since the fork are listed in
+CHANGE_LOG.md and the git history of https://github.com/shifusen329/front-porch-AI.
 
 Porch Stories — the Studio engine's staging (world foundation, character
 interviews, story arc, acts, eight sequences, scene and beat planning,

@@ -67,7 +67,7 @@ describe('useChatSend failures', () => {
 
     expect(post).toHaveBeenCalledWith('/api/chat/edit', { index: 2, text: 'my new line' });
     expect(hook.editTarget).toEqual({ index: 2, text: 'old line' });
-    expect((thrown as Error).message).toMatch(/^Couldn't save your edit\. Front Porch AI didn't answer/);
+    expect((thrown as Error).message).toMatch(/^Couldn't save your edit\. Side Patio AI didn't answer/);
   });
 
   it('a successful edit closes the editor', async () => {

@@ -450,7 +450,7 @@ class LibrarySyncService extends ChangeNotifier {
       );
       if (!rebound) {
         needsRestart =
-            'The library was replaced. Close and reopen Front Porch AI to '
+            'The library was replaced. Close and reopen Side Patio AI to '
             'finish loading it.';
         notifyListeners();
       }
@@ -458,7 +458,7 @@ class LibrarySyncService extends ChangeNotifier {
     } on SwapStuck catch (e) {
       needsRestart =
           'Replacing the library did not finish (${syncErrorWords(e.cause)}). Close '
-          'and reopen Front Porch AI to finish it.';
+          'and reopen Side Patio AI to finish it.';
       notifyListeners();
       rethrow;
     }

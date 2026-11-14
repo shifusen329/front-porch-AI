@@ -42,7 +42,7 @@ class AboutLicenseCard extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(
-            'Front Porch AI v$appVersion',
+            'Side Patio AI v$appVersion',
             style: TextStyle(
               fontWeight: FontWeight.bold,
               color: AppColors.textPrimary(context),
@@ -50,8 +50,9 @@ class AboutLicenseCard extends StatelessWidget {
           ),
           const SizedBox(height: 6),
           Text(
-            'Free, open-source software © 2026 Front Porch AI, licensed under '
-            'the GNU Affero General Public License v3.0. You are free to use, '
+            'Free, open-source software: a modified version of Front Porch AI '
+            '(© 2026 Front Porch AI), licensed under the GNU Affero General '
+            'Public License v3.0. You are free to use, '
             'study, modify, and redistribute it under the AGPL. The complete '
             'source code is available below; if you received this app without '
             'that source, or as part of a closed-source product, that is a '

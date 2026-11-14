@@ -5,14 +5,14 @@ The complete reference for everything that is not a dedicated page.
 **Read these first, they are the real manuals:**
 
 - [Chatting](chatting.md) — screen, tools, slash, groups, Director
-- [Porch Life](porch-life.md) — Porch Life defaults, the story clock, skip time, Clock In, Pockets
+- [Patio Life](patio-life.md) — Patio Life defaults, the story clock, skip time, Clock In, Pockets
 - [Image Studio](image-studio.md) — what program to run, ports, Create vs Edit
 - [Web & Phone](web-phone.md) — how to open it, what the phone **cannot** do
 - [Characters](characters.md) · [Realism Engine](realism-engine.md) · [Getting Started](getting-started.md)
 
-This page is Settings, voice, Stoop, Porch Stories, generation, backend, backups.
+This page is Settings, voice, Stoop, Patio Stories, generation, backend, backups.
 
-It describes **Front Porch AI 1.4.0 ("Toolbox")**.
+It describes **Side Patio AI 1.4.0 ("Toolbox")**.
 
 > **Tip:** Many actions have hotkeys — see [Keyboard Shortcuts](keyboard-shortcuts.md).
 
@@ -31,7 +31,7 @@ It describes **Front Porch AI 1.4.0 ("Toolbox")**.
 - [Lorebooks & Worlds](#lorebooks--worlds)
 - [Group Chats](#group-chats)
 - [The Realism Engine](#the-realism-engine)
-- [Porch Life](#porch-life)
+- [Patio Life](#patio-life)
 - [Passage of Time](#passage-of-time)
 - [Pockets & Wardrobe](#pockets--wardrobe)
 - [Clock In](#clock-in)
@@ -47,7 +47,7 @@ It describes **Front Porch AI 1.4.0 ("Toolbox")**.
   - [`/image` in chat](#image-in-chat)
   - [Expression packs](#expression-packs)
   - [When Edit or QC won't run](#when-edit-or-qc-wont-run)
-- [Porch Stories (Novel Generator)](#porch-stories-novel-generator)
+- [Patio Stories (Novel Generator)](#patio-stories-novel-generator)
 
 **Beyond the desktop**
 - [The Stoop (Community Hub)](#the-stoop-community-hub)
@@ -84,9 +84,9 @@ Click any character on the home screen and you're in a chat.
 
 **Slash commands:** type `/` in the message box — a list appears. Full table: [Slash commands](#slash-commands). Type `@` to mention someone present (host, guest, or group member). `Esc` dismisses either list.
 
-**Chat Management** (the folder icon in the input bar at the bottom of the chat — not in the top bar) holds **New Chat**, **Manage Chats** (every past conversation with this character, plus a **Start New Chat** button that is always there), **Import Chat** / **Export Chat** (a native **`.fpchat`** package *or* SillyTavern JSON/JSONL), **Context Budget** (see [Long-Term Memory](#long-term-memory)), and **Turn Into a Story…**, which hands the conversation to [Porch Stories](#porch-stories-novel-generator). Right-click a character or group on Home → **Manage Chats** opens the same list (start a new chat, edit name, delete a chat); it does not delete the character.
+**Chat Management** (the folder icon in the input bar at the bottom of the chat — not in the top bar) holds **New Chat**, **Manage Chats** (every past conversation with this character, plus a **Start New Chat** button that is always there), **Import Chat** / **Export Chat** (a native **`.fpchat`** package *or* SillyTavern JSON/JSONL), **Context Budget** (see [Long-Term Memory](#long-term-memory)), and **Turn Into a Story…**, which hands the conversation to [Patio Stories](#patio-stories-novel-generator). Right-click a character or group on Home → **Manage Chats** opens the same list (start a new chat, edit name, delete a chat); it does not delete the character.
 
-**Thinking models:** some AI models (like Qwen or DeepSeek) "think out loud" before answering. Front Porch tucks that private reasoning into a collapsible "Thought" chip above the reply — tap it if you're curious, ignore it if you're not.
+**Thinking models:** some AI models (like Qwen or DeepSeek) "think out loud" before answering. Side Patio tucks that private reasoning into a collapsible "Thought" chip above the reply — tap it if you're curious, ignore it if you're not.
 
 ---
 
@@ -207,7 +207,7 @@ Lorebook and world files from SillyTavern import cleanly.
 
 ### Weather and climate
 
-A place gives its chats real, consistent weather. There are built-in climates (temperate, rainforest, desert, continental, tropical, mediterranean, highland), each with its own seasons, conditions and temperatures. The current condition and temperature show as a chip in the chat sidebar, and the character actually notices them — nobody sunbathes in a blizzard. Temperatures follow the °C/°F switch on **Porch Life** (**Temperatures in °F**).
+A place gives its chats real, consistent weather. There are built-in climates (temperate, rainforest, desert, continental, tropical, mediterranean, highland), each with its own seasons, conditions and temperatures. The current condition and temperature show as a chip in the chat sidebar, and the character actually notices them — nobody sunbathes in a blizzard. Temperatures follow the °C/°F switch on **Patio Life** (**Temperatures in °F**).
 
 **Authoring your own climate (1.2):** the climate editor lets you build a world that isn't Earth. **2 to 8 seasons** (not stuck at four) — each has a month/day start; overlap blocks save. You can start from a built-in biome. Day–night swing = how hard temperature drops after sundown.
 
@@ -221,7 +221,7 @@ A place gives its chats real, consistent weather. There are built-in climates (t
 
 Places export to a portable **`.fpworld`** file (lore, climate, traits and cover art in one package) and import the same way from the Worlds page. You can also **share a place on [The Stoop](#the-stoop-community-hub)**, and downloading one drops it straight into your Places — no file handling at all.
 
-> Places themselves aren't new — they've been in the app since 1.0, and so have the built-in climates. What arrived in 1.2 is the authored-climate editor above (including atmosphere and gravity) and the portable `.fpworld` package here. A `.fpworld` file needs **Front Porch AI 1.2 or newer**; an older version can't open one.
+> Places themselves aren't new — they've been in the app since 1.0, and so have the built-in climates. What arrived in 1.2 is the authored-climate editor above (including atmosphere and gravity) and the portable `.fpworld` package here. A `.fpworld` file needs **Side Patio AI 1.2 or newer**; an older version can't open one.
 
 ---
 
@@ -286,17 +286,17 @@ The feature that makes characters feel alive instead of stateless. When it's on,
 
 Everything shows up in the chat sidebar under **Character State** — relationship bars, current mood, needs, the scene clock, the weather chip, ambitions — and small chips under each reply show what changed and why.
 
-You can switch the engine (or individual parts of it) on and off globally in **Settings → Porch Life** and per character in the editor. For a single conversation: in a one-on-one chat the switch sits on the **Character State** card in the sidebar; in a group chat that card has no such switch — use **Group Settings → Realism**, which has a "Realism Engine for this group" toggle. (The tune icon on the Character State card opens the finer simulation settings in both.)
+You can switch the engine (or individual parts of it) on and off globally in **Settings → Patio Life** and per character in the editor. For a single conversation: in a one-on-one chat the switch sits on the **Character State** card in the sidebar; in a group chat that card has no such switch — use **Group Settings → Realism**, which has a "Realism Engine for this group" toggle. (The tune icon on the Character State card opens the finer simulation settings in both.)
 
 **The full deep-dive — every system, number, and tuning knob — lives in the [Realism Engine guide](realism-engine.md).**
 
 ---
 
-## Porch Life
+## Patio Life
 
-**Settings → Porch Life** is the defaults board for Realism, Needs, the clock, Journal, Pockets, Objectives, Chaos, Growth, Afterglow, and that family. It is not Settings → General (that's still theme, system prompt, 18+ themes). Clock In is on the character **Details** tab. AFK and RAG live in the chat sidebar.
+**Settings → Patio Life** is the defaults board for Realism, Needs, the clock, Journal, Pockets, Objectives, Chaos, Growth, Afterglow, and that family. It is not Settings → General (that's still theme, system prompt, 18+ themes). Clock In is on the character **Details** tab. AFK and RAG live in the chat sidebar.
 
-The important bit since 1.3: **Realism Engine is no longer the master key.** Journal, the story clock, Chaos / Chance Time, Pockets, and Objectives each have their own switch. Turn on what you want. New chats pick up those defaults; an open chat can still overrule most of them in the sidebar. **Passage of Time** is the exception: Settings → Porch Life is the only live clock switch.
+The important bit since 1.3: **Realism Engine is no longer the master key.** Journal, the story clock, Chaos / Chance Time, Pockets, and Objectives each have their own switch. Turn on what you want. New chats pick up those defaults; an open chat can still overrule most of them in the sidebar. **Passage of Time** is the exception: Settings → Patio Life is the only live clock switch.
 
 Other rows on that tab, in plain English:
 
@@ -309,7 +309,7 @@ Other rows on that tab, in plain English:
 - **Afterglow** (18+ themes on) — desire settles after a scene instead of snapping to zero. Older docs called this NSFW Cooldown; same thing, new name.
 - **Acts on desires** — card intimate preferences are *said and acted on*, not only scored.
 
-**18+ themes** itself is Settings → **General**, not Porch Life. Off hides After Dark and intimate card fields; it does not erase what you already set.
+**18+ themes** itself is Settings → **General**, not Patio Life. Off hides After Dark and intimate card fields; it does not erase what you already set.
 
 **AI Enhance** is not on this tab. Right-click a character on Home → grow the card from real chats (can pull those chats along).
 
@@ -321,7 +321,7 @@ Dummy version is on the [FAQ](faq.md#how-does-time-work). This is the same facts
 
 The story clock is **chat-scoped** (one clock for a group). It is **not** allowed to follow the real calendar — Monday in the story stays Monday if you reopen the chat on Saturday.
 
-**On:** Settings → Porch Life → Passage of Time. That row is the only live clock switch. On means every open chat's clock runs. Off pauses them immediately. Engine on or off does not matter.
+**On:** Settings → Patio Life → Passage of Time. That row is the only live clock switch. On means every open chat's clock runs. Off pauses them immediately. Engine on or off does not matter.
 
 **After each reply** (not Continue): scene-time eval → `minutes_elapsed` → clamp **180**. Bare 0, a negative, garbage, or a failed eval floors to **2 minutes** unless the scene is an explicit continuous instant. **12** stalled same-moment turns → snap to next period (dawn 6:00, morning 9:00, late morning 11:30, afternoon 2:30, evening 6:30, night 10:30). Regen/swipe restore `story_clock_before` then eval again.
 
@@ -335,7 +335,7 @@ Weather, dreams, Clock In, and Planner all read this clock.
 
 They can wear things, carry things, and set things aside. Hand them an item, take it back, or (in a group, if you turned **Hand things between characters** on) they pass it to someone else.
 
-- Own switch on **Porch Life**. Does **not** need the Realism Engine.
+- Own switch on **Patio Life**. Does **not** need the Realism Engine.
 - Authors can send them into a chat already dressed and carrying things (the card / greeting seed).
 - The Journal grows a **Belongings** tab of where things went.
 - Extra model call when inventory changes — that's the cost.
@@ -359,7 +359,7 @@ If Discord is asking "why won't they leave work?" — that's this feature, not a
 
 ## Long-Term Memory
 
-Front Porch gives characters real long-term memory, entirely on your machine — no cloud. It comes in two layers, both under **📖 Journal & Memory** in the chat sidebar.
+Side Patio gives characters real long-term memory, entirely on your machine — no cloud. It comes in two layers, both under **📖 Journal & Memory** in the chat sidebar.
 
 ### The Journal
 
@@ -433,7 +433,7 @@ Bigger Whisper models are more accurate (especially with names and accents) but 
 
 ## Image Generation
 
-Front Porch does **not** run Stable Diffusion inside the chat app. You run an image server (or a cloud API); Front Porch talks to it. The pictures are made in the **Image Studio** (desktop) or with `/image` in chat.
+Side Patio does **not** run Stable Diffusion inside the chat app. You run an image server (or a cloud API); Side Patio talks to it. The pictures are made in the **Image Studio** (desktop) or with `/image` in chat.
 
 The phone / web UI does **not** have the full Image Studio. It **can** generate from **Models** and from `/image` in chat.
 
@@ -444,7 +444,7 @@ The phone / web UI does **not** have the full Image Studio. It **can** generate 
 
 ### Backends
 
-You pick a chip **inside Image Studio**. Front Porch never starts these programs.
+You pick a chip **inside Image Studio**. Side Patio never starts these programs.
 
 | Chip | Start this yourself | Default address | Gotcha |
 |---|---|---|---|
@@ -513,11 +513,11 @@ No base portrait → it stops and says so. No edit model → expression pack fro
 
 ---
 
-## Porch Stories (Novel Generator)
+## Patio Stories (Novel Generator)
 
-Porch Stories turns ideas — or your existing chats — into full illustrated novels. Switch the home screen into **Porch Stories** mode to see your story projects.
+Patio Stories turns ideas — or your existing chats — into full illustrated novels. Switch the home screen into **Patio Stories** mode to see your story projects.
 
-![A finished Porch Story](screenshots/Porch_stories_book.png)
+![A finished Patio Story](screenshots/Porch_stories_book.png)
 
 **How a story gets made:** backend must be loaded. Setup wizard: **Engine → Concept → Style → Format → Cast → Review**. If you import chat history, a **Distiller** runs first so the novel tracks what actually happened. Then **Architect** (bible) → **Act Structurer** (acts/scenes) → per-scene beats then prose. You can rewrite one scene from the structure tree. Chat → **Turn Into a Story…** names the project (desktop).
 
@@ -569,7 +569,7 @@ Your desktop runs the AI — but you can chat from any browser, including your p
 
 **Security:** web access has its own login, which you create in the browser the first time you connect. On **this computer** (localhost) that first-run page is enough; from a phone, another machine, or a tunnel you also enter the **one-time setup code** shown under Settings → Web Server on the desktop. Sessions are per-device, two-factor authentication is optional (turning 2FA **on or off** asks for your password so a stolen browser session alone can't lock you out), and the desktop side is your recovery key: Settings → Advanced → Web Server can **sign out all devices** or **reset the web login** entirely if you ever get locked out. (Resetting only clears the web username, password and 2FA — your characters, chats and settings aren't touched — and shows a new setup code.)
 
-The web app is **not** a clone of every desktop button. It covers chats (including group), library and editors, AI create, models, settings (including Porch Life), Worlds, Porch Stories, and browsing The Stoop.
+The web app is **not** a clone of every desktop button. It covers chats (including group), library and editors, AI create, models, settings (including Patio Life), Worlds, Patio Stories, and browsing The Stoop.
 
 **Not on phone / web (do these on the desktop app):**
 
@@ -598,8 +598,8 @@ Open **Settings** from the left sidebar. Tabs, left to right:
 
 | Tab | What lives here |
 |---|---|
-| **General** | Dark/light, chat fonts, bubble colors, **Font Size Scale** (whole app, separate from chat text size), **18+ themes**, system prompt + presets, **Troubleshooting → Write a debug log** (view it, save a copy, open its folder), About & License. Pointer to Porch Life. |
-| **Porch Life** | Defaults for Realism, Needs, clock, Journal, Pockets, Objectives, Chaos, Growth, Afterglow. Clock In / AFK / RAG live elsewhere. See [Porch Life](porch-life.md). |
+| **General** | Dark/light, chat fonts, bubble colors, **Font Size Scale** (whole app, separate from chat text size), **18+ themes**, system prompt + presets, **Troubleshooting → Write a debug log** (view it, save a copy, open its folder), About & License. Pointer to Patio Life. |
+| **Patio Life** | Defaults for Realism, Needs, clock, Journal, Pockets, Objectives, Chaos, Growth, Afterglow. Clock In / AFK / RAG live elsewhere. See [Patio Life](patio-life.md). |
 | **Generation** | Samplers, token limits, smooth output buffer, stop sequences, banned phrases (Kobold only), Output Sanitizer, thinking/reasoning effort. |
 | **Voice & Media** | TTS engines (Kokoro / Piper / ElevenLabs / OpenAI). Piper **Add custom voice** = raw `.onnx` + `.onnx.json` next to it (**desktop**). Voice catalog + preview is here, not on the character Voice row. STT/Whisper, Voice Call (separate call model, buffer, call prompt, auto-send), expression display (**sidebar / background / both / none**), **Show images and videos in messages**, **Image Generation** on/off, **Photo Understanding** uninstall (separate from Image Generation). |
 | **Backend** | Local KoboldCpp / oMLX / OpenAI-compatible (OpenRouter, Nano-GPT, LM Studio, custom). Model picker, presets, process logs. |
@@ -684,11 +684,11 @@ The app remembers your window size and position between sessions.
 
 ## The AI Backend
 
-The "backend" is whatever actually runs the AI model. Front Porch supports three, switchable any time from Settings → Backend.
+The "backend" is whatever actually runs the AI model. Side Patio supports three, switchable any time from Settings → Backend.
 
 ### Local (KoboldCpp) — private and free
 
-KoboldCpp is a real program that runs alongside Front Porch — but the app downloads it, launches it, and shuts it down for you, so there's no command line, ever. Your hardware is detected automatically (NVIDIA, Apple Silicon, AMD, Intel, or plain CPU) and the right acceleration is chosen. **Start Backend** / **Stop Backend** in Settings → Backend is the on/off switch when you want one.
+KoboldCpp is a real program that runs alongside Side Patio — but the app downloads it, launches it, and shuts it down for you, so there's no command line, ever. Your hardware is detected automatically (NVIDIA, Apple Silicon, AMD, Intel, or plain CPU) and the right acceleration is chosen. **Start Backend** / **Stop Backend** in Settings → Backend is the on/off switch when you want one.
 
 ![The Model Hub](screenshots/model_hub.png)
 
@@ -734,7 +734,7 @@ It is **not** a copy of your files on disk. Character card PNGs, avatar and expr
 
 > **A backup will not bring back a character you deleted.** Deleting a character removes its card image from disk, and no snapshot restores that. Restoring an older snapshot can bring the character's *record* back while its portrait stays gone. If you want a character to be genuinely recoverable, export the card — that's a real, portable copy of them. Backups protect the conversation history, not the library files.
 
-**Managing them:** open **Backups & Restore** from the left sidebar. You can **Create Backup Now** before anything risky, and **Restore** any snapshot with one click. Since 1.2 a restore takes effect immediately — the app reloads your library on the spot instead of asking you to close and reopen it. If that live reload doesn't work for some reason, the app says so plainly and asks you to close and reopen Front Porch AI; the restore itself has already been written to disk at that point, so reopening is all it takes.
+**Managing them:** open **Backups & Restore** from the left sidebar. You can **Create Backup Now** before anything risky, and **Restore** any snapshot with one click. Since 1.2 a restore takes effect immediately — the app reloads your library on the spot instead of asking you to close and reopen it. If that live reload doesn't work for some reason, the app says so plainly and asks you to close and reopen Side Patio AI; the restore itself has already been written to disk at that point, so reopening is all it takes.
 
 Restoring replaces your current database with the snapshot, so anything you did after that snapshot was taken is gone. The app asks you to confirm first.
 
@@ -746,7 +746,7 @@ Restoring replaces your current database with the snapshot, so anything you did 
 
 **Settings → Sync** sends your whole library to a place you own and gets it on your other devices: a PC and your Android phone, or two PCs.
 
-- **What travels:** characters with their cards, galleries and expressions, chats with their photos, personas, groups, worlds and lorebooks, the Data Bank, journals, quests, Growth Rings, Porch Stories, system-prompt presets, macro variables and custom chat backgrounds.
+- **What travels:** characters with their cards, galleries and expressions, chats with their photos, personas, groups, worlds and lorebooks, the Data Bank, journals, quests, Growth Rings, Patio Stories, system-prompt presets, macro variables and custom chat backgrounds.
 - **What stays on each device:** models, backends and API keys, voices, appearance, the web app's login, Image Batches and Waifu Coder projects.
 - **The sync place:** a WebDAV server (Nextcloud, ownCloud or a NAS's WebDAV service), or on a desktop a folder: a NAS share, or a folder Nextcloud, Dropbox, OneDrive or Syncthing keeps in sync. For Nextcloud, make an app password under Settings → Security; each device keeps it in its own key store. **Save and test connection** checks that the place can hold a library safely.
 - **Send my library** uploads a snapshot. Only files that changed since an earlier send go up again.

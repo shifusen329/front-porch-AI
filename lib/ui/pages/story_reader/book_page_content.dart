@@ -101,7 +101,7 @@ class BookPageContent extends StatelessWidget {
         ),
         const SizedBox(height: 48),
         Text(
-          'A Porch Story',
+          'A Patio Story',
           style: TextStyle(
             fontFamily: 'Georgia',
             fontSize: 12,

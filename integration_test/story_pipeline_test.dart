@@ -102,7 +102,7 @@ void main() {
     // characters. Both were fixed in home_page.dart; starting from a virgin
     // library is what guards that fix.
     await d.tapUntil([
-      find.text('Porch Stories'),
+      find.text('Patio Stories'),
     ], find.byKey(const ValueKey('story-new')));
     await d.tapUntil([
       find.byKey(const ValueKey('story-new')),
@@ -231,7 +231,7 @@ void main() {
     // ── The reader opens on the finished story (a studio section) ───────
     await d.tapUntil([
       find.byKey(const ValueKey('studio-nav-read')),
-    ], find.text('A Porch Story'));
+    ], find.text('A Patio Story'));
 
     expect(backend.unexpectedPaths, isEmpty);
 

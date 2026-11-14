@@ -50,13 +50,6 @@
   margin-top: auto; display: flex; flex-direction: column; align-items: stretch;
   gap: 2px; padding: 10px 6px 4px;
 }
-/* Full-width labeled row, mirroring the desktop sidebar's Discord item. */
-.side-discord-btn {
-  display: flex; align-items: center; gap: 12px;
-  padding: 11px 12px; border-radius: 8px;
-  text-decoration: none; color: var(--muted); font-size: 0.95rem;
-}
-.side-discord-btn:hover { background: color-mix(in srgb, var(--wash) 5%, transparent); color: var(--text); }
 .side-logout { text-align: left; padding: 8px 10px; }
 .app-main { flex: 1; min-width: 0; min-height: 0; overflow-y: auto; -webkit-overflow-scrolling: touch; }
 

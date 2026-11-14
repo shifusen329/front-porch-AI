@@ -215,8 +215,8 @@ class OpenRouterService extends LLMService implements LlmApiEndpoint {
   Map<String, String> get _chatHeaders => {
     'Content-Type': 'application/json',
     ...remoteAuthHeaders(_apiKey),
-    'HTTP-Referer': 'https://github.com/linux4life1/front-porch-AI',
-    'X-Title': 'Front Porch AI',
+    'HTTP-Referer': 'https://github.com/shifusen329/front-porch-AI',
+    'X-Title': 'Side Patio AI',
   };
 
   /// Test seam: the exact headers [generateStream] puts on chat/completions.

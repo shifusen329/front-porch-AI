@@ -72,7 +72,7 @@ class RealismStep extends StatelessWidget {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Text(
-                'Porch Life',
+                'Patio Life',
                 style: TextStyle(
                   fontSize: 24,
                   fontWeight: FontWeight.w700,
@@ -82,7 +82,7 @@ class RealismStep extends StatelessWidget {
               const SizedBox(height: 6),
               Text(
                 'Wardrobe, likes, the story clock and Chaos work with or without '
-                'the Realism Engine. This switch starts where Porch Life has '
+                'the Realism Engine. This switch starts where Patio Life has '
                 'the engine; with it on, bond, trust, mood and Needs seed the '
                 'first chat.',
                 style: TextStyle(

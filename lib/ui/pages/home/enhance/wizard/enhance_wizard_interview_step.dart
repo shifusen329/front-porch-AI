@@ -148,7 +148,7 @@ class EnhanceInterviewChecklist extends StatelessWidget {
           (v) => onSelectionChanged(_with(lorebook: v)),
         ),
         row(
-          'Porch Life (wardrobe, ambitions, likes)',
+          'Patio Life (wardrobe, ambitions, likes)',
           'Propose what they wear and carry, long-term goals, and tastes — you keep or accept each list on the next step',
           selection.porchLife,
           (v) => onSelectionChanged(_with(porchLife: v)),

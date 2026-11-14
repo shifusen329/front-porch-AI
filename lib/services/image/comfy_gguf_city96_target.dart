@@ -10,16 +10,16 @@ import 'comfy_process_probe.dart';
 import 'local_model_roots.dart';
 
 const String _kNoUser =
-    'Front Porch cannot tell which user it runs as here, so it cannot check '
+    'Side Patio cannot tell which user it runs as here, so it cannot check '
     'that the ComfyUI it found is yours and left its loader alone. Update '
     'ComfyUI-GGUF by hand.';
 
 const String _kNoProcessOwner =
-    'Front Porch could not tell who owns the ComfyUI it found, so it left '
+    'Side Patio could not tell who owns the ComfyUI it found, so it left '
     'its loader alone. Update ComfyUI-GGUF by hand.';
 
 const String _kNoListeners =
-    'Front Porch cannot tell which program is listening on that port, so it '
+    'Side Patio cannot tell which program is listening on that port, so it '
     'cannot be sure which ComfyUI this is and left its loader alone. Update '
     'ComfyUI-GGUF by hand.';
 

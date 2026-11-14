@@ -29,9 +29,9 @@ enum PickerFailureKind {
   open(
     title: "The file window didn't open",
     body:
-        'Front Porch AI asked your computer for the window where you choose '
+        'Side Patio AI asked your computer for the window where you choose '
         "a file, but it didn't appear. Nothing was changed.\n\n"
-        "Press Try again. If it still doesn't appear, close Front Porch AI "
+        "Press Try again. If it still doesn't appear, close Side Patio AI "
         'and open it again.',
     retryLabel: 'Try again',
     icon: Icons.insert_drive_file_outlined,
@@ -39,9 +39,9 @@ enum PickerFailureKind {
   folder(
     title: "The folder window didn't open",
     body:
-        'Front Porch AI asked your computer for the window where you choose '
+        'Side Patio AI asked your computer for the window where you choose '
         "a folder, but it didn't appear. Nothing was changed.\n\n"
-        "Press Try again. If it still doesn't appear, close Front Porch AI "
+        "Press Try again. If it still doesn't appear, close Side Patio AI "
         'and open it again.',
     retryLabel: 'Try again',
     icon: Icons.folder_off_outlined,
@@ -58,7 +58,7 @@ enum PickerFailureKind {
   readFolder(
     title: "Couldn't look inside that folder",
     body:
-        "Front Porch AI couldn't read the folder you picked. It may have been "
+        "Side Patio AI couldn't read the folder you picked. It may have been "
         'moved or renamed, or your computer may not let the app open it. '
         'Nothing was imported.',
     retryLabel: 'Pick another folder',

@@ -1,6 +1,6 @@
 # The Realism Engine
 
-The Realism Engine is Front Porch AI's signature feature — the system that turns a character from a clever text generator into someone who *remembers how they feel about you*. This guide walks through every part of it in plain language: what it tracks, what you'll see on screen, and how to tune it.
+The Realism Engine is Side Patio AI's signature feature — the system that turns a character from a clever text generator into someone who *remembers how they feel about you*. This guide walks through every part of it in plain language: what it tracks, what you'll see on screen, and how to tune it.
 
 ---
 
@@ -49,15 +49,15 @@ The whole system is optional and **off by default**. When it's off, no extra eva
 
 You can control the Realism Engine at three levels:
 
-**1. In Settings (your default for new chats).** Open Settings → **Porch Life** (not General) and switch on **Realism Engine**. That's the default for new conversations. Journal, the story clock, Chaos, Pockets, and Objectives each have their **own** switch on that same tab — they no longer hide when Realism is off. Afterglow (older name: NSFW Cooldown), weather, Dreams, and the welcome-back recap live there too.
+**1. In Settings (your default for new chats).** Open Settings → **Patio Life** (not General) and switch on **Realism Engine**. That's the default for new conversations. Journal, the story clock, Chaos, Pockets, and Objectives each have their **own** switch on that same tab — they no longer hide when Realism is off. Afterglow (older name: NSFW Cooldown), weather, Dreams, and the welcome-back recap live there too.
 
 **2. On the character card.** The character creator and character editor both have a Realism Engine panel where you can set the opening state of a brand-new chat: starting short-term bond, long-term bond and trust, the opening emotion and its intensity, the time of day, the day number, and even the calendar date and clock time the story begins at. The same panel holds the optional features (**Afterglow**, Chaos Mode, the Director) and the character's needs baselines. These settings only seed *new* conversations — existing chats keep the state they've already built up.
 
-**3. In the chat itself.** In a one-on-one chat, the sidebar's **🎭 Character State** card has the master switch right in its header, and switching it on mid-conversation makes the engine read back through the conversation so it can catch up instead of starting cold. A group chat's header doesn't carry that switch — the group's master toggle is **Realism Engine for this group**, in **Group Settings → Realism**. Either way, the small **tune** icon in the Character State header opens a Simulation settings flyout with **Needs Simulation**, **One-Shot Eval** (Auto / On / Off), and **Afterglow** (older name: NSFW Enhancements). **Passage of Time** is only on Settings → Porch Life — that row is the live clock switch for every open chat.
+**3. In the chat itself.** In a one-on-one chat, the sidebar's **🎭 Character State** card has the master switch right in its header, and switching it on mid-conversation makes the engine read back through the conversation so it can catch up instead of starting cold. A group chat's header doesn't carry that switch — the group's master toggle is **Realism Engine for this group**, in **Group Settings → Realism**. Either way, the small **tune** icon in the Character State header opens a Simulation settings flyout with **Needs Simulation**, **One-Shot Eval** (Auto / On / Off), and **Afterglow** (older name: NSFW Enhancements). **Passage of Time** is only on Settings → Patio Life — that row is the live clock switch for every open chat.
 
 ![The settings page, where the Realism Engine defaults live](screenshots/new_settings.png)
 
-> **Tip:** Front Porch cards keep the card's authored opening seed on the first message (`first_mes`) — that greeting does **not** Read the Room. Unauthored alternate greetings (a missing / null overlay slot) still do, so the opening mood matches *that* greeting. An authored seed on an alt — including an empty `{}` inherit — skips Read the Room and uses the seed (mood, bond, trust, clock, needs, wardrobe). Swiping back to the first message restores the card defaults. Groups match 1:1.
+> **Tip:** Side Patio cards keep the card's authored opening seed on the first message (`first_mes`) — that greeting does **not** Read the Room. Unauthored alternate greetings (a missing / null overlay slot) still do, so the opening mood matches *that* greeting. An authored seed on an alt — including an empty `{}` inherit — skips Read the Room and uses the seed (mood, bond, trust, clock, needs, wardrobe). Swiping back to the first message restores the card defaults. Groups match 1:1.
 
 ---
 
@@ -125,7 +125,7 @@ None of the mechanics ever appear in the chat itself — no numbers, no "cooldow
 
 ## The Passage of Time
 
-With **Passage of Time** on (Settings → Porch Life), the story runs on a real clock and a real calendar — **the story's**, not yours. The date is not allowed to follow the real-world calendar when you reopen the chat.
+With **Passage of Time** on (Settings → Patio Life), the story runs on a real clock and a real calendar — **the story's**, not yours. The date is not allowed to follow the real-world calendar when you reopen the chat.
 
 - **Time moves after each reply.** The app asks how long that exchange took and advances the clock. A glance is at least one or two minutes, a long drive a couple of hours. A single turn can never move the clock more than **three hours** (180 minutes); bigger jumps are new days and out-of-character skips. **Same moment** only when the scene is one continuous instant. **Continue does not tick.** Regen/swipe rewind, then judge again.
 - **It can never freeze and it can never run away.** A bare “0 minutes”, garbage, or a failed eval on a normal send floors to **two minutes**. If it hasn't moved for **twelve** turns, the app snaps to the next period.

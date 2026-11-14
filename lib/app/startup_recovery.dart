@@ -122,7 +122,7 @@ class StartupRecovery {
           // Never dismiss as success: every DB action would fail confusingly.
           _rebuild(() {
             migrationStep =
-                'Backup restored. Please close and reopen Front Porch AI '
+                'Backup restored. Please close and reopen Side Patio AI '
                 'to finish.';
           });
         }
@@ -136,7 +136,7 @@ class StartupRecovery {
       if (context.mounted) {
         _rebuild(() {
           migrationStep =
-              'Restore failed. Please close and reopen Front Porch AI, '
+              'Restore failed. Please close and reopen Side Patio AI, '
               'then try another backup.';
         });
       }

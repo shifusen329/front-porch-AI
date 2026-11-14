@@ -1,6 +1,6 @@
 # Image Studio
 
-Front Porch **does not draw pictures**. You run a picture program (or a cloud image API). Front Porch sends it a prompt.
+Side Patio **does not draw pictures**. You run a picture program (or a cloud image API). Side Patio sends it a prompt.
 
 Your **chat** model is not the painter.
 
@@ -17,7 +17,7 @@ Phone: there is **no** full Studio. Phone **Models** can still generate one pict
 
 URL and model lists live **inside Studio**, not on the Voice & Media row.
 
-Front Porch will **not** start Draw Things, ComfyUI, or Automatic1111 for you.
+Side Patio will **not** start Draw Things, ComfyUI, or Automatic1111 for you.
 
 ---
 
@@ -29,7 +29,7 @@ Pick a chip in Studio. The tab **auto-tests** on open and when you switch chips.
 |---|---|---|---|
 | **Draw Things** | Draw Things on a **Mac**. Enable **gRPC**. | Host `127.0.0.1`, port **7859** | Not shown on Windows/Linux unless you already saved it. This is **gRPC**, not a website URL. |
 | **ComfyUI** | ComfyUI | `http://127.0.0.1:8188` | Edit = pick a recipe or **upload a workflow**. |
-| **AUTOMATIC1111** | A1111 or **Forge** | `http://127.0.0.1:7860` | Must launch with **`--api`**. Without it, Front Porch cannot talk to it. |
+| **AUTOMATIC1111** | A1111 or **Forge** | `http://127.0.0.1:7860` | Must launch with **`--api`**. Without it, Side Patio cannot talk to it. |
 | **Remote** | Nothing local | Same URL **and API key** as Settings → **Backend** | **Not a second key.** Empty key = Generate looks fine and does nothing useful. **You pay the cloud.** |
 
 **Connected** means the picture program answered and listed checkpoints. If the hint says it is not running — start it, load a model, Retry.

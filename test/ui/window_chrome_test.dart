@@ -18,7 +18,7 @@ void main() {
     expect(options.backgroundColor, isNotNull);
     expect(options.backgroundColor!.a, 1.0);
     expect(options.backgroundColor, AppColors.background);
-    expect(options.title, 'Front Porch AI');
+    expect(options.title, 'Side Patio AI');
     expect(options.size, const Size(1280, 720));
     expect(options.center, isTrue);
     expect(options.skipTaskbar, isFalse);
@@ -34,7 +34,7 @@ void main() {
       isTrue,
       reason: 'Win/Linux must not paint porch charcoal on the native window',
     );
-    expect(options.title, 'Front Porch AI');
+    expect(options.title, 'Side Patio AI');
     expect(
       mainWindowOptions(isMacOS: true).backgroundColor,
       isNot(options.backgroundColor),
@@ -60,11 +60,11 @@ void main() {
   test('Rawhide and nightly builds name themselves in the window title', () {
     expect(
       windowTitleForVersion('1.2.0-rawhide.20261016.abc1234'),
-      'Front Porch AI Rawhide',
+      'Side Patio AI Rawhide',
     );
-    expect(windowTitleForVersion('1.2.0-nightly'), 'Front Porch AI Rawhide');
-    expect(windowTitleForVersion('1.2.0'), 'Front Porch AI');
-    expect(windowTitleForVersion('1.2.0-beta1'), 'Front Porch AI');
+    expect(windowTitleForVersion('1.2.0-nightly'), 'Side Patio AI Rawhide');
+    expect(windowTitleForVersion('1.2.0'), 'Side Patio AI');
+    expect(windowTitleForVersion('1.2.0-beta1'), 'Side Patio AI');
     expect(mainWindowOptions().title, appWindowTitle);
   });
 

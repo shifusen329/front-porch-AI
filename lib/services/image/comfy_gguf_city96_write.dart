@@ -43,7 +43,7 @@ Future<City96Judgement> city96Judge(
   final me = await probe.currentPrincipal();
   if (me == null) {
     return refuse(
-      'Front Porch cannot tell which user it runs as here, so it cannot '
+      'Side Patio cannot tell which user it runs as here, so it cannot '
       'check whose ComfyUI-GGUF loader this is and left it alone. Update '
       'ComfyUI-GGUF by hand.',
     );
@@ -63,7 +63,7 @@ Future<City96Judgement> city96Judge(
     final facts = await probe.pathFacts(path, folder: isFolder);
     if (facts == null) {
       return refuse(
-        'Front Porch could not check who owns its $what, so it left the '
+        'Side Patio could not check who owns its $what, so it left the '
         'loader alone.',
       );
     }
@@ -78,7 +78,7 @@ Future<City96Judgement> city96Judge(
     final owner = facts.owner;
     if (owner == null) {
       return refuse(
-        'Front Porch could not check who owns its $what, so it left the '
+        'Side Patio could not check who owns its $what, so it left the '
         'loader alone.',
       );
     }
@@ -86,7 +86,7 @@ Future<City96Judgement> city96Judge(
       return refuse(
         facts.ownerIsAdmin
             ? 'Its $what is owned by an administrator (root, Administrators '
-                  'or SYSTEM), so Front Porch left it alone. Update '
+                  'or SYSTEM), so Side Patio left it alone. Update '
                   'ComfyUI-GGUF by hand.'
             : 'Its $what belongs to another user, so the loader was left '
                   'alone.',
@@ -95,7 +95,7 @@ Future<City96Judgement> city96Judge(
     final canWrite = facts.othersCanWrite;
     if (canWrite == null) {
       return refuse(
-        'Front Porch could not check who else can write to its $what, so it '
+        'Side Patio could not check who else can write to its $what, so it '
         'left the loader alone.',
       );
     }
@@ -177,7 +177,7 @@ Future<void> writeCity96Loader(
     await temp.rename(loader.path);
   } on UnsupportedError {
     throw const City96WriteRefused(
-      'Front Porch cannot write this file safely on this system, so its '
+      'Side Patio cannot write this file safely on this system, so its '
       'ComfyUI-GGUF loader was left alone. Update ComfyUI-GGUF by hand.',
     );
   } catch (_) {

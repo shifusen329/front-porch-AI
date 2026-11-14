@@ -138,7 +138,7 @@ Future<PathFacts?> windowsPathFacts(
           : windowsOthersCanWrite(aces, me: me, folder: folder),
       problem: aces == null
           ? 'Its ComfyUI-GGUF folder has no access list at all, so anyone can '
-                'change it. Front Porch left its loader alone.'
+                'change it. Side Patio left its loader alone.'
           : null,
     );
   } finally {

@@ -67,7 +67,7 @@ If this page doesn’t cover it, try [Troubleshooting](troubleshooting.md). Stil
 - [AFK / they keep talking while I'm away](#afk--they-keep-talking-while-im-away)
 - [Where do I set their job?](#where-do-i-set-their-job)
 - [Custom weather / seasons](#custom-weather--seasons)
-- [Porch Stories — how do I start?](#porch-stories--how-do-i-start)
+- [Patio Stories — how do I start?](#patio-stories--how-do-i-start)
 - [Import a lorebook](#import-a-lorebook)
 - [Reprocess Needs](#reprocess-needs)
 - [Scan & Clean vs Reclaim](#scan--clean-vs-reclaim)
@@ -122,7 +122,7 @@ After that, chatting, memory, and local voices work offline.
 **Two extra programs you might run yourself:**
 
 1. **KoboldCpp** — talks to local chat models. The app **downloads and starts this for you** (Settings → Backend).
-2. **A picture program** — Draw Things, ComfyUI, or Automatic1111/Forge. Front Porch **does not** install or start that. You do. Then you point Image Studio at it.
+2. **A picture program** — Draw Things, ComfyUI, or Automatic1111/Forge. Side Patio **does not** install or start that. You do. Then you point Image Studio at it.
 
 You need the internet for: cloud AI, cloud voices, The Stoop, downloading new models.
 
@@ -183,7 +183,7 @@ Also: thin character cards (no example dialogue) repeat. Add examples. Some mode
 2. Model too small.
 3. Temperature way too low or way too high. Try 0.85–1.0.
 4. Settings → **General** → system prompt fighting the card. Clear it or use a preset.
-5. Realism Engine off — no leftover mood between turns. Settings → **Porch Life**.
+5. Realism Engine off — no leftover mood between turns. Settings → **Patio Life**.
 
 ### Where do I get characters?
 
@@ -200,7 +200,7 @@ Yes. **Import Cards** for PNG/JSON. **Import Backyard AI** for `.byaf`. Lorebook
 
 ## Pictures (Image Studio)
 
-**Front Porch does not draw the picture.** It sends a prompt to **another program** (or a cloud image API) that you already have running. Your *chat* model is not the picture-maker.
+**Side Patio does not draw the picture.** It sends a prompt to **another program** (or a cloud image API) that you already have running. Your *chat* model is not the picture-maker.
 
 ### I don't see a picture button
 
@@ -214,7 +214,7 @@ Yes. **Import Cards** for PNG/JSON. **Import Backyard AI** for `.byaf`. Lorebook
 
 | Program | Job |
 |---|---|
-| Front Porch | Chat, ✨ Studio, send the prompt |
+| Side Patio | Chat, ✨ Studio, send the prompt |
 | Draw Things / ComfyUI / A1111 / Forge / a cloud image API | Actually paint the pixels |
 
 Recipe:
@@ -250,7 +250,7 @@ Mac only. Windows/Linux will not show this chip unless you already saved it.
 
 ### Automatic1111 / Forge
 
-1. Start the WebUI **with `--api`**. Without `--api`, Front Porch cannot talk to it.
+1. Start the WebUI **with `--api`**. Without `--api`, Side Patio cannot talk to it.
 2. Default address: `http://127.0.0.1:7860`.
 3. Studio → **AUTOMATIC1111** (Forge uses this same chip).
 4. Wait for connected.
@@ -301,7 +301,7 @@ A character shop built into the Android app (**Characters → New → Browse The
 
 Download a single, a whole group, or a Place. Uploads wait for a moderator. Strictly 18+. Suggestive cards stay hidden until you tap 🔞.
 
-The rest of Front Porch never needs this.
+The rest of Side Patio never needs this.
 
 ### Do I need an account?
 
@@ -354,9 +354,9 @@ Never: your chats. Delete the account from the app to wipe Stoop data. [Privacy]
 
 ### Where did the switches go?
 
-**Settings → Porch Life.** Not General.
+**Settings → Patio Life.** Not General.
 
-Journal, clock, Chaos, Pockets, Objectives each have **their own** switch. Realism is not the master key. Full list: [Porch Life](porch-life.md).
+Journal, clock, Chaos, Pockets, Objectives each have **their own** switch. Realism is not the master key. Full list: [Patio Life](patio-life.md).
 
 **18+ themes** is still Settings → **General**.
 
@@ -364,9 +364,9 @@ Journal, clock, Chaos, Pockets, Objectives each have **their own** switch. Reali
 
 The story has **its own clock**. It is **not** your wall clock and it does **not** follow today's real date.
 
-**Turn it on:** Settings → **Porch Life** → **Passage of Time**.
+**Turn it on:** Settings → **Patio Life** → **Passage of Time**.
 
-That row does **not** need the Realism Engine. **Passage of Time on is enough, engine on or off.** Settings → Porch Life → **Passage of Time** is the only live clock switch. On means every open chat's clock runs. Off pauses them immediately.
+That row does **not** need the Realism Engine. **Passage of Time on is enough, engine on or off.** Settings → Patio Life → **Passage of Time** is the only live clock switch. On means every open chat's clock runs. Off pauses them immediately.
 
 **What “auto” means**
 
@@ -408,13 +408,13 @@ Set the **opening date and clock** on the character card if this is 1887, not �
 - **Clock In** (job/hours) — uses this clock. “They're at work” is the occupation feature, not a stuck clock.
 - **Planner** — needs Time + Objectives + Journal.
 
-[Porch Life](porch-life.md). Deep numbers: [Realism Engine](realism-engine.md#the-passage-of-time).
+[Patio Life](patio-life.md). Deep numbers: [Realism Engine](realism-engine.md#the-passage-of-time).
 
 ### Why isn't the clock moving?
 
 Do these in order:
 
-1. Settings → **Porch Life** → **Passage of Time** is on.
+1. Settings → **Patio Life** → **Passage of Time** is on.
 2. You hit **Continue** — that does not advance time. Send a new message.
 3. No model / backend not running — auto time is an AI question. It cannot judge minutes without a model.
 4. You expected a 6-hour jump from one reply — auto **cannot** do that. [Skip](#how-do-i-skip-time).
@@ -449,11 +449,11 @@ AFK / Dynamic Responses can also eat story-time per scene (hours / half day / fu
 
 **Clock In.** They have a job and hours on the **story** clock. Skip a turn during a shift → banner. Night skip lets them rest. They can still talk to you from work (“with you” is scored after they speak).
 
-Not a stuck clock. Change hours, skip to after the shift, or turn occupation off. [Clock In](porch-life.md#clock-in).
+Not a stuck clock. Change hours, skip to after the shift, or turn occupation off. [Clock In](patio-life.md#clock-in).
 
 ### What are Pockets?
 
-Clothes and stuff they carry. Own switch on Porch Life. Does **not** need Realism. Journal → **Belongings**. [Pockets](porch-life.md#pockets--wardrobe).
+Clothes and stuff they carry. Own switch on Patio Life. Does **not** need Realism. Journal → **Belongings**. [Pockets](patio-life.md#pockets--wardrobe).
 
 ### What is the Realism Engine?
 
@@ -493,7 +493,7 @@ It sends after ~2 seconds of silence. Headset. Lower mic gain. Hang up and call 
 
 ### AI Enhance
 
-Home screen → **right-click the character** → **AI Enhance**. Pick a chat. It interviews you, you tick what to rewrite, it saves **Name (Enhanced)**. You can bring those chats along. It is **not** in Porch Life.
+Home screen → **right-click the character** → **AI Enhance**. Pick a chat. It interviews you, you tick what to rewrite, it saves **Name (Enhanced)**. You can bring those chats along. It is **not** in Patio Life.
 
 ### Arrows on the portrait
 
@@ -515,9 +515,9 @@ Likes / dislikes are **chip lists** on Details, not the personality paragraph. I
 
 Worlds → edit the Place → climate editor. **2 to 8** seasons (not stuck at 4). Each season has a start month/day — overlap blocks save. Day–night swing = how hard it cools after sundown. You can start from a built-in biome. Atmosphere: Breathable / Thin / Unbreathable / Hostile. Gravity: Earth / Low / High / Micro.
 
-### Porch Stories — how do I start?
+### Patio Stories — how do I start?
 
-Backend must be running. Home → Porch Stories → new project. Steps: **Engine → Concept → Style → Format → Cast → Review**. If you ticked “use chat history,” a Distiller pass runs *before* the bible so it tracks what actually happened. Then Architect (bible) → Act Structurer → scene beats → prose. Chat → **Turn Into a Story…** is the shortcut (desktop).
+Backend must be running. Home → Patio Stories → new project. Steps: **Engine → Concept → Style → Format → Cast → Review**. If you ticked “use chat history,” a Distiller pass runs *before* the bible so it tracks what actually happened. Then Architect (bible) → Act Structurer → scene beats → prose. Chat → **Turn Into a Story…** is the shortcut (desktop).
 
 ### Import a lorebook
 
@@ -529,7 +529,7 @@ SillyTavern **SQLite** import is a real path too (characters + chats), not only 
 
 ### Reprocess Needs
 
-Turned Needs on mid-chat, or an eval went weird: **Reprocess Needs Deltas** rebuilds Needs history from that conversation. [Porch Life](porch-life.md#reprocess-needs).
+Turned Needs on mid-chat, or an eval went weird: **Reprocess Needs Deltas** rebuilds Needs history from that conversation. [Patio Life](patio-life.md#reprocess-needs).
 
 ### Scan & Clean vs Reclaim
 

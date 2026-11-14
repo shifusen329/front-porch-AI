@@ -74,7 +74,7 @@ class Sidebar extends StatelessWidget {
               fit: BoxFit.scaleDown,
               alignment: Alignment.centerLeft,
               child: Text(
-                'FRONT PORCH AI',
+                'SIDE PATIO AI',
                 style: theme.textTheme.titleMedium?.copyWith(
                   fontWeight: FontWeight.bold,
                   letterSpacing: 1.2,

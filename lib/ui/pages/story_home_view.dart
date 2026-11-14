@@ -63,7 +63,7 @@ class StoryHomeView extends StatelessWidget {
                       children: [
                         Flexible(
                           child: Text(
-                            'Porch Stories',
+                            'Patio Stories',
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
                             style: StudioType.ui(

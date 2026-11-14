@@ -107,7 +107,7 @@ Map<String, dynamic> buildOpenCodeConfigMap({
     'provider': {
       kOpenCodePorchProvider: {
         'npm': kOpenCodeCompatibleNpm,
-        'name': 'Front Porch',
+        'name': 'Side Patio',
         'options': {'baseURL': baseUrl, 'apiKey': apiKey},
         'models': {
           slot: {'id': slot, 'name': slot, 'tool_call': true},

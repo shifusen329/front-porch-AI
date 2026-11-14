@@ -27,10 +27,10 @@ const String kLookupForceUsage =
     'Say what to look up after --. For example: /search -- the name';
 
 const String _kLookupWebOff =
-    'Turn on Web Search in Settings → Porch Life to use /search.';
+    'Turn on Web Search in Settings → Patio Life to use /search.';
 
 const String _kLookupNoWiki =
-    'This chat has no wiki. Pick one in Porch Life to use /wiki.';
+    'This chat has no wiki. Pick one in Patio Life to use /wiki.';
 
 const String _kLookupOnce = 'Use /search and /wiki once each.';
 

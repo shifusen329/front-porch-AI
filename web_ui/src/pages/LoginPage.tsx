@@ -35,7 +35,7 @@ export function LoginPage() {
         // Network failure, not a wrong password — the server stopped
         // answering between page load and this submit.
         setError(
-          'Can’t reach Front Porch AI on your computer — make sure the app '
+          'Can’t reach Side Patio AI on your computer — make sure the app '
           + 'is open and the web server is on, then try again.',
         );
       }

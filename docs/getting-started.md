@@ -1,6 +1,6 @@
 # Getting Started
 
-Welcome to Front Porch AI — a private, offline-first app for chatting with AI characters, right on your own computer.
+Welcome to Side Patio AI — a private, offline-first app for chatting with AI characters, right on your own computer.
 
 This guide walks you from a fresh install to your first conversation. No technical background needed.
 
@@ -8,7 +8,7 @@ This guide walks you from a fresh install to your first conversation. No technic
 
 ## Table of Contents
 
-1. [What Is Front Porch AI?](#what-is-front-porch-ai)
+1. [What Is Side Patio AI?](#what-is-side-patio-ai)
 2. [What You Need to Run It](#what-you-need-to-run-it)
 3. [Installing the App](#installing-the-app)
 4. [Your First Launch](#your-first-launch)
@@ -19,20 +19,20 @@ This guide walks you from a fresh install to your first conversation. No technic
 
 ---
 
-## What Is Front Porch AI?
+## What Is Side Patio AI?
 
-Front Porch AI is a desktop app for Windows, macOS, and Linux that lets you chat, roleplay, and tell stories with AI characters — with everything running on *your* machine.
+Side Patio AI is a desktop app for Windows, macOS, and Linux that lets you chat, roleplay, and tell stories with AI characters — with everything running on *your* machine.
 
 Out of the box, the app runs AI models locally, so your conversations never leave your computer. If you'd rather use a big cloud model instead, you can connect services like OpenRouter — but that's always your choice, never the default.
 
 What makes it special:
 
-- **The Realism Engine** — characters have moods, build trust with you, feel time passing, develop obsessions and goals, and grow new personality traits as your story unfolds. Settings → **Porch Life** is where the defaults for Journal, the clock, Pockets, Chaos, and Objectives live — each on its own, Realism is not the master key.
+- **The Realism Engine** — characters have moods, build trust with you, feel time passing, develop obsessions and goals, and grow new personality traits as your story unfolds. Settings → **Patio Life** is where the defaults for Journal, the clock, Pockets, Chaos, and Objectives live — each on its own, Realism is not the master key.
 - **Long-term memory** — each character keeps a private journal of what mattered and brings it back later. Those memories belong to that one chat and never leak into another.
 - **Voice** — characters can speak (local text-to-speech with 50+ voices) and you can talk back (push-to-talk voice input). Cloud voices from ElevenLabs and OpenAI are optional extras.
 - **Group chats** — put several characters in one scene and watch them interact.
 - **Worlds and places** — give a story a setting with its own lore, seasons, weather and climate. A place can even have thin air or heavy gravity, and characters react to it.
-- **Porch Stories** — turn your chats into full illustrated novels.
+- **Patio Stories** — turn your chats into full illustrated novels.
 - **The Stoop** — a built-in community hub for sharing and downloading characters, whole group casts, and places. Browse and download without an account; sharing and comments need a free one. Opt-in, strictly 18+. Details: [FAQ → The Stoop](faq.md#what-is-the-stoop).
 
 It's free and open-source (AGPL-3.0). Your characters, chats, and memories stay on your machine.
@@ -43,7 +43,7 @@ It's free and open-source (AGPL-3.0). Your characters, chats, and memories stay 
 
 ## What You Need to Run It
 
-Front Porch AI runs on a wide range of hardware. A gaming PC is great; a modest laptop works too.
+Side Patio AI runs on a wide range of hardware. A gaming PC is great; a modest laptop works too.
 
 | | Minimum | Recommended |
 |---|---|---|
@@ -79,11 +79,11 @@ On Linux you can also install through your package manager (recommended — upda
 
 ## Your First Launch
 
-The first time you open Front Porch AI, a dark overlay titled **"Starting Front Porch AI"** appears while it checks whether an AI engine is already installed. There's no long wizard to click through — just one question.
+The first time you open Side Patio AI, a dark overlay titled **"Starting Side Patio AI"** appears while it checks whether an AI engine is already installed. There's no long wizard to click through — just one question.
 
 If no engine is found, the overlay asks **"How will you run your AI?"** and offers three answers:
 
-- **KoboldCpp — managed by Front Porch AI (recommended).** The app downloads and runs the AI engine for you (KoboldCpp is the program that actually runs AI models on your computer). The download starts immediately, in the background.
+- **KoboldCpp — managed by Side Patio AI (recommended).** The app downloads and runs the AI engine for you (KoboldCpp is the program that actually runs AI models on your computer). The download starts immediately, in the background.
 - **I have my own backend.** OpenRouter, Nano-GPT, oMLX, LM Studio, or any OpenAI-compatible service — local or cloud. Nothing is downloaded; you fill in the details in **Settings → Backend**.
 - **Not sure yet.** Same as the first option: the engine is fetched quietly in the background so everything just works when you're ready.
 
@@ -101,7 +101,7 @@ If setup itself hits a problem, you'll get a plain-English error with **Retry Se
 
 *On a nightly:* you may be offered the option to import a copy of your stable library so your characters are available for testing.
 
-![Front Porch AI home screen — your character library](screenshots/home_new.png)
+![Side Patio AI home screen — your character library](screenshots/home_new.png)
 
 *The home screen after setup. Your characters, folders, and group chats live here. The toolbar at the top handles creating, importing, and searching.*
 
@@ -155,7 +155,7 @@ Enter your API key once and you're done. Remember: remote means your chat text i
 
 ### Option C: Mix and match
 
-Plenty of people run a local model for everyday chatting (free, private, unlimited) and switch to a remote model for heavy lifting — like generating a detailed new character or writing a Porch Stories novel. Switching backends takes a few seconds in Settings, and the app remembers your last setup.
+Plenty of people run a local model for everyday chatting (free, private, unlimited) and switch to a remote model for heavy lifting — like generating a detailed new character or writing a Patio Stories novel. Switching backends takes a few seconds in Settings, and the app remembers your last setup.
 
 ---
 
@@ -210,14 +210,14 @@ Everything auto-saves. Close the app mid-scene and pick it up tomorrow exactly w
 
 ## Importing Characters
 
-Front Porch AI speaks the same character-card language as the rest of the community, so thousands of ready-made characters just work.
+Side Patio AI speaks the same character-card language as the rest of the community, so thousands of ready-made characters just work.
 
 **Supported formats**
 
 - **PNG character cards** — the standard format used by SillyTavern, Chub.ai, and friends. The character data is embedded inside the image itself.
 - **JSON files** — the same data without the picture.
 - **Backyard AI archives (`.byaf`)** — if you're coming from Backyard AI, your characters can escape here intact.
-- **Places (`.fpworld`)** — a whole setting in one file: lore, climate and cover art. Import these from the **Worlds** page in the left sidebar. `.fpworld` files need Front Porch AI 1.2 or newer.
+- **Places (`.fpworld`)** — a whole setting in one file: lore, climate and cover art. Import these from the **Worlds** page in the left sidebar. `.fpworld` files need Side Patio AI 1.2 or newer.
 
 **How to import**
 
@@ -238,11 +238,11 @@ For the full story on cards, the AI editor, and lorebooks, see the **[Characters
 
 ## Next Steps
 
-**Make it feel alive** → Settings → **Porch Life**, then the [Realism Engine guide](realism-engine.md). Bond and trust, story time, Pockets, Chaos, needs. Clock In (they have a job) is on the character **Details** tab.
+**Make it feel alive** → Settings → **Patio Life**, then the [Realism Engine guide](realism-engine.md). Bond and trust, story time, Pockets, Chaos, needs. Clock In (they have a job) is on the character **Details** tab.
 
 **Build your cast** → the [Characters Guide](characters.md). The card format, AI-assisted creation and editing, lorebooks, expression images, and organizing a big library.
 
-**Explore everything else** → [Chatting](chatting.md), [Porch Life](porch-life.md), [Image Studio](image-studio.md), [Web & Phone](web-phone.md), [User Guide](user-guide.md).
+**Explore everything else** → [Chatting](chatting.md), [Patio Life](patio-life.md), [Image Studio](image-studio.md), [Web & Phone](web-phone.md), [User Guide](user-guide.md).
 
 **Stuck or curious?**
 

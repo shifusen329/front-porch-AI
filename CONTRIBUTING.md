@@ -1,11 +1,11 @@
-# Contributing to Front Porch AI
+# Contributing to Side Patio AI
 
 Thanks for your interest in contributing. Contributions are welcome from
 developers of all skill levels.
 
 ## Licensing
 
-Front Porch AI is licensed under the **GNU Affero General Public License,
+Side Patio AI is licensed under the **GNU Affero General Public License,
 version 3 or (at your option) any later version** (`AGPL-3.0-or-later`).
 Releases before v0.9.0 were GPLv3.
 
@@ -219,4 +219,4 @@ Native libraries ship inside their pub packages. No post-build copy step.
 - [Flutter docs](https://docs.flutter.dev/) · [Effective Dart](https://dart.dev/effective-dart/style)
 - [Discord](https://discord.gg/e4tET6rpdv)
 
-Thanks for contributing to Front Porch AI.
+Thanks for contributing to Side Patio AI.

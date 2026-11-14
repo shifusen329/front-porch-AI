@@ -121,8 +121,8 @@ class WardrobeChipSection extends StatelessWidget {
                 if (!globalOn) ...[
                   const SizedBox(height: 8),
                   Text(
-                    'Porch Life has Pockets off. This starting kit is saved; '
-                    'tracking stays off until Settings → Porch Life turns '
+                    'Patio Life has Pockets off. This starting kit is saved; '
+                    'tracking stays off until Settings → Patio Life turns '
                     'Pockets on.',
                     style: TextStyle(
                       fontSize: 12,
@@ -150,7 +150,7 @@ class WardrobeChipSection extends StatelessWidget {
                   hintText: 'e.g. car keys',
                   helper:
                       'Tracked once Pockets & Wardrobe is switched on in '
-                      'Settings → Porch Life and this character\'s switch is '
+                      'Settings → Patio Life and this character\'s switch is '
                       'on. Up to $kMaxWorn of each; the oldest drops off if a '
                       'character picks up more.',
                 ),
@@ -197,7 +197,7 @@ class WardrobeChipSection extends StatelessWidget {
               ),
               Text(
                 'When off, this character skips inventory tracking even if '
-                'Porch Life has Pockets on. Old cards stay on.',
+                'Patio Life has Pockets on. Old cards stay on.',
                 style: TextStyle(
                   color: AppColors.textTertiary(context),
                   fontSize: 11,

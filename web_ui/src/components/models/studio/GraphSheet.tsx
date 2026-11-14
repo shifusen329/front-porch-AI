@@ -42,8 +42,8 @@ export function GraphSheet(props: {
         setEdit(cat.editGraphs ?? []);
         setNote(
           props.backend === 'comfyui'
-            ? 'The first group is built into Front Porch. Saved workflows are only listed for the mode their graph matches.'
-            : 'These graphs are built into Front Porch. Connect ComfyUI to also list that install’s templates and saved workflows.',
+            ? 'The first group is built into Side Patio. Saved workflows are only listed for the mode their graph matches.'
+            : 'These graphs are built into Side Patio. Connect ComfyUI to also list that install’s templates and saved workflows.',
         );
       })
       .catch(() => {

@@ -61,7 +61,7 @@ class PorchImporter {
           } else {
             report.refused.add(
               '“${f.name}” isn’t a .porch or .porchpack file, so it wasn’t '
-              'imported. Pick a file Front Porch AI exported as .porch or '
+              'imported. Pick a file Side Patio AI exported as .porch or '
               '.porchpack.',
             );
           }

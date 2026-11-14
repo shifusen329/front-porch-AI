@@ -413,7 +413,7 @@ export function PorchLifeSettings() {
 
   return (
     <section className="card pl-section" data-testid="porch-life-card">
-      <h3>Porch Life</h3>
+      <h3>Patio Life</h3>
       <p className="muted small pl-intro">
         Everything that makes a character feel like they live somewhere. Each switch says plainly what it needs — many need nothing at all.
       </p>
@@ -437,7 +437,7 @@ export function PorchLifeSettings() {
           icon="🎭"
           label="Realism Engine"
           need="core"
-          blurb="Bond and trust, moods that carry between turns, physical state — how the character feels about what you just did. Needs, the story clock and desire all read from it; the rest of Porch Life runs with or without it, and every row says which it is."
+          blurb="Bond and trust, moods that carry between turns, physical state — how the character feels about what you just did. Needs, the story clock and desire all read from it; the rest of Patio Life runs with or without it, and every row says which it is."
           value={engineOn}
           onChange={(v) => set('realismDefault', v)}
         />

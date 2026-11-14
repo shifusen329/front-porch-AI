@@ -101,7 +101,7 @@ Future<void> importHomePorchFiles(BuildContext context) async {
   final picked = await GuardedPicker.pickFiles(
     context,
     category: PickerPrefs.catImport,
-    dialogTitle: 'Import Front Porch characters',
+    dialogTitle: 'Import .porch characters',
     type: FileType.custom,
     allowedExtensions: const [kPorchExtension, kPorchPackExtension],
     allowMultiple: true,

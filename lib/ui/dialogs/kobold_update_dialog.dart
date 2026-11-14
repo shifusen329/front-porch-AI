@@ -186,7 +186,7 @@ class _KoboldUpdateDialogState extends State<KoboldUpdateDialog> {
       : '';
 
   String get _tooOldWords =>
-      'This version of Front Porch AI writes settings that KoboldCpp '
+      'This version of Side Patio AI writes settings that KoboldCpp '
       '${KoboldBinaryVersion.minimum} and newer understand. You have $_have, '
       'so it cannot start until it is updated. Updating keeps your models '
       'and presets.\n\n'

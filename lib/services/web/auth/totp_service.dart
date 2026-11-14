@@ -27,11 +27,11 @@ import 'package:otp/otp.dart';
 /// is shown only once during enrollment and never re-sent afterward.
 class TotpService {
   TotpService({int Function()? nowMs})
-      : _nowMs = nowMs ?? (() => DateTime.now().millisecondsSinceEpoch);
+    : _nowMs = nowMs ?? (() => DateTime.now().millisecondsSinceEpoch);
 
   final int Function() _nowMs;
 
-  static const String _issuer = 'Front Porch AI';
+  static const String _issuer = 'Side Patio AI';
   static const int _digits = 6;
   static const int _interval = 30;
   static const Algorithm _algorithm = Algorithm.SHA1;

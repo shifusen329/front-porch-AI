@@ -98,7 +98,7 @@ String? koboldShortModelWarning(int? modelMax) =>
     modelMax == null || modelMax <= 0 || modelMax >= kKoboldContextFloor
     ? null
     : 'This model was made for ${koboldTokens(modelMax)} tokens of chat. '
-          'Front Porch needs at least ${koboldTokens(kKoboldContextFloor)}, so '
+          'Side Patio needs at least ${koboldTokens(kKoboldContextFloor)}, so '
           'it may not work well here. A model made for longer chats is '
           'recommended.';
 

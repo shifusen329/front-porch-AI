@@ -68,7 +68,7 @@ class EpubGeneratorService {
     chapterHtmlFiles['title.html'] = _buildHtmlWrap(project.title, '''
       <div style="text-align: center; margin-top: 25%;">
         <h1>${_escapeXml(project.title)}</h1>
-        <p><i>A Story by Front Porch AI</i></p>
+        <p><i>A Story by Side Patio AI</i></p>
         <br/><br/>
         <p>${_escapeXml(project.concept)}</p>
       </div>
@@ -160,7 +160,7 @@ class EpubGeneratorService {
 <package xmlns="http://www.idpf.org/2007/opf" unique-identifier="BookId" version="2.0">
   <metadata xmlns:dc="http://purl.org/dc/elements/1.1/" xmlns:opf="http://www.idpf.org/2007/opf">
     <dc:title>${_escapeXml(project.title)}</dc:title>
-    <dc:creator opf:role="aut">Front Porch AI</dc:creator>
+    <dc:creator opf:role="aut">Side Patio AI</dc:creator>
     <dc:language>en</dc:language>
     <dc:identifier id="BookId" opf:scheme="UUID">urn:uuid:$uuid</dc:identifier>
   </metadata>

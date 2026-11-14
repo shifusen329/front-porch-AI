@@ -1,6 +1,6 @@
 # Characters
 
-Characters are the heart of Front Porch AI. This guide covers everything about them — where to find ready-made ones, how to make your own, what's actually inside a character card, and how to keep a growing library organized.
+Characters are the heart of Side Patio AI. This guide covers everything about them — where to find ready-made ones, how to make your own, what's actually inside a character card, and how to keep a growing library organized.
 
 ---
 
@@ -28,11 +28,11 @@ Cards come in two common shapes:
 - **PNG image** — the most common. The picture *is* the character's avatar, and all the personality data is hidden inside the image file itself. This is the format most character-sharing sites use.
 - **JSON file** — the same data as plain text, without an image.
 
-Front Porch AI reads and writes the **V2 card format** — the same standard used by SillyTavern, Chub.ai, RisuAI, and most of the character-chat world. Older V1 cards import fine too. Cards travel freely between these apps: anything you make here works there, and vice versa.
+Side Patio AI reads and writes the **V2 card format** — the same standard used by SillyTavern, Chub.ai, RisuAI, and most of the character-chat world. Older V1 cards import fine too. Cards travel freely between these apps: anything you make here works there, and vice versa.
 
-Front Porch's own extras (the Realism Engine starting state, chat colors, and so on) ride along inside the card's standard *extensions* area — I call that block "V2.5", but the file itself is still a plain V2 card that any other app can open.
+Side Patio's own extras (the Realism Engine starting state, chat colors, and so on) ride along inside the card's standard *extensions* area — I call that block "V2.5", but the file itself is still a plain V2 card that any other app can open.
 
-> **Rescuing Backyard AI characters:** Front Porch AI also imports Backyard AI's `.byaf` archive format, so characters stranded there can move in. They're converted to standard V2 cards on the way. Every picture in the archive lands in the **Avatar Gallery** (first image is the portrait; the rest are looks). The import screen offers to bring their **chat history** and their **Backyard sampler settings** across too, so the imported chat picks up where it left off and sounds the way it used to. The same `.byaf` import works in the phone/browser library, not only on desktop.
+> **Rescuing Backyard AI characters:** Side Patio AI also imports Backyard AI's `.byaf` archive format, so characters stranded there can move in. They're converted to standard V2 cards on the way. Every picture in the archive lands in the **Avatar Gallery** (first image is the portrait; the rest are looks). The import screen offers to bring their **chat history** and their **Backyard sampler settings** across too, so the imported chat picks up where it left off and sounds the way it used to. The same `.byaf` import works in the phone/browser library, not only on desktop.
 
 ---
 
@@ -133,7 +133,7 @@ A quick tour of the fields, whether you're writing your own or editing an import
 | **Ambitions** | Plan-line chips on **Details** | Not the Personality paragraph. |
 | **Likes / Dislikes** | Chip lists on Details | Separate from Personality prose. |
 | **Intimate into / not into** | Chip lists | Only if Settings → General → **18+ themes** is on. |
-| **Occupation** | Job, brief, hours, weekdays | Seeds [Clock In](porch-life.md#clock-in) for **new** chats. |
+| **Occupation** | Job, brief, hours, weekdays | Seeds [Clock In](patio-life.md#clock-in) for **new** chats. |
 | **Birthday** | Year, month, day (no Feb 29) | Story-calendar age. The Journal keeps one card that heats up before the day. |
 | **Worn / carrying** | Wardrobe + pockets on the card | Seeds Pockets. The **Pockets switch** still has to be on in the chat. |
 
@@ -168,7 +168,7 @@ Right-click any card in the library to get at all of this. (Folder cards also ha
 - **Import Character Lore** — pull another card's lorebook entries into *this* character. Not the same as **Import Lorebook** (that page can send a file to a new Place, characters, a group, or the current chat).
 - **Export lorebook** — on Edit Character → Lorebook, **Export file** saves these entries as a world-info JSON file. **Import file** on that same tab reads it back.
 - **Avatar Gallery** — portraits, alternate looks, expression images. You can **crop** in-app before save. The ★ marks the canonical avatar (baked into the PNG on export).
-- **AI Enhance** — Home **right-click only** (not Porch Life). Interviews from a chosen chat, you tick what to rewrite, saves `Name (Enhanced)`, optional bring-chats.
+- **AI Enhance** — Home **right-click only** (not Patio Life). Interviews from a chosen chat, you tick what to rewrite, saves `Name (Enhanced)`, optional bring-chats.
 - **Duplicate Character** — full copy named "(duplicate)".
 - **Export PNG / Export JSON**.
 - **Move to Folder… / Remove from Folder / Delete**.
@@ -224,7 +224,7 @@ Give a character pictures of the places they spend time — their porch, their k
 
 ## Group Cards — Sharing a Whole Cast
 
-A Front Porch original: export an entire **group chat as one PNG file** — every member with their avatars and lorebooks, the group's scenario and opening message, the speaking order, attached worlds, per-member objectives, *and* the cast's starting Realism state (who trusts whom, everyone's mood and needs). Import it on another machine and the whole living scene rebuilds itself, ready to play.
+A Side Patio original: export an entire **group chat as one PNG file** — every member with their avatars and lorebooks, the group's scenario and opening message, the speaking order, attached worlds, per-member objectives, *and* the cast's starting Realism state (who trusts whom, everyone's mood and needs). Import it on another machine and the whole living scene rebuilds itself, ready to play.
 
 ![Building a group](screenshots/group_chat_creator.png)
 
@@ -233,7 +233,7 @@ A few notes:
 - Importing one is no different from importing a character — pick it with **Import Cards**, on its own, and the app recognizes it as a group automatically. (Selecting a batch of files at once runs the plain-character bulk importer, which won't spot it.)
 - **Extract Characters** copies every member of a group out into your library as standalone, fully editable cards.
 - The group **creator** has a Realism card **per member** (opening bond/needs/wardrobe). That is not only on the 1:1 editor.
-- To other apps, a group card looks like an ordinary image — the group data sits in a Front Porch–specific chunk, so only Front Porch AI can open it. Single-character cards remain universal.
+- To other apps, a group card looks like an ordinary image — the group data sits in a Side Patio–specific chunk, so only Side Patio AI can open it. Single-character cards remain universal.
 - Group cards can be shared and downloaded on **The Stoop**, casts and all.
 - Developers building tools that work with group cards can find the full format specification in the [integration guide on GitHub](https://github.com/linux4life1/front-porch-AI/blob/main/docs/CharacterCardForge_GroupChat_Integration_Guide.md).
 
@@ -241,11 +241,11 @@ A few notes:
 
 ## Compatibility With Other Apps
 
-Cards are meant to travel, and Front Porch AI takes round-tripping seriously:
+Cards are meant to travel, and Side Patio AI takes round-tripping seriously:
 
 - **Reading**: V2 cards from SillyTavern, Chub.ai, RisuAI, Agnai, and other standard exporters open correctly, whether PNG or JSON — as do older V1 cards.
 - **Writing**: exported cards carry the standard `chara_card_v2` marker and open anywhere the V2 standard is supported.
-- **Nothing gets lost**: Front Porch's own additions (Realism defaults, chat colors) live in the card's standard *extensions* area — the part of the format deliberately set aside for app-specific data. Other apps simply ignore it. And when a card arrives carrying another app's extension data, it's preserved untouched and written back on export.
+- **Nothing gets lost**: Side Patio's own additions (Realism defaults, chat colors) live in the card's standard *extensions* area — the part of the format deliberately set aside for app-specific data. Other apps simply ignore it. And when a card arrives carrying another app's extension data, it's preserved untouched and written back on export.
 
 In short: import, edit, export, share — the card keeps working everywhere, and nobody's data gets stomped on.
 
@@ -257,7 +257,7 @@ In short: import, edit, export, share — the card keeps working everywhere, and
 - **Avatar shows as a gray square** — re-open the character's Avatar Gallery and replace the portrait, or re-import the card.
 - **A `.byaf` import fails** — make sure the file is a genuine Backyard AI export and not renamed or partially downloaded.
 - **A JSON card imports as gibberish** — the file needs to be saved with UTF-8 text encoding; re-save it from a text editor.
-- **A group card won't import** — pick it on its own with **Import Cards** (a multi-file selection runs the plain-character importer), and make sure it's the original file exported from Front Porch AI. The group data lives in a Front Porch–specific chunk that other apps and image editors strip out.
+- **A group card won't import** — pick it on its own with **Import Cards** (a multi-file selection runs the plain-character importer), and make sure it's the original file exported from Side Patio AI. The group data lives in a Side Patio–specific chunk that other apps and image editors strip out.
 
 More fixes live in the [Troubleshooting guide](troubleshooting.md). If a card stumps you, bring it to the [Discord](https://discord.gg/e4tET6rpdv) — someone's usually seen it before.
 

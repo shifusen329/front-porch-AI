@@ -295,7 +295,7 @@ export function EnhanceReviewModal({
             {selection.porchLife && proposal.porchLife && (
               <div className="enh-section">
                 <div className="enh-section-head">
-                  <strong>Porch Life (wardrobe, ambitions, likes)</strong>
+                  <strong>Patio Life (wardrobe, ambitions, likes)</strong>
                   <label className="cg-field cg-toggle enh-use">
                     <input
                       type="checkbox"

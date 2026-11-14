@@ -27,7 +27,7 @@
 	<key>CFBundleInfoDictionaryVersion</key>
 	<string>6.0</string>
 	<key>CFBundleDisplayName</key>
-	<string>Front Porch AI</string>
+	<string>Side Patio AI</string>
 	<key>CFBundleName</key>
 	<string>$(PRODUCT_NAME)</string>
 	<key>CFBundlePackageType</key>
@@ -49,6 +49,6 @@
 	     Loopback-only serving does not trigger the prompt. Without this key the
 	     OS can silently deny local-network access to the companion web/mobile UI. -->
 	<key>NSLocalNetworkUsageDescription</key>
-	<string>Front Porch AI uses your local network to serve the companion web and mobile app from your computer when you enable LAN or remote access to the built-in web server.</string>
+	<string>Side Patio AI uses your local network to serve the companion web and mobile app from your computer when you enable LAN or remote access to the built-in web server.</string>
 </dict>
 </plist>

@@ -1,6 +1,6 @@
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/assets/porch-banner-dark.svg">
-  <img src="docs/assets/porch-banner-light.svg" alt="Front Porch AI — a local-first AI companion for character chat &amp; roleplay" width="100%">
+  <img src="docs/assets/porch-banner-light.svg" alt="Side Patio AI — a local-first AI companion for character chat &amp; roleplay" width="100%">
 </picture>
 
 <p align="center">
@@ -28,7 +28,7 @@
 
 ## 🕯️ Why Does This Exist?
 
-When Backyard's desktop app shut down, people lost the room they sat in at night — not just an installer. Front Porch is the local-first answer: your characters, on your machine, with a license that stays open even if someone hosts a fork.
+When Backyard's desktop app shut down, people lost the room they sat in at night — not just an installer. Side Patio is the local-first answer: your characters, on your machine, with a license that stays open even if someone hosts a fork.
 
 From **v0.9.0** the license is **AGPL-3.0** — a modified hosted copy has to publish its changes. Your old Backyard library comes home too: the app imports `.byaf` archives directly.
 
@@ -39,16 +39,16 @@ That's the promise. **A home that stays.** Characters that feel like they're the
 ---
 
 <p align="center">
-  <img src="docs/screenshots/home_new.png" width="800" alt="Front Porch AI — Character Library">
+  <img src="docs/screenshots/home_new.png" width="800" alt="Side Patio AI — Character Library">
 </p>
 
 ---
 
-## 🆚 How Does Front Porch AI Compare?
+## 🆚 How Does Side Patio AI Compare?
 
 If you're evaluating local AI tools, here's an honest breakdown. Every project on this list is doing something right — the goal isn't to trash competitors, it's to help you pick the right tool for *you*.
 
-| Feature | **Front Porch AI** | SillyTavern | Jan.ai | Backyard AI |
+| Feature | **Side Patio AI** | SillyTavern | Jan.ai | Backyard AI |
 |---|---|---|---|---|
 | **Native desktop app** | ✅ Flutter (Win/Mac/Linux) | ❌ Web-based (local server) | ✅ Electron | ✅ (abandoned) |
 | **Built-in community character hub** | ✅ **The Stoop** — **open-source (AGPL-3.0)**, local-first; browse / share / download in-app, incl. full **group casts** (members + lorebooks + realism/needs/pockets) | ❌ (external sites only) | ❌ | ⚠️ Character Hub — **closed, paid-SaaS**; desktop app killed (2025), web/mobile only; single cards |
@@ -60,7 +60,7 @@ If you're evaluating local AI tools, here's an honest breakdown. Every project o
 | **Realism Engine** | ✅ Time, trust, emotion, needs, chaos, quests, pockets, tastes — each switchable | ❌ | ❌ | ❌ |
 | **Character Expressions** | ✅ ONNX + LLM, live avatar swap | ⚙️ Extension required | ❌ | ❌ |
 | **RAG memory (local)** | ✅ ONNX embeddings, no cloud | ⚙️ Extension required | ❌ | ❌ |
-| **Novel / story generator** | ✅ Porch Stories pipeline | ❌ | ❌ | ❌ |
+| **Novel / story generator** | ✅ Patio Stories pipeline | ❌ | ❌ | ❌ |
 | **Character card compatibility** | ✅ V2 spec + Backyard .byaf import | ✅ V2 spec | ❌ | .byaf only |
 | **Group chat** | ✅ | ✅ | ❌ | ❌ |
 | **Web / phone app** | ✅ Installable PWA from the desktop app | ⚙️ Separate | ❌ | ⚠️ Web/mobile only now |
@@ -68,7 +68,7 @@ If you're evaluating local AI tools, here's an honest breakdown. Every project o
 | **Open source license** | ✅ AGPL-3.0 | ✅ AGPL-3.0 | ✅ MIT | ❌ |
 | **Best for** | Polished AI companion + storytelling | Power users / heavy customization | Simple local chat | — |
 
-> SillyTavern's extension ecosystem is genuinely impressive and unmatched for customization depth. If you want maximum flexibility and don't mind configuration work, it's excellent. Front Porch AI prioritises **everything working out of the box** for users who want to chat, not configure.
+> SillyTavern's extension ecosystem is genuinely impressive and unmatched for customization depth. If you want maximum flexibility and don't mind configuration work, it's excellent. Side Patio AI prioritises **everything working out of the box** for users who want to chat, not configure.
 
 ---
 
@@ -104,7 +104,7 @@ New in 1.3, tightened in 1.4. They have pockets, clothes, and a set-aside pile �
 - **Hand them something and they have it** — accept a gift, pick it up, put it down, pass it to someone else in a group. An offer they ignore or turn down stays out of their pockets.
 - **Clothes come off into the pile**, not into nowhere. What they set aside lasts the night and is gone at the story's next morning.
 - **Authors can dress them on the card** — starting clothes and carried items seed the first chat. The Stoop card page shows that wardrobe.
-- **Per-character switch** on the Wearing / Carrying panel. Porch Life still turns the feature off for everyone.
+- **Per-character switch** on the Wearing / Carrying panel. Patio Life still turns the feature off for everyone.
 - **The Journal keeps a Belongings tab** of where things went.
 - **Own switch.** Does not need the Realism Engine. If Needs is on too, a hungry character reaches for the food already in their pocket before looking elsewhere.
 
@@ -113,7 +113,7 @@ New in 1.3, tightened in 1.4. They have pockets, clothes, and a set-aside pile �
 - **Smooth output buffer** — text drips at your reading pace, not your GPU's pace
 - **Rich text styling** — dialogue highlighted in amber (straight, curly, and international quotes alike), actions in grey
 - **Regenerate, Continue, Impersonate, Edit** — full message control. **Impersonate is on the phone too**; a start you already typed is continued as you, not answered as the character
-- **Take a chat with you** — export a conversation as a Front Porch `.fpchat` (history, diary, growth, guests, the lot) or SillyTavern JSONL, and bring it back on desktop or the phone
+- **Take a chat with you** — export a conversation as a Side Patio `.fpchat` (history, diary, growth, guests, the lot) or SillyTavern JSONL, and bring it back on desktop or the phone
 - **Copy a reply like text** — drag across the words (including an open Thought) and Copy. The name and buttons stay out of it
 - **Opens on the latest line** — no marathon scroll from the first greeting. Follow streaming replies (Settings → General, on by default) stays with new words only if you are already at the bottom; scroll up and it stays put
 - **Photo attachments** — send your character a picture and vision-capable models genuinely see and react to it (desktop and phone; local description fallback for text-only models)
@@ -124,8 +124,8 @@ New in 1.3, tightened in 1.4. They have pockets, clothes, and a set-aside pile �
 - **Persistent sessions** — chat history auto-saved and restored per character
 - **Chat branching** — fork from any message to explore alternate storylines
 
-### 🏡 Porch Life & the Realism Engine
-- **Porch Life** — one Settings home for every living-character switch. Those are **defaults for new chats**. Flipping them does not rewrite the story you have open — use the sidebar for that
+### 🏡 Patio Life & the Realism Engine
+- **Patio Life** — one Settings home for every living-character switch. Those are **defaults for new chats**. Flipping them does not rewrite the story you have open — use the sidebar for that
 - **À la carte** — Journal, Chaos / Chance Time, the story clock, Pockets, and Objectives each have their own switch. Turn on what you want. The Realism Engine is no longer the master key
 - **Emotion tracking** — character mood evolves naturally across the conversation, carrying inertia between turns
 - **Likes & Dislikes** — give them tastes (thunderstorms, being interrupted) and they act on them. Moments that hit what they actually care about move bond and trust harder
@@ -174,7 +174,7 @@ New in 1.3, tightened in 1.4. They have pockets, clothes, and a set-aside pile �
 - **Author a place** — climates, temperature bands, atmosphere and gravity. Mars does not come with breathable air; characters feel the weather and dress for it
 - **A lore-only place stays lore** — skip climate entirely; opening an older build against a newer library does not put weather back
 - **Share a world on The Stoop** like a character. A new chat can inherit its character's world automatically
-- **`.fpworld` packages** — take a place between installs (Front Porch 1.2 or newer)
+- **`.fpworld` packages** — take a place between installs (Side Patio 1.2 or newer)
 
 ### 🧭 Lorebooks & Macros
 - **Full-fidelity imports** — SillyTavern, Chub, NovelAI, AgnAI, and RisuAI books arrive through a preview wizard with every setting honored
@@ -199,7 +199,7 @@ New in 1.3, tightened in 1.4. They have pockets, clothes, and a set-aside pile �
 - **Reference images & editing** — img2img with a denoise slider on all local backends, plus a dedicated Edit mode with its own settings
 - Live model switching, LoRA injection with **family-compatibility guard**, **Natural Language or Danbooru Tags** prompt modes
 
-### 📖 Porch Stories — Novel Generator
+### 📖 Patio Stories — Novel Generator
 - Distill character chats into a coherent storyline timeline
 - 5-stage autonomous pipeline: concept → outline → draft → edit → publish, with per-step tuned generation (disciplined planning, creative prose)
 - Step-by-step creation wizard and a skeuomorphic page-flip reader with audiobook TTS read-along
@@ -221,7 +221,7 @@ New in 1.3, tightened in 1.4. They have pockets, clothes, and a set-aside pile �
 - **Sidebar and fullscreen display modes** — float the expression portrait or dock it beside the chat, with an optional emoji burst on mood changes
 
 ### 👩‍💻 Waifu Coder
-- **Joins the battle** — Front Porch downloads and manages a private OpenCode the way it already manages Kobold. First sit-down still fetches it if the closet is empty. You still talk to Waifu. OpenCode does the file work. “Check for updates” in Settings also covers that GitHub lookup
+- **Joins the battle** — Side Patio downloads and manages a private OpenCode the way it already manages Kobold. First sit-down still fetches it if the closet is empty. You still talk to Waifu. OpenCode does the file work. “Check for updates” in Settings also covers that GitHub lookup
 - **Same recipe cards as chat, if you opt in** — drop JSON in the library `tools/` folder. Chat can ring them. Waifu only sees them when you turn that on. Skills are her own drawer (`skills/<name>/SKILL.md`). Not Docker, not extra MCP servers. OpenCode’s own read/edit/grep stay OpenCode’s
 
 ### 🧠 Worker model (feelings & journal)
@@ -303,7 +303,7 @@ If you've shown up with bug reports, cards, kind words, or just a night on the p
 
 ## 🙏 Credits
 
-Front Porch AI stands on the shoulders of these incredible open-source projects:
+Side Patio AI stands on the shoulders of these incredible open-source projects:
 
 | Project | What It Does | Link |
 |---|---|---|
@@ -312,7 +312,7 @@ Front Porch AI stands on the shoulders of these incredible open-source projects:
 | **Kokoro** | Default TTS engine. Beautiful offline voices via ONNX. | [GitHub](https://github.com/hexgrad/kokoro) |
 | **Piper** | Fallback TTS engine. Fast, lightweight, privacy-respecting. | [GitHub](https://github.com/rhasspy/piper) |
 
-If Front Porch AI is useful to you, please consider starring these projects too — they're the foundation everything is built on.
+If Side Patio AI is useful to you, please consider starring these projects too — they're the foundation everything is built on.
 
 ---
 
@@ -322,7 +322,7 @@ The app is **local-first**: using it offline collects nothing and sends us nothi
 
 ## 🤝 Contributors
 
-Front Porch AI is built by [@linux4life1](https://github.com/linux4life1), with help from the community — thank you:
+Side Patio AI is a modified version of Front Porch AI, which is built by [@linux4life1](https://github.com/linux4life1), with help from the community — thank you:
 
 **Code — pull requests & fixes**
 

@@ -48,7 +48,7 @@ Future<bool?> showCharacterToPersonaDialog(
           'Save "$characterName" as a persona you can play as. The name, '
           'description, personality and portrait are copied, plus the '
           'birthday when the character has one. '
-          'Greetings, scenario, lorebook and Porch Life stay with the '
+          'Greetings, scenario, lorebook and Patio Life stay with the '
           'character, which is not changed.',
       hasMacros: hasMacros,
       actions: (swap) => [

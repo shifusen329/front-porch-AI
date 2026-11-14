@@ -1,8 +1,8 @@
-# Porch Life
+# Patio Life
 
-The living-character **defaults** live in **Settings → Porch Life**. Not General. Clock In is on the character card. AFK and RAG live in the chat sidebar.
+The living-character **defaults** live in **Settings → Patio Life**. Not General. Clock In is on the character card. AFK and RAG live in the chat sidebar.
 
-**Realism Engine is not the master key.** Journal, the story clock, Chaos, Pockets, and Objectives each have their own switch. Turn on what you want. New chats pick up those defaults. An open chat can still override most of them (Character State → **tune**, or Group Settings → Realism). **Passage of Time** is the exception: Settings → Porch Life is the only live clock switch. On means every open chat's clock runs. Off pauses them immediately.
+**Realism Engine is not the master key.** Journal, the story clock, Chaos, Pockets, and Objectives each have their own switch. Turn on what you want. New chats pick up those defaults. An open chat can still override most of them (Character State → **tune**, or Group Settings → Realism). **Passage of Time** is the exception: Settings → Patio Life is the only live clock switch. On means every open chat's clock runs. Off pauses them immediately.
 
 **18+ themes** is Settings → **General**. Off hides After Dark and intimate card fields. It does not erase what you already set.
 
@@ -46,11 +46,11 @@ The story has **its own clock**. It is not your wall clock. It is **not allowed*
 
 ### Turn it on
 
-Settings → Porch Life → **Passage of Time** is the only live clock switch. On means the clock runs in every open chat. Off pauses them immediately.
+Settings → Patio Life → **Passage of Time** is the only live clock switch. On means the clock runs in every open chat. Off pauses them immediately.
 
 | Realism Engine | Clock |
 |---|---|
-| **On or off** | Passage of Time on is enough. The Porch Life row is the only control. |
+| **On or off** | Passage of Time on is enough. The Patio Life row is the only control. |
 
 ### Auto (after each reply)
 
@@ -97,7 +97,7 @@ AFK story-time pace (hours / half day / full day) is the Dynamic Responses gear,
 
 ### Clock not moving?
 
-1. Passage of Time on in Settings → Porch Life.
+1. Passage of Time on in Settings → Patio Life.
 2. Passage of Time on is enough, engine on or off.
 3. You hit Continue.
 4. No model running — auto time *is* an AI question.
@@ -109,7 +109,7 @@ Short version: [FAQ](faq.md#how-does-time-work).
 
 ## Birthdays
 
-Year, month, and day on the **character** (Porch Life chips) and on your **persona** (the Persona page, Speak as…, and the phone Settings persona editor). February 29 is not allowed.
+Year, month, and day on the **character** (Patio Life chips) and on your **persona** (the Persona page, Speak as…, and the phone Settings persona editor). February 29 is not allowed.
 
 Age and “how many days” follow the **story calendar**, not your wall clock. The Journal keeps **one** card per person (`I'll be 28` becomes `I'll be 29` next year — it does not duplicate). That card heats up in the two weeks before; it is a background thought, not a shopping list. Quiet days far from a birthday do not rewrite the card, and neither does Continue — heat only moves once the story date is inside those two weeks, on the day, or the two days after. A cake or present in Pockets is a gift if you actually hand it over.
 

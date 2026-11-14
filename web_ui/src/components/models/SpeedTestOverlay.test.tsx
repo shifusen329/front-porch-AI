@@ -71,7 +71,7 @@ const LABEL = 'Find the fastest settings for this computer';
 
 /** The phone's own words when the computer does not answer (chatActionError). */
 const unreachable = (what: string) =>
-  `Couldn't ${what}. Front Porch AI didn't answer — check the app is still open on your computer and this device is on the same network, then try again.`;
+  `Couldn't ${what}. Side Patio AI didn't answer — check the app is still open on your computer and this device is on the same network, then try again.`;
 
 let container: HTMLDivElement;
 let root: Root;

@@ -63,7 +63,7 @@ class CastNameResolver {
     if (exact.length > 1) {
       _onSystemMessage(
         '⚠ "$wanted" matches more than one person. Use the full name. '
-        'On the porch: $porchNames.',
+        'On the patio: $porchNames.',
       );
       return null;
     }
@@ -75,12 +75,12 @@ class CastNameResolver {
     if (partial.length > 1) {
       _onSystemMessage(
         '⚠ "$wanted" matches more than one person. Use the full name. '
-        'On the porch: $porchNames.',
+        'On the patio: $porchNames.',
       );
       return null;
     }
     _onSystemMessage(
-      '⚠ "$wanted" is not on the porch. '
+      '⚠ "$wanted" is not on the patio. '
       'Present: $porchNames.',
     );
     return null;

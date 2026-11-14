@@ -53,10 +53,10 @@ void main() {
     }
   });
 
-  test('the bar is Chats, Porch, Images and Settings', () {
+  test('the bar is Chats, Patio, Images and Settings', () {
     expect(phoneBarItems.map((d) => d.label), [
       'Chats',
-      'Porch',
+      'Patio',
       'Images',
       'Settings',
     ]);

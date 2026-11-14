@@ -36,9 +36,9 @@ export default defineConfig({
     VitePWA({
       registerType: 'autoUpdate',
       manifest: {
-        name: 'Front Porch AI',
-        short_name: 'Front Porch',
-        description: 'AI character chat — Front Porch AI',
+        name: 'Side Patio AI',
+        short_name: 'Side Patio',
+        description: 'AI character chat — Side Patio AI',
         theme_color: '#1f1913',
         background_color: '#1b1611',
         display: 'standalone',

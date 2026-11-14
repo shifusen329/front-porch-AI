@@ -4,7 +4,7 @@ project(front_porch_ai LANGUAGES CXX)
 
 # The name of the executable created for the application. Change this to change
 # the on-disk name of your application.
-set(BINARY_NAME "front_porch_ai")
+set(BINARY_NAME "side_patio_ai")
 
 # Explicitly opt in to modern CMake behaviors to avoid warnings with recent
 # versions of CMake.

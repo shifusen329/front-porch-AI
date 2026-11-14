@@ -265,7 +265,7 @@ class SystemRoleProbe {
         if (!verdict) {
           log?.call(
             "This model's chat template throws system messages away, so the "
-            'character card was never reaching the model. Front Porch AI is '
+            'character card was never reaching the model. Side Patio AI is '
             'now sending the card inside the message instead, which fixes it.',
           );
         }

@@ -959,10 +959,10 @@ test('export two characters as one .porchpack; importing it back skips both by n
   const download = page.waitForEvent('download');
   await bar.getByRole('button', { name: '⬇ Export' }).click();
   const file = await download;
-  expect(file.suggestedFilename()).toBe('Front Porch characters (2).porchpack');
+  expect(file.suggestedFilename()).toBe('Side Patio characters (2).porchpack');
   await expect(bar).toHaveCount(0);
   const notice = page.getByTestId('porch-notice');
-  await expect(notice).toHaveText('Saved 2 characters to Front Porch characters (2).porchpack.');
+  await expect(notice).toHaveText('Saved 2 characters to Side Patio characters (2).porchpack.');
 
   await page.getByTestId('porch-import-input').setInputFiles({
     name: file.suggestedFilename(),

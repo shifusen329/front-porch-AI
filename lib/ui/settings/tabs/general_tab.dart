@@ -190,7 +190,7 @@ class GeneralTab extends StatelessWidget {
           const SizedBox(height: 16),
           const SpellCheckLanguageRow(),
           const SizedBox(height: 24),
-          const SectionHeader('Porch Life'),
+          const SectionHeader('Patio Life'),
           const SizedBox(height: 8),
           // The 18+ master switch. It lives HERE rather than in the Porch Life
           // tab on purpose: it hides that tab's "After Dark" group entirely
@@ -203,7 +203,7 @@ class GeneralTab extends StatelessWidget {
               style: TextStyle(color: AppColors.textPrimary(context)),
             ),
             subtitle: Text(
-              'Shows the adult features — the After Dark group in Porch Life, '
+              'Shows the adult features — the After Dark group in Patio Life, '
               'and intimate preferences in the character editor. Off means '
               'they are simply not there. Turning this off never erases what '
               'you already set; it only hides the switches.',

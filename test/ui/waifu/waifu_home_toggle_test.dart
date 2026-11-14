@@ -42,7 +42,7 @@ void main() {
     );
 
     expect(find.text('Chats'), findsOneWidget);
-    expect(find.text('Porch Stories'), findsOneWidget);
+    expect(find.text('Patio Stories'), findsOneWidget);
     expect(find.text('Waifu Coder'), findsOneWidget);
 
     await tester.tap(find.text('Waifu Coder'));

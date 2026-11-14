@@ -809,7 +809,7 @@ void main() {
       );
       final first = await g.ensure(comfyUrl: _url, graph: _graph);
       expect(first.state, City96State.needsUpdate);
-      expect(first.message, contains('Open Front Porch'));
+      expect(first.message, contains('Open Side Patio'));
       expect(loader.readAsStringSync(), kStockCity96Loader);
 
       final second = await g.ensure(comfyUrl: _url, graph: _graph);

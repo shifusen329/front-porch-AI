@@ -15,9 +15,9 @@ export function describeActionFailure(what: string, e: unknown): string {
       return `${lead} Your web session has expired — sign in again on this device.`;
     }
     if (e.status >= 500) {
-      return `${lead} Front Porch AI ran into a problem on your computer (${e.message}). Check it is still running, then try again.`;
+      return `${lead} Side Patio AI ran into a problem on your computer (${e.message}). Check it is still running, then try again.`;
     }
     return `${lead} ${e.message}`;
   }
-  return `${lead} Front Porch AI didn't answer — check the app is still open on your computer and this device is on the same network, then try again.`;
+  return `${lead} Side Patio AI didn't answer — check the app is still open on your computer and this device is on the same network, then try again.`;
 }

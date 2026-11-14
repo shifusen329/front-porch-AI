@@ -97,7 +97,7 @@ void main() {
     expect(auto['choices'], [8192, 16384]);
     expect(
       auto['warning'],
-      'This model was made for 8,192 tokens of chat. Front Porch needs at '
+      'This model was made for 8,192 tokens of chat. Side Patio needs at '
       'least 16,384, so it may not work well here. A model made for longer '
       'chats is recommended.',
     );

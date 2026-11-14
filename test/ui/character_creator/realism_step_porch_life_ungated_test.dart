@@ -64,7 +64,7 @@ void _expectPorchLifeVisible() {
   expect(find.byType(RealismFormSection), findsOneWidget);
   expect(find.byType(IdentityChipLists), findsOneWidget);
   expect(find.byType(StoryBeginsRow), findsOneWidget);
-  expect(find.text('Porch Life'), findsOneWidget);
+  expect(find.text('Patio Life'), findsOneWidget);
   expect(find.text('Enable Realism Engine'), findsOneWidget);
   expect(find.text('Time & Day'), findsOneWidget);
   expect(find.text('Time of Day'), findsOneWidget);

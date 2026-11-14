@@ -77,7 +77,7 @@ Future<void> importChatPackageFile(BuildContext context) async {
             content: Text(
               'This chat was exported for "$packageName", but the open '
               'card is "$activeName".\n\n'
-              'Restore full Front Porch state anyway, or import dialogue only?',
+              'Restore full Side Patio state anyway, or import dialogue only?',
             ),
             actions: [
               TextButton(
@@ -104,7 +104,7 @@ Future<void> importChatPackageFile(BuildContext context) async {
     final msg = outcome.fullRestore
         ? (outcome.warning != null
               ? 'Chat imported (with note: ${outcome.warning})'
-              : 'Chat imported with full Front Porch state')
+              : 'Chat imported with full Side Patio state')
         : (outcome.warning != null
               ? 'Chat imported as dialogue only (${outcome.warning})'
               : 'Chat imported (dialogue only)');
@@ -155,7 +155,7 @@ Future<void> exportChatFile(BuildContext context) async {
         backgroundColor: AppColors.surfaceOf(ctx),
         title: const Text('Export Chat'),
         content: const Text(
-          'Full Front Porch keeps Realism, Needs, swipes, journal, Growth, '
+          'Full Side Patio keeps Realism, Needs, swipes, journal, Growth, '
           'and objectives so you can reimport and fork mid-history.\n\n'
           'Transcript is SillyTavern JSONL (dialogue only) for other apps.',
         ),
@@ -170,7 +170,7 @@ Future<void> exportChatFile(BuildContext context) async {
               backgroundColor: AppColors.formAccentOf(context),
               foregroundColor: AppColors.onAccentOf(context),
             ),
-            child: const Text('Full Front Porch'),
+            child: const Text('Full Side Patio'),
           ),
         ],
       ),
@@ -204,7 +204,7 @@ Future<void> exportChatFile(BuildContext context) async {
         context,
         category: PickerPrefs.catExport,
         bytes: bytes,
-        dialogTitle: 'Export Full Front Porch Chat',
+        dialogTitle: 'Export Full Side Patio Chat',
         fileName: fileName,
         type: FileType.custom,
         allowedExtensions: ['fpchat'],
@@ -241,7 +241,7 @@ Future<void> exportChatFile(BuildContext context) async {
       SnackBar(
         content: Text(
           mode == 'fpchat'
-              ? 'Full Front Porch chat exported'
+              ? 'Full Side Patio chat exported'
               : 'Transcript exported',
         ),
         backgroundColor: AppColors.formAccentOf(context),

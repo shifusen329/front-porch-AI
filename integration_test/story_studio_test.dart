@@ -107,7 +107,7 @@ void main() {
       // ── New Story: Idea → Cast → Shape (novella) → Engine ───────────────
       // The shelf's "New story" opens the four-step flow (sketches H–L).
       await d.tapUntil([
-        find.text('Porch Stories'),
+        find.text('Patio Stories'),
       ], find.byKey(const ValueKey('story-new')));
       await d.tapUntil([
         find.byKey(const ValueKey('story-new')),

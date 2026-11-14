@@ -144,7 +144,7 @@ void main() {
     await frames();
 
     // Title page landmark (the same string the E2E pins — load-bearing).
-    expect(find.text('A Porch Story'), findsOneWidget,
+    expect(find.text('A Patio Story'), findsOneWidget,
         reason: 'title page did not render');
     expect(find.textContaining('Page 1 /'), findsOneWidget,
         reason: 'the nav pill must start on page 1');

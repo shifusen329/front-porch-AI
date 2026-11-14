@@ -88,7 +88,7 @@ export function UseAsPersonaDialog({
         </div>
         <p className="muted dialog-msg">
           Save "{characterName}" as a persona you can play as. The name, description, personality and portrait are
-          copied, plus the birthday when the character has one. Greetings, scenario, lorebook and Porch Life stay with the character, which is not
+          copied, plus the birthday when the character has one. Greetings, scenario, lorebook and Patio Life stay with the character, which is not
           changed.
         </p>
         {hasMacros && <SwapToggle swap={swap} onChange={setSwap} />}
