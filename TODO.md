@@ -302,6 +302,20 @@ Committed (`7814a621`), not released: `lib/services/reasoning_effort.dart`, `lib
 - [ ] **The Stoop is still on Android and in the phone web app** (Characters → New → Browse The Stoop; the phone web app's menu). Decide whether it goes there too.
 - [ ] **The phone web app's menu still has Join the Discord** (`web_ui/src/components/Layout.tsx`), and the desktop update dialog still has a Ko-fi button.
 
+## Follow-ups from the Side Patio AI rename (small)
+
+- [ ] **Move the library folder** from `Documents\FrontPorchAI` with Settings → Change Data Directory (it re-points the saved picture paths). The default name stays `FrontPorchAI` so installs without a saved location keep finding theirs.
+- [x] **Docs still say Front Porch AI:** renamed on 2026-11-13 in the README, CONTRIBUTING and the guides, keeping the credit.
+- [ ] **The docs still describe the original project in places:** `docs/install.md` and the README's badges link to its downloads and repository; the banner pictures (`docs/assets/porch-banner-*.svg`) carry its name; `docs/index.html`, `docs/privacy.html` and `docs/CNAME` are its website.
+- [x] **The update dialog's Ko-fi block** was removed on 2026-11-13, with the browser page's "Join the Discord" link. Nothing points at a Patreon; add that if wanted.
+- [ ] **xAI sign-in** uses upstream's registered app, so xAI's page says "Front Porch AI". A Side Patio registration would change that.
+- [~] **Linux and macOS** show the new name since 2026-11-13 (window title, app name, permission text), changed without a build of either. Program names and ids are still the old ones (not published by this fork).
+- [ ] **Golden images** with the old name (setup screen, About) need Docker to be redrawn, and since 2026-11-13 so do the ones showing a renamed feature (the character creator's steps, the sidebar title, Settings).
+- [ ] **Run the end-to-end suites that tap the renamed labels** (`phone_shell`, `layout_sweep`, `story_pipeline`, `story_studio`); they were edited for Patio and not run.
+- [ ] **Test names and code comments still say Porch Life.** Harmless; rename with the files if that is ever wanted.
+- [ ] **`assets/front_porch_android_icon_pack/`** is unused.
+- [ ] **`desktop_drop` uses the Kotlin Gradle Plugin**, which a future Flutter will refuse to build; it needs a newer version or a replacement.
+
 ## Distribution and licensing (decide first)
 
 - [~] **Source of what is running:** since 1.1.3 (`69f2c21a`) Source code and Report a license violation open `shifusen329/front-porch-AI`, and `dev` is pushed there. AGPL sections 6(d) and 13 want the source of the running build: still to do, tag each release (`v1.1.1` is `3084aa26`) and say where the source is next to the downloads.

@@ -3,6 +3,112 @@
 Changes on the `dev` branch, newest first. Each entry names the commit that
 carries it; `git log` has the full detail.
 
+## 2026-11-13 19:40:00 -0600 (CST)
+
+On the `dev` branch, after 1.1.13. Not released yet. This is the rename to
+Side Patio AI, which `CLAUDE.md` names 1.2.0 for (`d689b443`).
+
+### Changed
+
+- **The product is Side Patio AI,** a modified version of Front Porch AI.
+  - **On screen:** the window title, the desktop sidebar's title, and
+    about 60 messages in the app and the browser page it serves (the
+    database and settings error screens, sync and backup messages, the
+    debug log's first line, the engine messages). An exported pack is
+    named "Side Patio characters (N).porchpack" and a story's EPUB says
+    "A Story by Side Patio AI".
+  - **Windows:** the program is `side_patio_ai.exe`, by GoFig Studios,
+    with a new icon. The installer is `Side_Patio_AI_Setup.exe`. Run over
+    an existing Front Porch AI, it installs to the new folder, copies the
+    settings across, keeps the old settings as a backup, and removes the
+    old program folder and Start Menu group; a custom install folder is
+    kept. `installers/windows/migration_test/run.ps1` runs that move for
+    real in a scratch folder.
+  - **Android:** the label and the launcher icons.
+  - **The browser page:** its title, its home-screen name and its icons.
+  - **Linux and macOS:** the Linux window title, and the macOS app name
+    and local-network permission text. Their program names and ids are
+    unchanged, and neither was built or run.
+  - **The Windows copyright line** reads "Copyright (C) 2026 GoFig
+    Studios. Portions Copyright (C) 2026 Front Porch AI." The macOS one
+    matches. `NOTICE` says it is a modified version and where the changes
+    are listed.
+  - **OpenRouter is given this fork's repository address** as the app's
+    home, beside the name Side Patio AI.
+  - **Waifu Coder lists its model under "Side Patio",** and a saved copy
+    of the debug log is named `side-patio-log-…`.
+- **The features named for the porch are named for the patio.** Porch
+  Life is **Patio Life**, Porch Stories is **Patio Stories** (and "A Patio
+  Story" on a book's title page), the phone's Porch tab is **Patio**, the
+  default theme is **Patio**, and the chat's own wording says "on the
+  patio". On the desktop, Android and the browser page.
+  - What the model is told is unchanged. Its prompts still say "Porch
+    Life", because rewording a prompt can change what it writes.
+- **Nothing saved is renamed,** so nothing is lost: the library folder
+  `Documents\FrontPorchAI`, every setting, the theme you picked, the
+  default sync folder "Front Porch AI Sync", and the `.porch` and
+  `.porchpack` formats keep their names.
+- **The release script** names its uploads `Side_Patio_AI_…`, still
+  recognises the older `Front_Porch_AI_…` names on the server, and starts
+  the Windows build from an empty bundle folder so the old program cannot
+  ride along in the installer.
+- **The README, CONTRIBUTING and the guides in `docs/` use the new
+  names** (134 lines in 20 files). `docs/porch-life.md` is now
+  `docs/patio-life.md`. The credit to Front Porch AI and its author
+  stays.
+
+### Added
+
+- **A GoFig Studios card as the app starts** (`StudioSplash`): shown for
+  a second and a half, then faded, over the app while it starts up
+  underneath. It holds nothing up, and taps pass through it.
+- **A check that the old words do not come back**
+  (`test/hygiene/brand_words_test.dart`). It reads the text shown by the
+  app and the browser page and fails on "porch" outside a short list:
+  the credit, the list of file formats, the xAI sign-in step, The Stoop,
+  and a porch as a place in a scene. It was seen to fail on one stray
+  "Porch Stories".
+
+### Removed
+
+- **The update dialog's "Enjoying Front Porch AI?" block** and its Ko-fi
+  button, which pointed at the original project's page.
+- **"Join the Discord"** in the browser page's menu, which pointed at the
+  original project's server.
+
+### Known gaps
+
+- **Left as written, on purpose:** The Stoop's pages and rules (it is the
+  original project's hub), "Front Porch" in the import screens' list of
+  formats, the xAI sign-in step (xAI's page shows the original project's
+  registered app), and the credit in About.
+- **The program started straight from the build folder begins with empty
+  settings.** The settings folder is named for the company and product,
+  so it moved with them. The installer copies the old settings over; a
+  program run without the installer does not. Seen in the first dev build
+  on 2026-11-13.
+- **Not seen in the app's window as a whole.** The first pass was used by
+  hand on Windows through four dev builds; the feature names, the sidebar
+  title and the splash card were checked by tests only.
+- **Golden pictures are out of date** wherever they show the product name
+  or a renamed feature (the setup screen, About, the character creator's
+  steps, the sidebar, Settings). They need Docker to redraw, and this PC
+  has none. They are skipped on Windows, so nothing here fails.
+- **The end-to-end suites were edited and not run** (the phone shell,
+  layout sweep and two story suites tap the renamed labels, and two
+  browser journeys check the new pack name). They open a window.
+- **The whole unit suite was not run,** only the tests around every file
+  touched (119) and the hygiene rules. Two of those rules,
+  `phone_e2e_rules_protected`, fail here as they did before this work.
+- **The documentation still describes the original project in places:**
+  `docs/install.md` and the README's badges link to its downloads and
+  repository, the banner pictures (`docs/assets/porch-banner-*.svg`)
+  carry its name, and `docs/index.html`, `docs/privacy.html` and the
+  design notes were not touched.
+- **Test names and comments still say Porch Life.** Only what a test
+  checks on screen was changed.
+- The repository's own address still contains `front-porch-AI`.
+
 ## 2026-11-13 15:57:00 -0600 (CST)
 
 On the `dev` branch, after 1.1.13. Not released yet. Tried by hand by the maintainer on Windows through three dev
