@@ -5,8 +5,10 @@ carries it; `git log` has the full detail.
 
 ## 2026-11-13 19:40:00 -0600 (CST)
 
-On the `dev` branch, after 1.1.13. Not released yet. This is the rename to
-Side Patio AI, which `CLAUDE.md` names 1.2.0 for (`d689b443`).
+On the `dev` branch. This is 1.2.0, published on 2026-11-13 at 20:10 CST:
+this entry and the three below it (the reply check and the stream refusal
+fix; the wrong-word check; Qwen's thinking levels). This entry is the rename
+to Side Patio AI (`d689b443`).
 
 ### Changed
 
@@ -111,7 +113,7 @@ Side Patio AI, which `CLAUDE.md` names 1.2.0 for (`d689b443`).
 
 ## 2026-11-13 15:57:00 -0600 (CST)
 
-On the `dev` branch, after 1.1.13. Not released yet. Tried by hand by the maintainer on Windows through three dev
+On the `dev` branch. Released in 1.2.0. Tried by hand by the maintainer on Windows through three dev
 builds on this day; "What was changed during the hand test, and why" below
 is the record of that. A fourth build holds everything described here.
 
@@ -386,7 +388,7 @@ why that change was expected to fix it, and what it did.
 
 ## 2026-11-12 18:26:07 -0600 (CST)
 
-On the `dev` branch, after 1.1.13. Not released yet.
+On the `dev` branch. Released in 1.2.0.
 
 ### Added
 
@@ -434,7 +436,7 @@ On the `dev` branch, after 1.1.13. Not released yet.
 
 ## 2026-11-11 14:18:52 -0600 (CST)
 
-On the `dev` branch, after 1.1.13. Not released yet.
+On the `dev` branch. Released in 1.2.0.
 
 ### Changed
 
