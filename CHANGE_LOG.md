@@ -3,6 +3,129 @@
 Changes on the `dev` branch, newest first. Each entry names the commit that
 carries it; `git log` has the full detail.
 
+## 2026-11-23 18:05:00 -0600 (CST)
+
+On the `dev` branch. This is 1.3.0, published on 2026-11-23: this entry
+and the one below it (presets for the Generation settings). This entry is
+the scene sheet in place of the reply check (`3a2101c3`).
+
+### Added
+
+- **Keep track of the scene.** Settings → General has a new switch, off by
+  default, on the desktop and Android. With it on, the app keeps a short
+  list of how things stand in the scene and puts it in front of the model
+  before each reply.
+  - **What the list holds:** how two people are placed against each other,
+    what each one has on (the user's character too), and whether doors and
+    lights are open or shut. Up to eight lines.
+  - **How it is kept:** the model reads your message before the reply is
+    written, and the reply after it, and reports what changed; the app
+    applies the changes. Nothing is asked before a reply while the list is
+    empty.
+  - **Where to see it:** the chat's side panel has a **Scene** block (on
+    Android, in Stats & story). A cross takes a line off; Clear takes them
+    all off.
+  - **It empties itself when the scene moves on:** a `---` line or words
+    that skip time in your message, before the next reply is written.
+  - **It follows the chat:** regenerate, swipe, delete and Continue each
+    show the list as it stood for that reply. Editing a reply drops what
+    was read from it.
+  - **With Pockets on for a character,** Pockets keeps their clothing and
+    the list only adds that they have nothing on.
+  - **It needs neither the Realism Engine nor Pockets.**
+- **Two measurements in the measuring tool**
+  (`tools/consistency_harness.dart`), on made-up text:
+  - `--steer` has the model write replies with and without the list and
+    counts the replies that break the scene. On Qwen: 23 of 83 with no
+    list, 4 of 84 with it. On Gemma 4: 11 of 85 and 4 of 88.
+  - `--extract` asks the app's own question over made-up exchanges. Real
+    changes reported right: 51 of 52 on Qwen, 52 of 52 on Gemma 4.
+    Exchanges where nothing changed, left alone: 35 of 36 and 36 of 36.
+
+### Changed
+
+- **"Check replies against the chat" is gone.** Nothing checks or rewrites
+  a reply after it is written any more: no second question, no pop-up, no
+  mark under a reply. Someone who had that switch on starts with the new
+  one on. Regenerate with a note is unchanged.
+- **Why the list is updated before the reply as well as after.** With the
+  list one message behind, Gemma 4 wrote from the old scene after the user
+  changed it: 5 replies in 81, against none in 84 with no list. Reading
+  the user's message first brought that back to the no-list level on the
+  scenes where the test was sound (none in 79). The call takes about half
+  a second to a second.
+
+### Known gaps
+
+- **Not seen in the app's window, on Windows or Android.** Checked by 39
+  tests: the list and its rules, ten whole turns on the real chat engine
+  against a listening server, and the Scene block at five window sizes.
+  Three guards were seen to fail when their line was broken (the clear on
+  a scene break, the stamp that must not reach another swipe, the files
+  the measuring tool shares).
+- **One more model call a reply, and one before it.** The question after a
+  reply is not yet folded into the call that already asks about climax,
+  belongings and posture.
+- **A wrong line steers replies** until it is taken off or the story
+  corrects it. The Scene block is the way to see one.
+- **Measured on two local models and made-up scenes only.**
+- **No group-chat test, and no layout-sweep stop.**
+- **The phone web app has no switch and no Scene block.** Chats driven
+  from it are still steered when the desktop switch is on.
+- **The pixel goldens were not re-rendered** for the changed General tab.
+
+## 2026-11-15 20:50:00 -0600 (CST)
+
+On the `dev` branch. Released in 1.3.0 on 2026-11-23 (`84a25c50`).
+
+### Added
+
+- **Presets for the Generation settings.** Settings → Generation has a bar
+  at the top that saves the settings under a name and loads them back, on
+  the desktop and Android.
+  - **A preset holds** the sampler sliders (Temperature, Min-P, Top-P,
+    Top-K, Repeat Penalty and its token count, XTC, DRY, Dynamic
+    Temperature), Max Output Tokens, and Thinking (on or off, and its
+    strength). It does not hold Context Size, Stop Sequences, Banned
+    Phrases or the Output Sanitizer; loading one leaves those alone.
+  - **Save** asks for a name. A name already used replaces that preset,
+    and the dialog says so before it does. **Delete** lists the presets.
+  - **The loaded preset's name stays on show,** with "(changed)" after it
+    once a setting no longer matches it. Changes are not saved back until
+    Save is pressed.
+  - **A model can have its own preset.** With a preset loaded, a switch
+    under the bar reads "Load "…" whenever … is the model in use". When
+    that model on that server becomes the one in use, its preset is
+    loaded; the debug log says so on a `[GenPreset]` line. A model with no
+    preset of its own leaves the settings as they are. For the built-in
+    engine the model is its file; for every other server it is the
+    server's address and the model's name.
+  - **A chat's own settings** (Main Settings → Chat Settings) have "Load a
+    preset into this chat…", which fills in that chat's values and leaves
+    the global settings alone. Where a chat hides Max Output Tokens (Waifu
+    Coder), a preset does not set it.
+  - Presets and their links travel with library sync, as saved prompts do.
+
+### Known gaps
+
+- **Not seen in the app's window.** Checked by 17 tests on the real
+  settings store, and each of ten guards was seen to fail when its line
+  was broken.
+- **Changes after loading are lost on a switch unless saved.** Switching
+  to another model and back loads the saved preset again, not the sliders
+  as they were left. The "(changed)" mark is the only warning.
+- **The browser page the desktop serves has no preset bar.** Presets
+  saved on the desktop or Android still apply to chats driven from it.
+- **No built-in presets and no renaming.** The list starts empty; to
+  rename, save under the new name and delete the old one.
+- **Nothing says in the chat that a preset was loaded** when the model
+  changes; only the bar in Settings and the debug log show it.
+- **Deleting has no second question.** The Delete dialog is the
+  confirmation; a press on a preset's bin removes it and its links.
+- A double press on Save writes once: the dialog closes before the write,
+  and a flag covers the case where it does not. The test fails only with
+  both removed.
+
 ## 2026-11-13 19:40:00 -0600 (CST)
 
 On the `dev` branch. This is 1.2.0, published on 2026-11-13 at 20:10 CST:

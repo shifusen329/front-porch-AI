@@ -1,6 +1,6 @@
 # TODO — ordered by value for the effort
 
-**Released:** 1.1.13 on 2026-11-11: Impersonate rewritten (one request for every server, its own system text in place of the chat's, the message box cleaned of name labels and repeated words). 1.1.9 to 1.1.12 on 2026-11-10 each fixed one Impersonate fault and brought another; 1.1.13 replaces them. 1.1.8 on 2026-11-10: pictures, videos and hidden notes in messages, Narrate All reading ahead. 1.1.7 on 2026-11-08: a `---` line means time passed, speech asked for sooner, the system prompt popup fixed on a phone. 1.1.6 on 2026-11-01: replies after a thought block no longer lose their first words. All on `dev`. `origin/dev` is still at 1.1.5: 1.1.6 to 1.1.13 (27 commits) are not pushed.
+**Released:** 1.3.0 on 2026-11-23: a scene sheet that steers each reply, in place of the reply check, and presets for the Generation settings. 1.2.0 on 2026-11-13: the app renamed to Side Patio AI. 1.1.13 on 2026-11-11: Impersonate rewritten (one request for every server, its own system text in place of the chat's, the message box cleaned of name labels and repeated words). 1.1.9 to 1.1.12 on 2026-11-10 each fixed one Impersonate fault and brought another; 1.1.13 replaces them. 1.1.8 on 2026-11-10: pictures, videos and hidden notes in messages, Narrate All reading ahead. 1.1.7 on 2026-11-08: a `---` line means time passed, speech asked for sooner, the system prompt popup fixed on a phone. 1.1.6 on 2026-11-01: replies after a thought block no longer lose their first words. All on `dev`. `origin/dev` is still at 1.1.5: 1.1.6 to 1.3.0 (41 commits) are not pushed.
 
 **Before that:** 1.1.5 on 2026-11-01: The Stoop button gone from the desktop sidebar, and CLAUDE.md's fork rules and dev server notes; 1.1.4: the model names the place for scene backgrounds. On 2026-10-31, 1.1.3: the image generator's reasons and the reForge reload fix, Esc closes the Image Studio, About links open this fork, no Discord or Buy Me a Coffee in the sidebar; 1.1.2: the debug log, Expression Images → Display → None, Esc goes back, markdown formatting, and Install reopens the app on Windows.
 
@@ -198,6 +198,16 @@ Builds, test suites and window-opening runs move off the desktop. CLAUDE.md → 
 - [ ] **The who-wrote-it checker misjudged one chat** (3 of 6 of its own lines), so that chat's replies were only checked for labels, repeats and length. A chat where the user writes in third person may need a different question.
 - [ ] **Run `git worktree prune`.** The three temporary copies in `%LOCALAPPDATA%\Temp` (`fpai-fix`, `fpai-1113` with its copy of `tools/publish_update.env`, and `fpai-picks`) were gone from disk on 2026-11-12, but git still lists them. `fpai-smb` is still there, for the network-share trial that is on hold.
 
+## Generation presets (from 2026-11-15)
+
+Released in 1.3.0 (`84a25c50`). See `CHANGE_LOG.md`.
+
+- [ ] Hand check on the desktop and Android: save a preset for each model, turn on its switch, change server, and watch the sliders follow. Check the bar at phone width.
+- [ ] Say in the chat when a model's preset is loaded (a line or a chip), not only in Settings.
+- [ ] Keep a model's unsaved changes when switching away, or ask before replacing them.
+- [ ] Rename a preset in place.
+- [ ] The browser page the desktop serves has no preset bar.
+
 ## A server that refuses Min-P (from 2026-11-13)
 
 Fixed so far, not committed: the refusal shows as an error instead of an
@@ -210,51 +220,40 @@ empty reply (`lib/services/open_router/open_router_stream_chunk.dart`).
 - [ ] The built-in local engine's stream (`openai_chat_stream.dart`) still
       reads a refusal sent inside the stream as an empty reply.
 
-## Reply check: rewrite a reply that contradicts the chat (from 2026-11-13)
+## Scene sheet: keep replies consistent with the scene (from 2026-11-23)
 
-Built and tested, not committed or released. See `CHANGE_LOG.md`.
+Released in 1.3.0 (`3a2101c3`). It replaced the reply check.
+See `CHANGE_LOG.md` and CLAUDE.md, "The scene sheet steers a reply".
 
-- [ ] Hand check: turn it on (Settings, General), chat until a reply
-      contradicts the scene, and watch it get checked, rewritten and
-      marked. Try Skip and Stop.
-- [ ] Hand check the pop-up on the desktop and on Android: it opens under
-      the title bar when a check runs longer than a moment, Minimize
-      leaves one line above the message box, Show details brings it back,
-      and the choice survives a restart. Say if it covers anything you
-      want to read while it is open.
-- [ ] A tapped test of the pop-up on the phone layout. It needs the test
-      suite's stand-in speech service to answer the phone message box.
-- [ ] **Rework how the check finds what to judge.** The second question
-      is accurate; the first look, one verdict over a whole long reply,
-      is not. The direction: first list what the reply shows about the
-      scene (who is wearing or holding what, where, who is present), from
-      the reply alone, as the after-reply pass already does for posture
-      and belongings; then compare each item with the current scene state
-      using the narrow question, where a change the reply itself shows is
-      not a contradiction; flag, and do not rewrite, what only the whole
-      chat can settle. It needs the tracked state to cover the user's
-      character, and a way to tell a reply that is wrong from tracked
-      state that is out of date. Not built or measured.
-- [ ] The default (two quick questions, no thinking) catches about a
-      third of the slips made in passing on long replies. The loss is in
-      the first answer quoting the wrong pair; try having it quote up to
-      three and asking the second question of each. Measure with `--long`.
-- [ ] The second look with thinking (now a choice, not the default) runs
-      out of room on long replies that are fine. A lower thinking
-      strength, or a question that tells it to stop after one pass, is
-      untried.
-- [ ] The 60-word line for the leaning quick question is a guess between
-      two measured lengths (a sentence or two, and about 30 sentences).
-- [ ] Measure what a rewrite costs with Realism on; it scores the turn
-      again as a manual regenerate does.
-- [ ] A rewritten entrance reply loses its one-time entrance instruction.
-- [ ] When the server refuses a rewrite, wrap the first reply up normally
-      instead of leaving its turn unscored.
-- [ ] A key for "a server of its own", and a model picker.
-- [ ] The phone web app has no setting, line or marks for it (left out on
-      2026-11-12).
-- [ ] Re-run `tools/consistency_harness.dart` on real chat exports once
-      there is a way to do that without reading them.
+- [ ] Hand check on Windows and Android: turn it on (Settings, General),
+      play a scene where someone undresses, a door is locked and two
+      people hold a position, and watch the **Scene** block in the side
+      panel fill. Skip ahead with a `---` line and see it empty.
+      Regenerate and swipe and see it follow. Take off a wrong line.
+- [ ] Fold the question asked after a reply into the combined after-reply
+      call (climax, belongings, posture) when one is being made. Today it
+      is always a call of its own. The combined wording needs a live
+      test first: four questions in one call may be too many for a small
+      model.
+- [ ] The call before a reply runs after the Realism judges, one after the
+      other. Run it alongside them.
+- [ ] A whole-turn test in a group chat. The sheet is one per chat and has
+      no per-speaker state, but no test drives it through a group turn.
+- [ ] A stop for the Scene block in `integration_test/layout_sweep_test.dart`.
+      Its widths are covered by a widget test only.
+- [ ] Re-render the goldens on Linux (`./scripts/ci-local.sh`): the General
+      tab gained a switch and lost the reply check's row.
+- [ ] Measured on two local models only (Qwen and Gemma 4), 11 made-up
+      scenes, 8 replies each. Not measured on a remote model, on KoboldCpp
+      (where the call before the reply queues ahead of the reply), or on
+      real chats; the judge misses the back-to-back scene every time.
+- [ ] A `---` line in the middle of a reply empties the sheet for the whole
+      reply; lines from before the break in that reply are lost.
+- [ ] Impersonate does not see the sheet.
+- [ ] In a group, an arrangement line is still between two people.
+- [ ] The phone web app has no switch and no Scene block (left out on
+      2026-11-23). Chats driven from it are still steered when the desktop
+      switch is on.
 
 ## Wrong-word check before sending (from 2026-11-12)
 
