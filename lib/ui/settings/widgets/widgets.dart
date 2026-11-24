@@ -13,6 +13,7 @@ export 'worker_kobold_kcpps_picker.dart';
 export 'chat_media_section.dart';
 export 'color_row.dart';
 export 'feature_row.dart';
+export 'generation_preset_bar.dart';
 export 'image_gen_enable_section.dart';
 export 'kobold_idle_unload_row.dart';
 export 'kobold_keep_recent_row.dart';

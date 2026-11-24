@@ -67,6 +67,8 @@ class StorageService extends ChangeNotifier {
   late final WebSearchSettings _webSearchSettings = WebSearchSettings();
   late final MemorySettings _memorySettings = MemorySettings();
   late final PresetSettings _presetSettings = PresetSettings();
+  // ignore: unused_field - lives as long as the settings do.
+  GenerationPresetSwitch? _presetSwitch;
   late final LorebookSettings _lorebookSettings = LorebookSettings();
   late final ToolVerdictSettings _toolVerdictSettings = ToolVerdictSettings();
 
@@ -421,6 +423,7 @@ class StorageService extends ChangeNotifier {
       );
     }
 
+    _presetSwitch ??= GenerationPresetSwitch(this);
     if (!_initCompleter.isCompleted) _initCompleter.complete();
     notifyListeners();
   }

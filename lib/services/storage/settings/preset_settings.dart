@@ -19,6 +19,9 @@
 import 'dart:convert';
 import 'dart:io';
 import 'package:flutter/foundation.dart';
+
+import 'package:front_porch_ai/models/generation_preset.dart';
+
 import 'settings_base.dart';
 
 /// Saved system prompts, kcpps presets, model preset map.
@@ -35,6 +38,119 @@ class PresetSettings with SettingsBase {
 
   List<Map<String, String>> get savedPrompts =>
       List.unmodifiable(_savedPrompts);
+
+  // ── Generation presets ────────────────────────────────────────────────
+  List<GenerationPreset> _generationPresets = [];
+  Map<String, String> _generationPresetLinks = {};
+  String _loadedGenerationPreset = '';
+
+  /// Saved Generation presets, in the order they were saved.
+  List<GenerationPreset> get generationPresets =>
+      List.unmodifiable(_generationPresets);
+
+  /// The preset last loaded or saved; empty when there is none.
+  String get loadedGenerationPreset => _loadedGenerationPreset;
+
+  GenerationPreset? generationPresetNamed(String name) {
+    for (final preset in _generationPresets) {
+      if (preset.name == name) return preset;
+    }
+    return null;
+  }
+
+  /// The preset linked to the model [modelKey] (generationPresetModelKey),
+  /// or null.
+  String? generationPresetLinkedTo(String modelKey) =>
+      modelKey.isEmpty ? null : _generationPresetLinks[modelKey];
+
+  /// Saves [preset], replacing one of the same name, and marks it loaded.
+  Future<void> saveGenerationPreset(GenerationPreset preset) async {
+    final at = _generationPresets.indexWhere((p) => p.name == preset.name);
+    if (at >= 0) {
+      _generationPresets[at] = preset;
+    } else {
+      _generationPresets.add(preset);
+    }
+    _loadedGenerationPreset = preset.name;
+    await _persistGenerationPresets();
+    notify();
+  }
+
+  /// Deletes a preset, and with it every model's link to it.
+  Future<void> deleteGenerationPreset(String name) async {
+    _generationPresets.removeWhere((p) => p.name == name);
+    _generationPresetLinks.removeWhere((_, linked) => linked == name);
+    if (_loadedGenerationPreset == name) _loadedGenerationPreset = '';
+    await _persistGenerationPresets();
+    notify();
+  }
+
+  /// Links [modelKey] to the preset [name], or with null removes its link.
+  Future<void> linkGenerationPreset(String modelKey, String? name) async {
+    if (modelKey.isEmpty) return;
+    if (name == null) {
+      _generationPresetLinks.remove(modelKey);
+    } else if (generationPresetNamed(name) != null) {
+      _generationPresetLinks[modelKey] = name;
+    }
+    await _persistGenerationPresets();
+    notify();
+  }
+
+  Future<void> setLoadedGenerationPreset(String name) async {
+    _loadedGenerationPreset = name;
+    await prefs?.setString(k('generation_preset_loaded'), name);
+    notify();
+  }
+
+  Future<void> _persistGenerationPresets() async {
+    await prefs?.setString(
+      k('generation_presets'),
+      jsonEncode([for (final p in _generationPresets) p.toJson()]),
+    );
+    await prefs?.setString(
+      k('generation_preset_links'),
+      jsonEncode(_generationPresetLinks),
+    );
+    await prefs?.setString(
+      k('generation_preset_loaded'),
+      _loadedGenerationPreset,
+    );
+  }
+
+  // A value that cannot be read must never throw out of load (see below):
+  // the list starts empty, and a link to a preset that is gone is dropped.
+  void _loadGenerationPresets() {
+    _generationPresets = [];
+    _generationPresetLinks = {};
+    try {
+      final raw = prefs?.getString(k('generation_presets'));
+      if (raw != null) {
+        for (final item in jsonDecode(raw) as List) {
+          final preset = GenerationPreset.fromJson(item);
+          if (preset != null && generationPresetNamed(preset.name) == null) {
+            _generationPresets.add(preset);
+          }
+        }
+      }
+      final links = prefs?.getString(k('generation_preset_links'));
+      if (links != null) {
+        _generationPresetLinks = Map<String, String>.from(
+          jsonDecode(links) as Map,
+        )..removeWhere((_, name) => generationPresetNamed(name) == null);
+      }
+    } catch (e) {
+      debugPrint(
+        '[Settings] the saved Generation presets are unreadable ($e); '
+        'keeping what could be read.',
+      );
+    }
+    final loaded = prefs?.getString(k('generation_preset_loaded')) ?? '';
+    _loadedGenerationPreset = generationPresetNamed(loaded) == null
+        ? ''
+        : loaded;
+  }
+
   Map<String, String> get modelPresetMap => Map.unmodifiable(_modelPresetMap);
 
   /// Per-local-model mmproj (vision projector) file overrides. Keyed by the
@@ -66,6 +182,8 @@ class PresetSettings with SettingsBase {
     }
     // Default "Immersive Roleplay" ensure/persist now handled in thin god _init (after load of persisted list)
     // so that first-run case always persists (was mem-only insert here causing god any() on unmodifiable to skip savePrompt).
+
+    _loadGenerationPresets();
 
     final presetMapJson = prefs?.getString(k('model_preset_map'));
     if (presetMapJson != null) {

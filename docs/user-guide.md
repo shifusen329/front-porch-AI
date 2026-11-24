@@ -613,6 +613,11 @@ Spell-check language for red underlines is under Generation / Chat Settings on d
 
 These control *how* the AI writes. Set them globally in **Settings → Generation**, or just for the conversation you're in via **Main Settings → Chat Settings** (which has a **Reset to global defaults** button whenever you want out). Defaults are sensible — tweak one thing at a time.
 
+- **Presets** — the bar at the top of **Settings → Generation** saves the settings as a named preset and loads them back. A preset holds the sampler sliders (Temperature, Min-P, Top-P, Top-K, Repeat Penalty, XTC, DRY, Dynamic Temperature), **Max Output Tokens** and **Thinking**. It does not hold Context Size, Stop Sequences, Banned Phrases or the Output Sanitizer, and loading one leaves those alone.
+  - **Save** asks for a name; saving under a name you already used replaces that preset. **Delete** lists them.
+  - The loaded preset's name shows in the box, with **(changed)** after it once you move a setting away from it. Changes are not saved back until you press Save.
+  - **A model can have its own preset.** With a preset loaded, turn on **Load "…" whenever … is the model in use**. From then on, switching to that model on that server loads it. A model with no preset of its own leaves the settings as they are.
+  - **In one chat only:** **Main Settings → Chat Settings** has **Load a preset into this chat…**, which fills in that chat's own values and leaves the global settings alone.
 - **Temperature** — creativity dial. Lower (0.6–0.8) is focused and consistent; higher (1.0+) is wilder. Around 0.8 suits most roleplay.
 - **Min-P / Top-P / Top-K** — filters that decide which words the AI is even allowed to consider. Min-P around 0.05–0.1 is a modern, reliable choice.
 - **Repeat penalty** — discourages the AI from repeating itself. Small values (1.05–1.15) help; big ones make speech stilted.

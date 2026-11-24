@@ -6,6 +6,7 @@
 // because it is itself exported there.
 
 export 'directories.dart';
+export 'generation_presets.dart';
 export 'root_relocation.dart';
 export 'settings/appearance_settings.dart';
 export 'settings/backend_settings.dart';

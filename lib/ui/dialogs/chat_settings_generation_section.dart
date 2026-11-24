@@ -44,6 +44,37 @@ class ChatSettingsGenerationSection extends StatelessWidget {
           ),
         ),
         const SizedBox(height: 8),
+        // A saved preset written into this chat's own values. The global
+        // settings, and the model's own preset, are not touched.
+        if (storage.presetSettings.generationPresets.isNotEmpty)
+          DropdownButton<String>(
+            key: const ValueKey('chat-generation-preset'),
+            value: null,
+            isExpanded: true,
+            hint: const Text(
+              'Load a preset into this chat…',
+              style: TextStyle(fontSize: 13),
+            ),
+            items: [
+              for (final preset in storage.presetSettings.generationPresets)
+                DropdownMenuItem<String>(
+                  value: preset.name,
+                  child: Text(preset.name, overflow: TextOverflow.ellipsis),
+                ),
+            ],
+            onChanged: (name) {
+              final preset = storage.presetSettings.generationPresetNamed(
+                name ?? '',
+              );
+              if (preset == null) return;
+              // Waifu Coder's sessions hide the output limit: a preset
+              // must not set what the user cannot see or undo here.
+              final length = gen.maxLength;
+              preset.applyToChat(gen);
+              if (hideOutputTokenLimits) gen.maxLength = length;
+              onChanged();
+            },
+          ),
         SliderWithInput(
           label: 'Temperature',
           value: gen.resolveTemperature(storage),

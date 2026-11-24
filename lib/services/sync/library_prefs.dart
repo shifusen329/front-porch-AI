@@ -43,6 +43,8 @@ class LibraryPref {
 /// appearance are this device's own and never travel.
 const kLibraryPrefs = [
   LibraryPref('saved_prompts'),
+  LibraryPref('generation_presets'),
+  LibraryPref('generation_preset_links'),
   LibraryPref('macro_global_vars'),
   LibraryPref('custom_backgrounds'),
   LibraryPref('chat_background'),

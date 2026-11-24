@@ -33,6 +33,7 @@ export 'character/pcd_mood.dart';
 export 'character/recovery_profile.dart';
 export 'greeting_realism_seed.dart';
 export 'chat_generation_settings.dart';
+export 'generation_preset.dart';
 export 'chat_message.dart';
 export 'chat_theme_overrides.dart';
 export 'chat_theme_preset.dart';
