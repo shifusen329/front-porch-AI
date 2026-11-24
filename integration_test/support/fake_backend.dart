@@ -168,18 +168,16 @@ class FakeBackendServer {
   /// once it is empty. Lets a regenerated reply differ from the first.
   final List<List<String>> chatReplyQueue = [];
 
-  /// Reply checks served (the question a finished reply is asked about the
-  /// chat it was written from; lib/services/chat/reply_check.dart), and the
-  /// body of each.
-  int replyCheckRequests = 0;
-  final List<String> replyCheckBodies = [];
+  /// Scene-sheet questions served (lib/services/chat/scene_sheet/), and the
+  /// prompt of each: the one asked before a reply ("The newest message:")
+  /// and the one asked after it ("The reply:").
+  int get sceneRequests => sceneBodies.length;
+  final List<String> sceneBodies = [];
 
-  /// Answers for the reply checks, taken in order. Once it is empty a check
-  /// finds nothing wrong.
-  final List<String> replyCheckAnswers = [];
-
-  /// When set, a reply check waits on this before it answers.
-  Completer<void>? holdReplyCheck;
+  /// Answers for the scene-sheet questions, taken in order; "nothing
+  /// changed" once it is empty. A null entry is answered with prose, the
+  /// way a call that fails to answer looks.
+  final List<String?> sceneAnswers = [];
 
   /// Paths the app hit that this fake doesn't model. Asserted empty: if a
   /// future change adds backend traffic to a chat turn, the failure names
@@ -306,19 +304,15 @@ class FakeBackendServer {
         lastContent = last['content'] as String;
       }
     }
-    // Reply check — keyed on the opening words of its question, and before
-    // every other branch: the rest of the request is the whole chat prompt
-    // again, which can hold any of the words the branches below key on.
-    if (lastContent.startsWith('[Out of character: stop the roleplay') ||
-        lastContent.startsWith('Look again at the two things you quoted')) {
-      replyCheckRequests++;
-      replyCheckBodies.add(body);
-      await holdReplyCheck?.future;
-      await _streamSse(req, [
-        replyCheckAnswers.isEmpty
-            ? '{"contradicts": false, "earlier": "", "now": ""}'
-            : replyCheckAnswers.removeAt(0),
-      ]);
+    // Scene sheet — keyed on the answer format its prompt ends with. Before
+    // the JSON evals: the prompt quotes the exchange, which can hold any of
+    // the words the branches below key on.
+    if (lastContent.contains('"scene_ops"')) {
+      sceneBodies.add(lastContent);
+      final answer = sceneAnswers.isEmpty
+          ? '{"scene_ops": [], "scene_reset": false}'
+          : sceneAnswers.removeAt(0);
+      await _streamSse(req, [answer ?? 'I could not say.']);
       return;
     }
     // Journal maintenance pass — its prompt teaches the <memory> tag. Checked

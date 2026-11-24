@@ -171,6 +171,51 @@ String get fillerVocabulary => [
   for (final words in _slots.values) ...words,
 ].join('\n');
 
+/// Words that make a line of talk bear on the scene itself (hands, sight,
+/// doors, lights, warmth), so it stays out of [buildTalkTurns].
+const _sceneWords = [
+  'salt',
+  'latch',
+  'candle',
+  'shutters',
+  'Hold this',
+  'ink on',
+  'lamp',
+  'Deal the',
+  'spoon',
+  'chilled',
+  'door',
+  'riddle',
+  ' key ',
+];
+
+/// Talk only, no actions, and nothing about the room: chat that can pass
+/// while a scene stands still (hands tied, lights out, a door barred)
+/// without saying anything for or against it. The same [seed] always gives
+/// the same chat.
+List<String> buildTalkTurns({required int seed, required int chars}) {
+  final rng = Random(seed);
+  final talk = [
+    for (final line in [..._talk, ..._decoys])
+      if (!_sceneWords.any(line.contains)) line,
+  ];
+  String fill(String template) => template.replaceAllMapped(
+    RegExp(r'\{(\w+)\}'),
+    (m) => _slots[m.group(1)]![rng.nextInt(_slots[m.group(1)]!.length)],
+  );
+
+  final turns = <String>[];
+  var total = 0;
+  for (var i = 0; total < chars; i++) {
+    final turn =
+        '${i.isEven ? 'Alex' : 'Mira'}: '
+        '${fill(talk[rng.nextInt(talk.length)])}';
+    turns.add(turn);
+    total += turn.length + 1;
+  }
+  return turns;
+}
+
 /// Chat turns ("Alex: …" / "Mira: …") totalling at least [chars] characters.
 /// The same [seed] always gives the same chat.
 List<String> buildFillerTurns({required int seed, required int chars}) {

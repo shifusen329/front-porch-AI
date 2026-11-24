@@ -58,7 +58,7 @@ export 'group_card_service.dart';
 export 'group_card_exporter.dart';
 export 'world_repository.dart';
 export 'wrong_word_setting.dart';
-export 'reply_check_setting.dart';
+export 'scene_sheet_setting.dart';
 export 'story_repository.dart';
 // The one rebind used by every flow that swaps the database file, plus the
 // liveDatabase() reader that keeps callers off the stale startup snapshot.

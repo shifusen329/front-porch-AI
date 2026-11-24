@@ -435,41 +435,44 @@ are on. Review-first parks a batch; Apply uses the same applier as auto.
 **Group restore** keys by **message speaker id**, not whoever is active
 after post-gen.
 
-**The reply check runs before the wrap-up, never inside it.**
-`_finalizeChecked` (`chat_service_generation_entry.dart`) asks whether the
-finished reply contradicts the chat it was written from
-(`lib/services/chat/reply_check.dart`) and, when it does, regenerates it
-through `_regenerateLastMessageHeld` with the reason as the note, up to
-`ReplyCheckSetting.rewrites` times.
+**The scene sheet steers a reply; nothing checks or rewrites one.** A short
+list of what is physically true in the scene (how two people are placed,
+what each has on, doors and lights) is put in the prompt before each reply
+(`lib/services/chat/scene_sheet/`). It replaced the reply check on
+2026-11-23.
 
-- A rejected reply is never spoken, scanned for lore or scored: all of that
-  is in `_finalizeGenerationTurn`, which only an accepted reply reaches.
-- Every failure accepts the reply as written: no answer in time, one that
-  cannot be read, Stop, Skip, a rewrite that does not arrive.
-- The request repeats the turn's own system and chat text before the reply
-  and the question, so a server that has just read the chat does not read
-  it again. Do not reorder it.
-- Not checked: Continue, a rewrite from a word, guest and soft-member turns,
-  calls, replies the app starts on its own, replies to a one-time directive
-  (Chance Time, Porch Night, an item reaction), photo turns, KoboldCpp.
-- Off by default (`ReplyCheckSetting`, held like `WrongWordSetting`).
-- **The check sees the app's tracked state** (the state zone), because
-  the request it repeats includes it. That is how it knows what changed
-  across a time skip. Leaving it out was tried on 2026-11-13 and taken
-  back the same day: the check took a scene from before a `---` skip as
-  how things still stood.
-- **The default uses no thinking.** A quick question, and only on an
-  objection a second quick one about what it quoted
-  (`kReplyCheckPairTask`), which decides. A quick objection alone never
-  rewrites a reply. A second look with thinking on is a choice in
-  Settings (`ReplyCheckApproach.thinking`) and must not become the
-  default again: Gemma 4 thought until its 2,500 tokens ran out and gave
-  no answer, about 22 seconds a time.
-- The quick question leans toward objecting only on a short reply
-  (`replyCheckLeansToObject`): on long ones that sent nine good replies
-  in ten to the second look and caught nothing more.
-- The wording of the question was measured with
-  `tools/consistency_harness.dart`. Measure again before changing it.
+- **Worked out, never held.** The sheet is stamped on the message it was
+  read from (`scene_after`, on that swipe's own metadata) and worked out
+  from the transcript each time it is wanted (`sceneAt`). Regenerate,
+  swipe, delete, fork and import need no rewind of their own. Do not add a
+  live field for it.
+- **Stamp by copy.** A message's first swipe shares its map with the
+  message; `SceneDesk._stamp` replaces the map and never writes into it.
+- **Two calls a turn** (`SceneDesk`). Before the reply the user's new
+  message is read on its own, unless the sheet is empty; after the reply
+  the reply is read. The first call is there because a sheet one message
+  behind made Gemma 4 write from the old scene: 5 slips in 81 replies
+  against none in 84 with no sheet at all. Do not drop it to save the wait.
+- **A scene break empties the sheet before the next reply is written,**
+  never after: a `---` line or a time-skip phrase in the user's message
+  (`sceneMovesOn`), or a skip pending for the turn.
+- **A reply nothing read ends the sheet.** An older stamp is never carried
+  across a reply with no stamp. A call that gives no answer keeps the sheet
+  once and empties it the second time running.
+- **The model reports changes and code applies them** (`applySceneOps`). A
+  line about someone who is not in the scene is dropped. Where Pockets is
+  on for a character it owns their clothing: the sheet drops what the model
+  says they wear, and only adds "has nothing on" from the Pockets record.
+- **The block never claims to override the chat.** It is the last member
+  of the state zone (`kStateZoneSectionIds`), and Continue does not send
+  it.
+- Its own switch (`SceneSheetSetting`, off by default, held like
+  `WrongWordSetting`). It needs neither the Realism Engine nor Pockets.
+- Four of its files are shared with `tools/consistency_harness.dart` and
+  import no Flutter (`scene_lines`, `scene_ops`, `scene_prompt`,
+  `scene_block`); a test fails otherwise. The wording of the question and
+  of the block was measured there (`--extract`, `--steer`). Measure again
+  before changing either.
 
 ---
 

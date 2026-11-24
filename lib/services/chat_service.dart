@@ -31,7 +31,7 @@ import 'package:front_porch_ai/services/kobold_service.dart';
 import 'package:front_porch_ai/services/llm_service.dart';
 import 'package:front_porch_ai/services/open_router_service.dart';
 import 'package:front_porch_ai/services/reasoning_effort.dart';
-import 'package:front_porch_ai/services/reply_check_setting.dart';
+import 'package:front_porch_ai/services/scene_sheet_setting.dart';
 import 'package:front_porch_ai/services/capability/vision_support_resolver.dart';
 import 'package:front_porch_ai/services/caption/local_caption_service.dart';
 import 'package:front_porch_ai/services/vision_eval.dart';
@@ -267,6 +267,7 @@ class ChatService extends ChangeNotifier
   late final _itemCards = _buildItemCardJournal();
   late final _replyFacts = _buildReplyFacts();
   late final _afterglow = _buildAfterglowPass();
+  late final _sceneDesk = _buildSceneDesk();
 
   /// Pockets' one read (off hides, never erases); body in
   /// [PocketsLedger.pocketsFor]. Class member: FakeChatService overrides it.

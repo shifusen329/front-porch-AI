@@ -32,6 +32,7 @@ extension ChatServiceGenerationPlanRegister on ChatService {
     required String worldBlock,
     required String realismBlock,
     required String needsCatastropheBlock,
+    required String sceneBlock,
     required String chanceTimeBlock,
     required String porchNightBlock,
     required String itemIntroBlock,
@@ -159,6 +160,9 @@ extension ChatServiceGenerationPlanRegister on ChatService {
       label: 'Needs Catastrophe',
       text: needsCatastropheBlock,
     );
+    // The scene as it stands, last in the zone: the nearest note to the
+    // message being answered, which is the seat it was measured in.
+    plan.add(id: 'scene', label: 'Scene', text: sceneBlock);
     // After a long skip: one plain fact line saying how long it was, right
     // where the transcript resumes and outside the state frame, so the new
     // date is not one more note that "may be behind" (time_skip_anchor.dart).

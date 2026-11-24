@@ -155,6 +155,9 @@ extension ChatServiceGenerationPostGenEngine on ChatService {
             scoredReply,
             asContinuation: t.mode == GenerationMode.continue_,
           );
+          // The scene sheet: what this reply left the scene in. After
+          // Pockets, which owns the clothing of anyone it tracks.
+          await _readSceneAfterReply(t, scoredReply);
           // Spatial stance — where this reply LEFT them. Third of the same
           // family, and it belongs here for the identical reason: a
           // position the character establishes in their own words cannot be

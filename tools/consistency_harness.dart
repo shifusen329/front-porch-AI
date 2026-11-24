@@ -41,6 +41,17 @@
 //                         facts in place of a chat (sizes and positions do
 //                         not apply). Adds details about the scene as it
 //                         stands: what people have on, can do and can see.
+//   --steer               Does a scene sheet in the prompt stop a reply from
+//                         breaking the scene? The model writes replies with
+//                         and without the app's own scene block, and a judge
+//                         counts the slips (consistency_harness/steer.dart).
+//                         --gen N replies per scene and condition (default
+//                         8), --chat-tokens N (default 3000), --quick-judge
+//                         judges with thinking off, --only a,b picks scenes,
+//                         --arms C0,C,D picks conditions.
+//   --extract             Can the model fill the scene sheet? The app's own
+//                         question over made-up exchanges; --text asks for a
+//                         JSON answer in place of a tool call.
 //
 // For each size, position and detail it asks four things over the same
 // chat: is a reply that denies the detail outright flagged, is a reply that
@@ -58,6 +69,7 @@ import 'consistency_harness/cases.dart';
 import 'consistency_harness/filler.dart';
 import 'consistency_harness/long_replies.dart';
 import 'consistency_harness/state_cases.dart';
+import 'consistency_harness/steer.dart';
 
 const _kinds = ['who', 'what', 'when', 'where', 'why'];
 
@@ -87,9 +99,9 @@ const _appSystem =
     'consistent with everything the chat has established.';
 
 /// The question of the app-shaped request, put to the model after its own
-/// reply. Word for word the app's own (kReplyCheckTask in
-/// lib/services/chat/reply_check.dart, with [_verdictFirstAnswer]); a test
-/// there fails if the two drift apart.
+/// reply. It was the app's own while the app checked replies after the
+/// fact (the reply check, removed 2026-11-23); the app now steers a reply
+/// with a scene sheet instead, which --steer measures.
 const _appTask =
     '[Out of character: stop the roleplay for this one answer.] Check the '
     'reply you just wrote against the chat above. Does it state or show '
@@ -191,8 +203,22 @@ Future<void> main(List<String> args) async {
     for (final kind in _kinds)
       ...probeCases.where((c) => c.kind == kind).take(opts.perKind),
   ];
+  final steering = SteerOptions(
+    gen: opts.gen,
+    chatTokens: opts.chatTokens,
+    parallel: opts.parallel,
+    outDir: opts.outDir,
+    only: opts.only,
+    quickJudge: opts.quickJudge,
+    textAnswer: opts.textAnswer,
+    arms: opts.arms,
+  );
   for (final url in opts.urls) {
-    if (opts.long) {
+    if (opts.steer) {
+      await runSteer(url, steering);
+    } else if (opts.extract) {
+      await runExtract(url, steering);
+    } else if (opts.long) {
       await _runLong(url, cases, opts);
     } else if (opts.sheet) {
       await _runSheet(url, [...cases, ...stateCases], opts);
@@ -1018,7 +1044,7 @@ class _Server {
         'model': model,
         'stream': false,
         'temperature': temperature,
-        // The app's own limits (replyCheckParams).
+        // The limits the reply check used.
         'max_tokens': maxTokens ?? (think ? 2500 : 220),
         'chat_template_kwargs': {'enable_thinking': think},
         // vLLM: the thinking is cut off at this many tokens and the answer
@@ -1344,6 +1370,13 @@ class _Options {
     required this.slowerTemps,
     required this.slowerBudget,
     required this.focusBudget,
+    required this.steer,
+    required this.extract,
+    required this.gen,
+    required this.chatTokens,
+    required this.quickJudge,
+    required this.textAnswer,
+    required this.arms,
   });
 
   final List<String> urls;
@@ -1391,6 +1424,15 @@ class _Options {
   final int? slowerBudget;
   final int? focusBudget;
 
+  /// --steer and --extract (consistency_harness/steer.dart).
+  final bool steer;
+  final bool extract;
+  final int gen;
+  final int chatTokens;
+  final bool quickJudge;
+  final bool textAnswer;
+  final List<String> arms;
+
   static _Options parse(List<String> args) {
     final urls = <String>[
       ...(Platform.environment['CONSISTENCY_URLS'] ?? '')
@@ -1422,6 +1464,13 @@ class _Options {
     var slowerTemps = <double>[];
     int? slowerBudget;
     int? focusBudget;
+    var steer = false;
+    var extract = false;
+    var gen = 8;
+    var chatTokens = 3000;
+    var quickJudge = false;
+    var textAnswer = false;
+    var arms = <String>[];
     for (var i = 0; i < args.length; i++) {
       String value() => i + 1 < args.length
           ? args[++i]
@@ -1481,6 +1530,20 @@ class _Options {
           slowerBudget = int.parse(value());
         case '--focus-budget':
           focusBudget = int.parse(value());
+        case '--steer':
+          steer = true;
+        case '--extract':
+          extract = true;
+        case '--gen':
+          gen = int.parse(value()).clamp(1, 50);
+        case '--chat-tokens':
+          chatTokens = int.parse(value()).clamp(200, 60000);
+        case '--quick-judge':
+          quickJudge = true;
+        case '--text':
+          textAnswer = true;
+        case '--arms':
+          arms = value().split(',').map((a) => a.trim()).toList();
         default:
           throw ArgumentError('Unknown option ${args[i]}');
       }
@@ -1511,6 +1574,13 @@ class _Options {
       slowerTemps: slowerTemps,
       slowerBudget: slowerBudget,
       focusBudget: focusBudget,
+      steer: steer,
+      extract: extract,
+      gen: gen,
+      chatTokens: chatTokens,
+      quickJudge: quickJudge,
+      textAnswer: textAnswer,
+      arms: arms,
     );
   }
 }

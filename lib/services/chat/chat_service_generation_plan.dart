@@ -63,6 +63,7 @@ const List<String> kStateZoneSectionIds = [
   'world',
   'realism',
   'catastrophe',
+  'scene',
 ];
 
 /// Phase 2 of `_generateResponse` (see chat_service_generation.dart):
@@ -160,6 +161,20 @@ extension ChatServiceGenerationPlan on ChatService {
 
     // Ensure the popped message is always restored, even if prompt assembly throws
     try {
+      // The scene sheet (SceneDesk). The user's new message is read for
+      // what it changes before the reply is written from the sheet; a time
+      // skip read from that message empties it. Continue sends no sheet.
+      final pending = _pendingRealismMetadata;
+      final sceneSkip =
+          pending != null &&
+          (pending.containsKey('time_skip_to') ||
+              pending.containsKey(kLongSkipMinutesMeta));
+      final sceneOff = t.mode == GenerationMode.continue_;
+      if (!sceneOff && !sceneSkip) await _sceneDesk.readNewestMessage();
+      final sceneBlock = sceneOff
+          ? ''
+          : _sceneDesk.block(skipPending: sceneSkip);
+
       t.history = _buildChatHistory(depthLore: t.loreDepth);
 
       // ── Context Shift: budget-aware history trimming ──
@@ -301,6 +316,7 @@ extension ChatServiceGenerationPlan on ChatService {
         worldBlock: worldBlock,
         realismBlock: realismBlock,
         needsCatastropheBlock: needsCatastropheBlock,
+        sceneBlock: sceneBlock,
         chanceTimeBlock: chanceTimeBlock,
         porchNightBlock: porchNightBlock,
         itemIntroBlock: itemIntroBlock,

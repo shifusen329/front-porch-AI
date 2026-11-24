@@ -53,7 +53,7 @@ class _GenTurn {
 
   final GenerationMode mode;
   final CharacterCard? guestSpeaker;
-  int epoch; // re-stamped when a reply-check rewrite does not arrive
+  final int epoch;
   final bool autonomous;
 
   /// Explicit allow-list bit for web search. False by default so every
@@ -409,7 +409,7 @@ extension ChatServiceGeneration on ChatService {
       if (await _consumeGenerationStream(t)) {
         return; // user cancel: turn halted (H2)
       }
-      await _finalizeChecked(t);
+      await _finalizeGenerationTurn(t);
     } catch (e) {
       _clockWriter.restoreCapturedThroughReader();
       // A stream that threw mid-think must not leave its live start behind.

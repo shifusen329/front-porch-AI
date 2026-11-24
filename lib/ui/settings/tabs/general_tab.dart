@@ -109,7 +109,30 @@ class GeneralTab extends StatelessWidget {
             value: WrongWordSetting.enabled,
             onChanged: storageService.setWrongWordCheck,
           ),
-          const ReplyCheckRow(),
+          SwitchListTile(
+            key: const ValueKey('scene-sheet'),
+            contentPadding: EdgeInsets.zero,
+            title: Text(
+              'Keep track of the scene',
+              style: TextStyle(color: AppColors.textPrimary(context)),
+            ),
+            subtitle: Text(
+              'Keeps a short list of how things stand in the scene: how '
+              'people are placed, what they have on, and whether doors and '
+              'lights are open or shut. The list is put in front of your '
+              'model before each reply, so a reply is less likely to break '
+              'the scene. Your model reads each message to keep the list '
+              'right, which adds a moment before and after a reply. The '
+              'list is in the chat\'s side panel under Scene, where you can '
+              'take off a line that is wrong.',
+              style: TextStyle(
+                fontSize: 12.5,
+                color: AppColors.textSecondary(context),
+              ),
+            ),
+            value: SceneSheetSetting.enabled,
+            onChanged: storageService.setSceneSheet,
+          ),
           const SizedBox(height: 16),
           if (UpdateService.isSupported) ...[
             Row(

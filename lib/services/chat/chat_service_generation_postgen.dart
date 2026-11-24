@@ -256,6 +256,8 @@ extension ChatServiceGenerationPostGen on ChatService {
             _needsPass.wearBodiesAfterClock(t.mode, t.streamTarget);
             _tickRefractoryAfterClock(t);
             _maybeKickDreamPrefetch();
+            // A guest's reply changes the scene like anyone's.
+            await _readSceneAfterReply(t, scored);
             await _saveChat();
           }
         }

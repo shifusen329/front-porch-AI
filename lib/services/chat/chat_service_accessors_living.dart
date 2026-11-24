@@ -162,6 +162,10 @@ extension ChatServiceAccessorsLiving on ChatService {
       final msg = _messages[index];
       // text setter keeps swipe + realism metadata (chips survive edit).
       msg.text = newText;
+      // The scene read from the old text no longer stands (SceneDesk).
+      if (msg.activeMetadata?.containsKey(kSceneAfterKey) ?? false) {
+        msg.activeMetadata = {...msg.activeMetadata!}..remove(kSceneAfterKey);
+      }
       // Persist index — on-screen 0..23 is a tail window, not the diary cite.
       _timeline.invalidateFrom(
         persistMessagePosition(base: _history.basePosition, index: index),
@@ -285,6 +289,37 @@ extension ChatServiceRealismDoors on ChatService {
 /// the Journal / Growth / Pockets builders. Public extension members: no
 /// fake overrides them.
 extension ChatServiceMemoryDoors on ChatService {
+  /// The scene sheet as the chat stands; empty while its switch is off.
+  /// The switch is read first, so a fake never reaches the desk.
+  SceneSheet get sceneSheet =>
+      SceneSheetSetting.enabled ? _sceneDesk.current() : SceneSheet.empty;
+
+  /// Takes one line off the scene sheet by hand, or with null all of them.
+  Future<void> removeSceneLine(SceneLine? line) async {
+    final changed = line == null
+        ? _sceneDesk.clear()
+        : _sceneDesk.removeLine(line);
+    if (!changed) return;
+    await _saveChat();
+    notifyListeners();
+  }
+
+  /// The call after a reply (SceneDesk.readReply): [written] is what this
+  /// turn wrote, on Continue only the added part.
+  Future<void> _readSceneAfterReply(_GenTurn t, String written) {
+    final stamps = t.streamTarget.activeMetadata;
+    return _sceneDesk.readReply(
+      t.streamTarget,
+      newText: written,
+      isContinue: t.mode == GenerationMode.continue_,
+      skipped:
+          stamps != null &&
+          (stamps.containsKey('time_skip_to') ||
+              stamps.containsKey(kLongSkipMinutesMeta)),
+      stillWanted: () => !_postGenAbortRequested,
+    );
+  }
+
   /// Combined Pockets gate: Porch Life global AND this character's card flag.
   /// The global is read through the class member first, as the extension
   /// body always did: the golden FakeChatService answers it (false) and the

@@ -31,6 +31,7 @@ import 'package:front_porch_ai/ui/widgets/widgets.dart';
 import '../porch_accordion.dart';
 import 'ambitions_row.dart';
 import 'pockets_row.dart';
+import 'scene_row.dart';
 import 'bond_bars.dart';
 import 'character_state_settings.dart';
 import 'time_strip.dart';
@@ -277,6 +278,20 @@ class CharacterStateGroupState extends State<CharacterStateGroup> {
               },
             ),
           ],
+          // The scene sheet: its own switch, one sheet for the whole chat,
+          // so it sits outside the realism branch and shows in a group too.
+          // Empty (or switched off) it draws nothing.
+          ListenableBuilder(
+            listenable: chat,
+            builder: (context, _) {
+              final sheet = chat.sceneSheet;
+              if (sheet.isEmpty) return const SizedBox.shrink();
+              return Padding(
+                padding: const EdgeInsets.only(top: 10),
+                child: SceneRow(sheet: sheet, onRemove: chat.removeSceneLine),
+              );
+            },
+          ),
           if (realismOn || widget.isGroup || clockRunning) ...[
             const SizedBox(height: 10),
             TimeStrip(key: widget.timeStripKey, chat: chat),

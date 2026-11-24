@@ -74,8 +74,6 @@ List<Widget> realismEventAndReceiptChips(
   required String verifStatus,
   required int verifPasses,
   required String verifReason,
-  String checkStatus = '',
-  String checkReason = '',
   required List<String> pocketReceipts,
 }) {
   final chips = <Widget>[];
@@ -295,72 +293,6 @@ List<Widget> realismEventAndReceiptChips(
       maybeTooltip(
         chip,
         verifReason.isNotEmpty ? verifReason : 'Realism Verification result',
-      ),
-    );
-  }
-  // Reply check: what the check of this reply against the chat came to
-  // (kReplyCheckMetaKey). On every checked reply, beside the Director's
-  // chip; the tooltip says why.
-  if (checkStatus.isNotEmpty) {
-    final doubt = checkReason
-        .replaceFirst(' Keep to what the chat established.', '')
-        .trim();
-    final (label, icon, chipColor, why) = switch (checkStatus) {
-      'passed' => (
-        '✓ Fits the chat',
-        Icons.verified,
-        StatusColors.successOf(context),
-        'Checked against the chat: nothing in this reply contradicts it.',
-      ),
-      'cleared' => (
-        '✓ Fits the chat (second look)',
-        Icons.verified,
-        StatusColors.successOf(context),
-        'A first look objected and a closer look found no contradiction.'
-            '${doubt.isEmpty ? '' : ' The first look said: $doubt'}',
-      ),
-      'rewritten' => (
-        'Rewritten to fit the chat',
-        Icons.published_with_changes,
-        StatusColors.successOf(context),
-        doubt.isEmpty
-            ? 'The first reply contradicted the chat. It is one swipe back.'
-            : doubt,
-      ),
-      'unchecked' => (
-        'Chat check: no answer',
-        Icons.help_outline,
-        AppColors.textSecondary(context),
-        'The check gave no answer in time, or was skipped. The reply was '
-            'kept as written.'
-            '${doubt.isEmpty ? '' : ' A first look said: $doubt'}',
-      ),
-      _ => (
-        'May contradict the chat',
-        Icons.rule,
-        StatusColors.warningOf(context),
-        doubt.isEmpty ? 'The check still objected to this reply.' : doubt,
-      ),
-    };
-    chips.add(
-      maybeTooltip(
-        Row(
-          key: const ValueKey('reply-check-chip'),
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Icon(icon, size: 11, color: chipColor),
-            const SizedBox(width: 4),
-            Text(
-              label,
-              style: TextStyle(
-                fontSize: 10,
-                fontWeight: FontWeight.w600,
-                color: chipColor,
-              ),
-            ),
-          ],
-        ),
-        why,
       ),
     );
   }

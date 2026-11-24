@@ -23,6 +23,57 @@ part of '../chat_service.dart';
 /// the chat macro-context builder. Leaf builders live on
 /// `chat_service_wiring_injection_leaves.dart`.
 extension ChatServiceWiringInjection on ChatService {
+  // ── The scene sheet (lib/services/chat/scene_sheet/) ──
+  // Its own switch and its own two calls a turn. It shares the transport
+  // every structured eval uses, and nothing else: it runs with the Realism
+  // Engine off and with Pockets off.
+  SceneDesk _buildSceneDesk() {
+    List<CharacterCard> cast() => [
+      if (_activeGroup != null) ..._groupCharacters else ?_activeCharacter,
+      ..._sceneGuest.cards,
+    ];
+    // Null unless Pockets is on for that character: then Pockets owns what
+    // they wear, and the sheet only says so when they have nothing on.
+    Pockets? kit(CharacterCard c) =>
+        _pocketsLedger.pocketsFor(_getCharacterIdFromCard(c));
+    return SceneDesk(
+      messages: () => _messages,
+      enabled: () => SceneSheetSetting.enabled,
+      people: () => [
+        for (final c in cast()) c.name,
+        _userPersonaService.persona.name,
+      ],
+      wardrobeOwned: () => {
+        for (final c in cast())
+          if (kit(c) != null) c.name,
+      },
+      nothingOn: () => [
+        for (final c in cast())
+          if (kit(c) case final kit?
+              when kit.worn.isEmpty &&
+                  kit.setAsideOn(storyDayCount).any((e) => e.clothing))
+            c.name,
+      ],
+      fire: (buildPrompt) => fireStructuredEval(
+        probe: _toolProbe,
+        backendIdentity: _evalBackendIdentity,
+        debugLabel: 'scene',
+        tools: kSceneEvalTools,
+        buildPrompt: buildPrompt,
+        callToText: (resp) => realismToolCallToJson(kSceneToolName, resp.calls),
+        fireToolEval: _fireToolEval,
+        toolChoice: kSceneToolName,
+        getPreferTextEvals: () =>
+            _storageService.realismSettings.preferTextEvals,
+        fireTextEval: (p, {onChunk}) => _fireLLMEval(
+          p,
+          repeatPenalty: kScalarEvalRepeatPenalty,
+          label: 'scene',
+        ),
+      ),
+    );
+  }
+
   /// Returns all currently active lorebook entries (enabled + (triggered or constant))
   /// for the active group context. Includes:
   /// - Group-level lorebook
