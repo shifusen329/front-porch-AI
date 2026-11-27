@@ -280,6 +280,11 @@ message, then the card, then by asking. Not released yet. See CLAUDE.md,
       is still dressed from the opening message or the card.
 - [ ] A stop for the question in `integration_test/layout_sweep_test.dart`.
       Its widths are covered by a widget test only.
+- [ ] A new chat now also reads where the character is as it opens (it
+      used to wait for the first message), so the scene background can
+      start at once. Tested for one-to-one chats only; a group's first
+      chat takes the same step but has no test. The end-to-end suites
+      that count model calls at a chat's start have not been run since.
 
 ## Wrong-word check before sending (from 2026-11-12)
 

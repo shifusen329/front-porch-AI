@@ -50,6 +50,13 @@ extension ChatServiceSessionFork on ChatService {
     // Every new chat passes through here with its greeting in place, which
     // is when what the cast is wearing can be read from it.
     _dressForOpening();
+    // And where they are. The scene background follows it, and a greeting
+    // switch already asks at once; without this a new chat asked only when
+    // the first message was sent. Once per chat and single-flight, so the
+    // greeting baseline and the first send do not ask again.
+    if (_isOpeningGreetingChat && _realismActiveThisMode) {
+      unawaited(_seedOpeningPosture().catchError((Object _) {}));
+    }
   }
 
   /// Re-read this chat's attached worlds from the database. Needed when

@@ -511,4 +511,62 @@ void main() {
     },
     timeout: const Timeout(Duration(minutes: 3)),
   );
+
+  // ── the position is read as the chat OPENS ───────────────────────────────
+  //
+  // Reported 2026-11-26: the scene background did not start when a chat was
+  // started, and did when another greeting was picked. The background reads
+  // where the character is, and for a card with its own realism setup a new
+  // chat asked that only when the first message was sent, while a greeting
+  // switch asked at once.
+  test('a new chat reads where they are before anything is sent, once, by '
+      'either way in', () async {
+    await boot(
+      replies: ['*She crosses to the window.*'],
+      postures: {
+        'Nia': ['rocking on the porch swing', 'standing at the window'],
+      },
+    );
+    Future<void> positioned() async {
+      for (var i = 0; i < 100; i++) {
+        if (chat.relationshipService.spatialStance.isNotEmpty) return;
+        await Future<void>.delayed(const Duration(milliseconds: 20));
+      }
+    }
+
+    await chat.setActiveCharacter(
+      CharacterCard(
+        name: 'Nia',
+        description: 'Authored in Front Porch AI — carries realism setup.',
+        firstMessage: 'She is rocking on the porch swing when you walk up.',
+        frontPorchExtensions: FrontPorchExtensions(
+          realismEnabled: true,
+          needsSimEnabled: false,
+          chaosModeEnabled: false,
+        ),
+      )..dbId = 'char-seed-open',
+    );
+    await positioned();
+    expect(
+      chat.relationshipService.spatialStance,
+      'rocking on the porch swing',
+      reason: 'opening a character for the first time',
+    );
+    expect(llm.postureAsked, ['Nia']);
+    expect(llm.chatPrompts, isEmpty, reason: 'nothing has been sent');
+
+    await chat.startNewChat();
+    await positioned();
+    expect(
+      chat.relationshipService.spatialStance,
+      isNotEmpty,
+      reason: 'New Chat',
+    );
+    expect(llm.postureAsked, ['Nia', 'Nia']);
+
+    // The first send does not ask for the opening position again: the one
+    // further question is about the reply.
+    await chat.sendMessage('Morning.');
+    expect(llm.postureAsked, hasLength(3));
+  });
 }
