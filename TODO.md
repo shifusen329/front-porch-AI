@@ -255,6 +255,32 @@ See `CHANGE_LOG.md` and CLAUDE.md, "The scene sheet steers a reply".
       2026-11-23). Chats driven from it are still steered when the desktop
       switch is on.
 
+## What a character opens a chat wearing (from 2026-11-26)
+
+Pockets & Wardrobe fills **Wearing** as a chat opens: from the opening
+message, then the card, then by asking. Not released yet. See CLAUDE.md,
+"A new chat dresses its cast".
+
+- [ ] Hand check on Windows and Android: with Pockets on, start a new chat
+      with a card whose greeting names an outfit and see **Wearing** fill;
+      switch to another greeting and see it change; open a card that says
+      nothing about clothes and answer the question; press Skip on another.
+- [ ] A chat closed with the question unanswered does not ask again when it
+      is reopened. The Wearing row stays empty until filled by hand.
+- [ ] The answer to the question is kept for that chat only. A new chat
+      with the same character asks again. Offer to save the answer to the
+      card's own Wearing list.
+- [ ] A group's question names one character at a time, one dialog after
+      another. A single dialog with a row per character would be kinder.
+- [ ] Measured on two local models only (Qwen and Gemma 4): 14 made-up
+      openings, 4 runs each, by tool call and by JSON text; every list
+      right. Run it again before rewording the question:
+      `dart run tools/consistency_harness.dart --wardrobe --url <server>`.
+- [ ] The phone web app does not show the question. A chat started there
+      is still dressed from the opening message or the card.
+- [ ] A stop for the question in `integration_test/layout_sweep_test.dart`.
+      Its widths are covered by a widget test only.
+
 ## Wrong-word check before sending (from 2026-11-12)
 
 Committed (`fab879c6`), not released. See `CHANGE_LOG.md`.

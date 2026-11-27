@@ -360,3 +360,18 @@ extension ChatServiceGreeting on ChatService {
     return _buildFirstMessage(member, greetingText: opening.first);
   }
 }
+
+/// The question a new chat asks when nothing says what a character is
+/// wearing (OpeningWardrobe). Public extension members: no fake overrides
+/// them, and reading the question touches nothing but the message list.
+extension ChatServiceOpeningWardrobe on ChatService {
+  /// The next character to ask the user about, or null.
+  WearingQuestion? get wearingQuestion => _openingWardrobe.question;
+
+  /// Completes when every outfit read under way has landed.
+  Future<void> wearingSettled() => _openingWardrobe.settled();
+
+  /// The user's answer; an empty list skips the question for this greeting.
+  Future<void> answerWearing(WearingQuestion asked, List<String> worn) =>
+      _openingWardrobe.answer(asked, worn);
+}

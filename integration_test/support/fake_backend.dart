@@ -145,6 +145,11 @@ class FakeBackendServer {
   /// the user's message actually reached the outbound prompt.
   String lastChatBody = '';
 
+  /// Every one of those bodies, in order. A question asked after the reply
+  /// that this server does not know lands here too, and replaces
+  /// [lastChatBody]; the reply's own request is then an earlier entry.
+  final List<String> chatBodies = [];
+
   /// When set, a conversation turn whose prompt contains this marker is
   /// answered with HTTP 500 instead of a stream, then this clears itself.
   /// Models the everyday failure a local backend actually produces (model
@@ -173,6 +178,17 @@ class FakeBackendServer {
   /// and the one asked after it ("The reply:").
   int get sceneRequests => sceneBodies.length;
   final List<String> sceneBodies = [];
+
+  /// Opening-outfit questions served (what a character is wearing as a
+  /// chat opens; lib/services/chat/opening_wardrobe.dart), and the prompt
+  /// of each.
+  final List<String> wardrobeBodies = [];
+
+  /// Answers for them, taken in order; "neither says" once it is empty.
+  final List<String> wardrobeAnswers = [];
+
+  /// How long each of those answers takes to come.
+  Duration wardrobeDelay = Duration.zero;
 
   /// Answers for the scene-sheet questions, taken in order; "nothing
   /// changed" once it is empty. A null entry is answered with prose, the
@@ -303,6 +319,19 @@ class FakeBackendServer {
       if (last is Map && last['content'] is String) {
         lastContent = last['content'] as String;
       }
+    }
+    // Opening outfit — keyed on the answer format its prompt ends with.
+    if (lastContent.contains('"wearing_in_opening"')) {
+      wardrobeBodies.add(lastContent);
+      if (wardrobeDelay > Duration.zero) {
+        await Future<void>.delayed(wardrobeDelay);
+      }
+      await _streamSse(req, [
+        wardrobeAnswers.isEmpty
+            ? '{"wearing_in_opening": [], "wearing_on_card": []}'
+            : wardrobeAnswers.removeAt(0),
+      ]);
+      return;
     }
     // Scene sheet — keyed on the answer format its prompt ends with. Before
     // the JSON evals: the prompt quotes the exchange, which can hold any of
@@ -696,6 +725,7 @@ class FakeBackendServer {
 
     chatRequests++;
     lastChatBody = body;
+    chatBodies.add(body);
     await _streamSse(
       req,
       chatReplyQueue.isEmpty ? replyPieces : chatReplyQueue.removeAt(0),

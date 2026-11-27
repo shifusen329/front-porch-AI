@@ -18,6 +18,7 @@
 
 import 'package:front_porch_ai/services/chat/realism_tools/realism_tool_names.dart';
 import 'package:front_porch_ai/services/chat/realism_tools/afterglow_tool_schemas.dart';
+import 'package:front_porch_ai/services/chat/opening_wardrobe_prompt.dart';
 import 'package:front_porch_ai/services/chat/scene_sheet/scene_prompt.dart';
 import 'package:front_porch_ai/utils/utils.dart';
 
@@ -468,4 +469,5 @@ final Map<String, Map<String, Map<String, dynamic>>> realismToolFieldsByTool = {
   kWithUserToolName: kWithUserFields,
   kCastFeelingsToolName: kCastFeelingsFields,
   kSceneToolName: kSceneFields,
+  kOpeningWardrobeToolName: kOpeningWardrobeFields,
 };

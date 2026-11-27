@@ -269,6 +269,8 @@ List<Widget> buildChatPageOverlays(
         child: CallOverlay(character: character, onEndCall: onEndCall),
       ),
     ChatEvaluationProgress(chatService: chatService),
+    // Asks what a character is wearing when a new chat cannot tell.
+    WearingPrompt(chatService: chatService),
     // ONNX model download progress overlay
     Positioned.fill(
       child: Consumer<ExpressionClassifierService>(

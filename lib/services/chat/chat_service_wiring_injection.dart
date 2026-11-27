@@ -23,6 +23,83 @@ part of '../chat_service.dart';
 /// the chat macro-context builder. Leaf builders live on
 /// `chat_service_wiring_injection_leaves.dart`.
 extension ChatServiceWiringInjection on ChatService {
+  // ── What a character has on as a chat opens (OpeningWardrobe) ──
+  // Answers to the Pockets switch and nothing else, like Pockets itself.
+  OpeningWardrobe _buildOpeningWardrobe() => OpeningWardrobe(
+    messages: () => _messages,
+    enabledFor: pocketsEnabledFor,
+    recordFor: (id) => _pocketsLedger.pocketsFor(id),
+    write: setPocketsFor,
+    save: _saveChat,
+    notify: notifyListeners,
+    fire: (buildPrompt) => fireStructuredEval(
+      probe: _toolProbe,
+      backendIdentity: _evalBackendIdentity,
+      debugLabel: 'opening wardrobe',
+      tools: kOpeningWardrobeTools,
+      buildPrompt: buildPrompt,
+      callToText: (resp) =>
+          realismToolCallToJson(kOpeningWardrobeToolName, resp.calls),
+      fireToolEval: _fireToolEval,
+      toolChoice: kOpeningWardrobeToolName,
+      getPreferTextEvals: () => _storageService.realismSettings.preferTextEvals,
+      fireTextEval: (p, {onChunk}) => _fireLLMEval(
+        p,
+        repeatPenalty: kScalarEvalRepeatPenalty,
+        label: 'opening wardrobe',
+      ),
+    ),
+  );
+
+  /// Reads what the cast is wearing while the chat is still its greeting
+  /// alone: at a new chat, and whenever another greeting is chosen. The
+  /// greeting is read for whoever wrote it, and for everyone when it is the
+  /// group's own opener; the rest of a group goes by their cards.
+  void _dressForOpening() {
+    if (!_isOpeningGreetingChat) return;
+    final opening = _messages.first;
+    final index = opening.activeMetadata?[kGreetingIndexMetadataKey];
+    final group = _activeGroup;
+    final groupOpener = group != null && opening.characterId == null;
+    for (final card in group != null ? _groupCharacters : [?_activeCharacter]) {
+      final id = _getCharacterIdFromCard(card);
+      final theirs = group == null || groupOpener || opening.characterId == id;
+      // What the author set for this very greeting: the group's own for its
+      // opener, else the card's whose greeting it is.
+      final overlay = !theirs
+          ? null
+          : greetingOverlayAt(
+              groupOpener
+                  ? group.greetingSeeds
+                  : card.frontPorchExtensions?.greetingSeeds ?? const [],
+              index is int ? index : 0,
+              firstMesEmpty: greetingFirstMesEmpty(
+                groupOpener ? group.firstMessage : card.firstMessage,
+              ),
+            );
+      _openingWardrobe.read(
+        characterId: id,
+        name: card.name,
+        opening: theirs ? opening.promptText : '',
+        cardText: _wardrobeCardText(card),
+        // An outfit written for this greeting stands as it is.
+        authored: Pockets.fromJson(overlay?.inventory).worn.isNotEmpty,
+      );
+    }
+  }
+
+  /// What a card says about its character, for the opening-outfit read: the
+  /// two name macros filled in and nothing else run.
+  String _wardrobeCardText(CharacterCard card) =>
+      [card.description, card.personality, card.scenario]
+          .where((part) => part.trim().isNotEmpty)
+          .join('\n\n')
+          .replaceAll(RegExp(r'\{\{char\}\}', caseSensitive: false), card.name)
+          .replaceAll(
+            RegExp(r'\{\{user\}\}', caseSensitive: false),
+            _userPersonaService.persona.name,
+          );
+
   // ── The scene sheet (lib/services/chat/scene_sheet/) ──
   // Its own switch and its own two calls a turn. It shares the transport
   // every structured eval uses, and nothing else: it runs with the Realism

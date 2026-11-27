@@ -56,6 +56,8 @@ class PhoneChatChrome extends StatelessWidget {
             const LiveGenerationStatusBar(),
             const NarrationStatusBar(),
             ChatEvaluationProgress(chatService: chatService, inline: true),
+            // Asks what a character is wearing when a new chat cannot tell.
+            WearingPrompt(chatService: chatService),
             RepaintBoundary(child: inputArea),
           ],
         ),

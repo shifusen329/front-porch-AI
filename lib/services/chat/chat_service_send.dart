@@ -199,6 +199,8 @@ extension ChatServiceSend on ChatService {
     // turn 0, this is what puts an authored wardrobe into turn 1's prompt —
     // the pass that used to do it runs after the reply exists, so the first
     // real answer was generated blind to what they were wearing.
+    // The outfit read from the greeting lands first, for the same reason.
+    await _openingWardrobe.settled();
     seedPocketsFromCards();
     // Hand-added item reactions the previous reply already played out are
     // done; ones still pending (never made it into a prompt) stay queued for

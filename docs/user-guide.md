@@ -337,6 +337,7 @@ They can wear things, carry things, and set things aside. Hand them an item, tak
 
 - Own switch on **Patio Life**. Does **not** need the Realism Engine.
 - Authors can send them into a chat already dressed and carrying things (the card / greeting seed).
+- A new chat works out what they are wearing by itself. It reads the opening message first (each alternate greeting for itself, so switching greetings changes the outfit). If the opening does not say, it uses the outfit listed on the card, then what the card's description says. If nothing says, it asks you: type the clothes with commas between, or press **Skip**. One short model call per new chat or greeting change. You can always change the list by hand in the side panel.
 - The Journal grows a **Belongings** tab of where things went.
 - Extra model call when inventory changes — that's the cost.
 

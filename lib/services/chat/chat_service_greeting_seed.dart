@@ -198,6 +198,7 @@ extension ChatServiceGreetingSeed on ChatService {
     }
 
     if (!scheduleEval) return;
+    _dressForOpening();
     final authored = greetingHasAuthoredSeed(
       hasCardExtensions: ext != null,
       seeds: ext?.greetingSeeds ?? const [],
@@ -321,6 +322,7 @@ extension ChatServiceGreetingSeed on ChatService {
     }
 
     if (!scheduleEval) return;
+    _dressForOpening();
     final authored =
         greetingOverlayAt(
           group.greetingSeeds,

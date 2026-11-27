@@ -381,6 +381,28 @@ feature is off (no eval, no injection, no sidebar panel). Stored records and
 the session save/load wire stay as they were. Switching the feature back on
 finds the kit still there.
 
+**A new chat dresses its cast** (`lib/services/chat/opening_wardrobe.dart`,
+since 2026-11-26). While a chat is still its greeting alone, one model call
+per character reads what they have on, and the first source that says wins:
+the opening message (each alternate greeting for itself), the outfit the
+card's author listed, the card's text, and failing all three the user is
+asked.
+
+- It answers to the Pockets switch and nothing else, and only replaces
+  **Wearing**; what they carry stays.
+- An outfit the author wrote for that very greeting stands, with no call.
+- `_dressForOpening` hangs off `_seedChatWorldsForNewSession` (every new
+  chat) and the two greeting seeds (a greeting switch). A new entry path
+  that skips the first opens with an empty Wearing row.
+- A greeting switch replaces the opening message, so results are also
+  remembered in memory by greeting text: going back costs no call.
+- The first send waits for a read under way (`settled()`), so the first
+  reply is written knowing the outfit. An answer that lands after the chat
+  has moved on is dropped.
+- The wording was measured (`tools/consistency_harness.dart --wardrobe`).
+  Measure again before changing it: an invented outfit is worse than an
+  empty row.
+
 **`objectivesActive` is a live AND** — per-chat `_objectivesEnabled` AND
 `realismSettings.objectivesEnabled`. Not a stored AND at seed time. Flipping
 the global off must take effect on the next turn.

@@ -56,6 +56,7 @@ export 'overlays/objective_check_overlay.dart';
 export 'overlays/generation_status_bar.dart';
 export 'overlays/narration_status_bar.dart';
 export 'overlays/stopped_reply_notice.dart';
+export 'overlays/wearing_prompt.dart';
 export 'prompt_source_panes.dart';
 export 'prompt_source_picker.dart';
 

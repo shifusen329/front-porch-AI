@@ -47,6 +47,9 @@ extension ChatServiceSessionFork on ChatService {
       debugPrint('[ChatService] chat world seed failed: $e');
     }
     await _reloadChatWorldIds();
+    // Every new chat passes through here with its greeting in place, which
+    // is when what the cast is wearing can be read from it.
+    _dressForOpening();
   }
 
   /// Re-read this chat's attached worlds from the database. Needed when
