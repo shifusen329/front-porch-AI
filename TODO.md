@@ -258,8 +258,8 @@ See `CHANGE_LOG.md` and CLAUDE.md, "The scene sheet steers a reply".
 ## What a character opens a chat wearing (from 2026-11-26)
 
 Pockets & Wardrobe fills **Wearing** as a chat opens: from the opening
-message, then the card, then by asking. Not released yet. See CLAUDE.md,
-"A new chat dresses its cast".
+message, then the card, then by asking. Released in 1.3.1 (`b4d36f81`).
+See `CHANGE_LOG.md` and CLAUDE.md, "A new chat dresses its cast".
 
 - [ ] Hand check on Windows and Android: with Pockets on, start a new chat
       with a card whose greeting names an outfit and see **Wearing** fill;

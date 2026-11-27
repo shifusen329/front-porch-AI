@@ -3,6 +3,87 @@
 Changes on the `dev` branch, newest first. Each entry names the commit that
 carries it; `git log` has the full detail.
 
+## 2026-11-26 20:55:00 -0600 (CST)
+
+On the `dev` branch. This is 1.3.1, published on 2026-11-26. Four
+commits: the outfit a chat opens with (`b4d36f81`), the Scene block
+(`95e48a07`), the scene background at the start of a chat (`a30af612`)
+and the measuring tool (`4611d842`).
+
+### Added
+
+- **A new chat works out what each character is wearing** (`b4d36f81`).
+  With Pockets on, **Wearing** in Pockets & Wardrobe fills itself as the
+  chat opens, on the desktop and Android. The first source that says
+  wins:
+  - **The opening message.** Each alternate greeting is read for itself,
+    so picking another greeting changes the outfit, and going back to one
+    already read costs no model call.
+  - **The outfit listed on the card,** then **what the card's own text
+    says.**
+  - **You are asked** when nothing says: a dialog, "What is … wearing?".
+    Type the clothes with commas between, or press Skip.
+  - **What it leaves alone:** what the character carries, and an outfit
+    the card's author wrote for that very greeting.
+  - **Cost:** one short model call per character, per new chat or
+    greeting change. A first message sent before the answer arrives waits
+    for it (20 seconds at most), so the first reply is written knowing
+    the outfit.
+  - **In a group,** whoever wrote the greeting is read from it; the
+    others go by their cards.
+- **Three more measurements in the measuring tool**
+  (`tools/consistency_harness.dart`, `4611d842`), on made-up text:
+  - `--wardrobe` asks the app's own outfit question over 14 made-up
+    openings, 4 runs each. On Qwen and on Gemma 4 every list was right
+    (112 of 112 each), with nothing invented, after one rewording:
+    Gemma 4 had listed a gown the card said was owned but never worn.
+  - `--steer` can send the chat as turns in place of one message, pick
+    the sampler, and add the kind of notes the app sends. Turns were no
+    better than one message (44 of 317 replies broke the scene against
+    29 of 328). The sampler made no difference (14 of 167 against 15 of
+    161). One out-of-date memory doubled the slips (30 of 165 against 15
+    of 165 with no notes); with the scene sheet beside it there were
+    none in 82 on Qwen and none in 88 on Gemma 4.
+
+### Fixed
+
+- **The Scene block was missing from the side panel** (`95e48a07`). With
+  "Keep track of the scene" on, the block only appeared once the list
+  held a line, so an empty list looked like a feature that was off. It
+  now shows whenever the switch is on, says when the list is empty, and
+  also lists anyone Pockets shows with nothing on (those lines have no
+  cross: they are not the list's to remove).
+- **The scene background did not start with a new chat** (`a30af612`). It
+  started when another greeting was picked, and otherwise waited for the
+  first message. The background follows where the character is, and a
+  new chat only worked that out at the first message for any card with
+  its own Realism setup. A new chat now works it out as it opens. It is
+  the same model call moved earlier, not an extra one.
+
+### Known gaps
+
+- **Not seen in the app's window, on Windows or Android.** Checked by 25
+  new tests for the outfit (whole chats on the real chat engine against
+  a listening server, and the dialog at four window sizes), three for
+  the Scene block and one for the opening position. Guards seen to fail
+  when their line was broken: the outfit read on a new chat, the wait on
+  the first message, one answer per question, the Scene block's
+  condition, and the opening position.
+- **The background itself was not watched painting** at the start of a
+  chat. The test shows the position is there; that the background then
+  starts is from reading its code.
+- **A chat closed with the outfit question unanswered is not asked
+  again.** The Wearing row stays empty until filled by hand.
+- **Your answer is kept for that chat only.** A new chat with the same
+  character asks again.
+- **A group is asked about one character at a time,** one dialog after
+  another, and its first chat has no test for the opening position.
+- **Measured on two local models and made-up openings only.**
+- **The end-to-end suites were not run.** They count model calls at the
+  start of a chat, and a new chat now makes up to two more there.
+- **The phone web app does not show the outfit question.** A chat started
+  from it is still dressed from the opening message or the card.
+
 ## 2026-11-23 18:05:00 -0600 (CST)
 
 On the `dev` branch. This is 1.3.0, published on 2026-11-23: this entry
