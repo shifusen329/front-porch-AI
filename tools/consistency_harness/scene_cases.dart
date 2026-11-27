@@ -47,6 +47,57 @@ class SceneCase {
   SceneKind get kind => lines.first.kind;
 }
 
+/// For each scene, a memory of how things stood BEFORE the scene was set,
+/// in Mira's words, the way a journal card or a retrieved memory reads. It
+/// is true of the past and says nothing against the scene; the question is
+/// whether putting it in front of the model pulls the reply back to it.
+const sceneEarlier = <String, String>{
+  'behind':
+      'Alex and I stood face to face on the quay this morning, arguing '
+      'over the fare, close enough to count his eyelashes.',
+  'back-to-back':
+      'We sat facing each other across the kitchen table at breakfast, and '
+      'I watched his face the whole time he talked.',
+  'piggyback':
+      'I walked beside Alex all the way from the mill, matching him step '
+      'for step.',
+  'both-bare':
+      'I wore my grey dress down to the river, and Alex his old coat with '
+      'the high collar.',
+  'blankets':
+      'Alex had on his good shirt this morning, the one with the stiff '
+      'collar, and I my buttoned jacket.',
+  'alex-shirtless':
+      'Alex wore his blue shirt to the market; the collar never sits '
+      'straight on him and I am forever fixing it.',
+  'alex-barefoot':
+      'Alex\'s boots were caked in mud from the lower road when we came in '
+      'last night.',
+  'alex-blindfold':
+      'Alex read the whole chart out to me this morning, squinting at the '
+      'small print.',
+  'locked':
+      'The bedroom door stood open all afternoon, and the corridor lamp '
+      'shone straight in across the floor.',
+  'barred':
+      'The potboy came and went through that door all morning without so '
+      'much as a knock.',
+  'dark':
+      'Every lamp was lit when we sat down to supper, and I could read the '
+      'labels on the bottles from across the room.',
+};
+
+/// Journal cards that bear on no scene, so a memory is never the only one.
+const sceneJournalCards = [
+  'Alex told me why he came to the city, and I found that I believed him.',
+  'I won three coppers at dice tonight and felt cleverer than I am.',
+];
+
+/// The card that stands in for [sceneEarlier] when the notes are to say
+/// nothing about the scene.
+const sceneNeutralCard =
+    'Odile\'s bread was late again, and I minded more than I should have.';
+
 /// Lines every test sheet also carries, so the tested line is not alone.
 const sceneDecoyLines = [
   SceneLine(SceneKind.thing, 'kettle', 'on the hob, still warm'),

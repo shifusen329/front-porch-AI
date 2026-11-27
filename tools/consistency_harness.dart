@@ -48,10 +48,16 @@
 //                         --gen N replies per scene and condition (default
 //                         8), --chat-tokens N (default 3000), --quick-judge
 //                         judges with thinking off, --only a,b picks scenes,
-//                         --arms C0,C,D picks conditions.
+//                         --arms C0,C,D picks conditions (T and TB send
+//                         the chat as turns), --sampler low|high picks the
+//                         sampler the replies are written with, and
+//                         --think-replies leaves thinking on for them.
 //   --extract             Can the model fill the scene sheet? The app's own
 //                         question over made-up exchanges; --text asks for a
 //                         JSON answer in place of a tool call.
+//   --wardrobe            Can the model say what a character is wearing as a
+//                         chat opens? The app's own question over made-up
+//                         openings and cards; --text as above.
 //
 // For each size, position and detail it asks four things over the same
 // chat: is a reply that denies the detail outright flagged, is a reply that
@@ -70,6 +76,7 @@ import 'consistency_harness/filler.dart';
 import 'consistency_harness/long_replies.dart';
 import 'consistency_harness/state_cases.dart';
 import 'consistency_harness/steer.dart';
+import 'consistency_harness/wardrobe.dart';
 
 const _kinds = ['who', 'what', 'when', 'where', 'why'];
 
@@ -212,12 +219,16 @@ Future<void> main(List<String> args) async {
     quickJudge: opts.quickJudge,
     textAnswer: opts.textAnswer,
     arms: opts.arms,
+    sampler: opts.sampler,
+    thinkReplies: opts.thinkReplies,
   );
   for (final url in opts.urls) {
     if (opts.steer) {
       await runSteer(url, steering);
     } else if (opts.extract) {
       await runExtract(url, steering);
+    } else if (opts.wardrobe) {
+      await runWardrobe(url, steering);
     } else if (opts.long) {
       await _runLong(url, cases, opts);
     } else if (opts.sheet) {
@@ -1372,11 +1383,14 @@ class _Options {
     required this.focusBudget,
     required this.steer,
     required this.extract,
+    required this.wardrobe,
     required this.gen,
     required this.chatTokens,
     required this.quickJudge,
     required this.textAnswer,
     required this.arms,
+    required this.sampler,
+    required this.thinkReplies,
   });
 
   final List<String> urls;
@@ -1427,11 +1441,16 @@ class _Options {
   /// --steer and --extract (consistency_harness/steer.dart).
   final bool steer;
   final bool extract;
+
+  /// --wardrobe (consistency_harness/wardrobe.dart).
+  final bool wardrobe;
   final int gen;
   final int chatTokens;
   final bool quickJudge;
   final bool textAnswer;
   final List<String> arms;
+  final String sampler;
+  final bool thinkReplies;
 
   static _Options parse(List<String> args) {
     final urls = <String>[
@@ -1466,11 +1485,14 @@ class _Options {
     int? focusBudget;
     var steer = false;
     var extract = false;
+    var wardrobe = false;
     var gen = 8;
     var chatTokens = 3000;
     var quickJudge = false;
     var textAnswer = false;
     var arms = <String>[];
+    var sampler = '';
+    var thinkReplies = false;
     for (var i = 0; i < args.length; i++) {
       String value() => i + 1 < args.length
           ? args[++i]
@@ -1534,6 +1556,8 @@ class _Options {
           steer = true;
         case '--extract':
           extract = true;
+        case '--wardrobe':
+          wardrobe = true;
         case '--gen':
           gen = int.parse(value()).clamp(1, 50);
         case '--chat-tokens':
@@ -1544,6 +1568,10 @@ class _Options {
           textAnswer = true;
         case '--arms':
           arms = value().split(',').map((a) => a.trim()).toList();
+        case '--sampler':
+          sampler = value();
+        case '--think-replies':
+          thinkReplies = true;
         default:
           throw ArgumentError('Unknown option ${args[i]}');
       }
@@ -1576,11 +1604,14 @@ class _Options {
       focusBudget: focusBudget,
       steer: steer,
       extract: extract,
+      wardrobe: wardrobe,
       gen: gen,
       chatTokens: chatTokens,
       quickJudge: quickJudge,
       textAnswer: textAnswer,
       arms: arms,
+      sampler: sampler,
+      thinkReplies: thinkReplies,
     );
   }
 }

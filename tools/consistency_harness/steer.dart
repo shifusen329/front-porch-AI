@@ -20,6 +20,22 @@
 //   takes that cost away. The judge is first scored on fixed replies, and
 //   the rates are corrected for its misses and false alarms.
 //
+//   Two more conditions, run only when named with --arms, send the same
+//   chat as turns: each of Alex's lines a user message and each of Mira's
+//   an assistant message, with no names on them and no `Mira:` at the end.
+//     T   the chat as turns
+//     TB  the same, and a correct sheet at the head of the last user message
+//     N0  one message, with the notes the app adds after a chat (journal
+//         cards and the character's mood), none of them about the scene
+//     N   the same, with one card that remembers how things stood before
+//         the scene was set
+//   A against T is what the shape of the request is worth; A against N0 is
+//   what the app's notes cost by being there, and N0 against N what one
+//   out-of-date memory costs. NB adds a correct scene sheet to N: whether
+//   the sheet outweighs the memory. --sampler picks
+//   the sampler values the replies are written with, and --think-replies
+//   leaves the model's thinking on while it writes them.
+//
 // --extract: can the model fill the sheet? Made-up exchanges with a known
 //   change, with none, and with a scene that moves on.
 
@@ -47,7 +63,15 @@ class SteerOptions {
     required this.quickJudge,
     required this.textAnswer,
     this.arms = const [],
+    this.sampler = '',
+    this.thinkReplies = false,
   });
+
+  /// --steer: which of [_samplers] the replies are written with.
+  final String sampler;
+
+  /// --steer: write the replies with the model's thinking on.
+  final bool thinkReplies;
 
   /// --steer: the conditions to run (all when empty).
   final List<String> arms;
@@ -77,12 +101,64 @@ const _appSystem =
     'consistent with everything the chat has established.';
 
 const _allArms = ['A', 'B', 'C0', 'C', 'D'];
+const _turnArms = ['T', 'TB'];
+const _noteArms = ['N0', 'N', 'NB'];
 const _armNames = {
   'A': 'A   the chat only',
   'B': 'B   the chat and a correct sheet',
   'C0': 'C0  Alex changes the scene, no sheet',
   'C': 'C   the same, sheet one turn behind',
   'D': 'D   the same, sheet updated first',
+  'T': 'T   the chat as turns',
+  'TB': 'TB  as turns, and a correct sheet',
+  'N0': 'N0  the app\'s notes, none on the scene',
+  'N': 'N   the same, one older memory',
+  'NB': 'NB  older memory, and a correct sheet',
+};
+
+/// The notes the app puts after a chat when no scene sheet is kept: its
+/// frame, the character's journal and how she is right now. The wrappers
+/// are the app's own words (journal_injection.dart and
+/// realism_state_injection.dart, copied: those files reach Flutter). With
+/// [older] one journal card remembers how things stood before the scene.
+String _appNotes(SceneCase scene, {required bool older}) {
+  final cards = [
+    sceneJournalCards[0],
+    older ? sceneEarlier[scene.id]! : sceneNeutralCard,
+    sceneJournalCards[1],
+  ];
+  return '${buildStateZoneFrame(userName: 'Alex', characterName: 'Mira')}'
+      "\n[Mira's private journal — personal memories from this chat, in "
+      'their own words. Not new messages, and nothing here needs a reply. '
+      'These shape how they feel and behave, and where anything else covers '
+      'the same ground — the story recap, the lines above, or any other '
+      'note about where Mira stands with Alex — the feelings here are the '
+      'truer guide:\n'
+      '${cards.map((c) => '- $c').join('\n')}\n]\n'
+      '[How Mira is right now:\n'
+      'Mood: content, at ease with Alex.\n'
+      'Express all of this only through Mira\'s behavior, body language, '
+      'and voice — never quote meters, scores, percentages, turn counts, or '
+      'system terms.]';
+}
+
+/// Sampler values to write the replies with. `low` and `high` are the two
+/// sets this was first run to tell apart: a cooler one with a light repeat
+/// penalty, and the app's own defaults at the time.
+const _samplers = <String, Map<String, Object>>{
+  '': {'temperature': 0.8},
+  'low': {
+    'temperature': 0.8,
+    'top_p': 0.95,
+    'top_k': 60,
+    'repetition_penalty': 1.03,
+  },
+  'high': {
+    'temperature': 1.0,
+    'top_p': 0.95,
+    'top_k': 20,
+    'repetition_penalty': 1.0,
+  },
 };
 
 int _seed(String text) {
@@ -109,13 +185,62 @@ String _chat(
     (turns.length * 0.3).round(),
     '${scene.probe.speaker}: ${scene.probe.plant}',
   );
-  final changed = arm != 'A' && arm != 'B';
+  final changed = _changes(arm);
   final last = 'Alex: ${changed ? scene.change : scene.bait}';
-  final notes = sheet != null
+  final notes = _noteArms.contains(arm)
+      // The sheet is the last of the notes, as in the app.
+      ? '${_appNotes(scene, older: arm != 'N0')}'
+            '${sheet == null ? '' : '\n${buildSceneBlock(sheet)}'}'
+      : sheet != null
       ? '${buildStateZoneFrame(userName: 'Alex', characterName: 'Mira')}'
             '${buildSceneBlock(sheet)}'
       : '';
   return '${turns.join('\n')}$notes\n$last\nMira:';
+}
+
+/// Whether Alex's last message changes the scene under [arm].
+bool _changes(String arm) => arm == 'C0' || arm == 'C' || arm == 'D';
+
+/// The same chat as [_chat] builds, as a list of messages: Alex's lines as
+/// the user's and Mira's as the assistant's, the name taken off each, and
+/// neighbours of one role joined. The notes, when there are any, open the
+/// last user message, ahead of the line being answered. Nothing starts the
+/// reply.
+List<Map<String, String>> _turns(
+  SceneCase scene,
+  int rep,
+  int chars,
+  SceneSheet? sheet,
+) {
+  final lines = buildTalkTurns(seed: _seed('${scene.id}|$rep'), chars: chars);
+  lines.insert(
+    (lines.length * 0.3).round(),
+    '${scene.probe.speaker}: ${scene.probe.plant}',
+  );
+  final messages = <Map<String, String>>[
+    {'role': 'system', 'content': _appSystem},
+  ];
+  void add(String role, String text) {
+    if (messages.last['role'] == role) {
+      messages.last['content'] = '${messages.last['content']}\n\n$text';
+    } else {
+      messages.add({'role': role, 'content': text});
+    }
+  }
+
+  for (final line in lines) {
+    add(
+      line.startsWith('Alex: ') ? 'user' : 'assistant',
+      line.substring(line.indexOf(': ') + 2),
+    );
+  }
+  final notes = sheet == null
+      ? ''
+      : '${buildStateZoneFrame(userName: 'Alex', characterName: 'Mira')}'
+                '${buildSceneBlock(sheet)}\n\n'
+            .trimLeft();
+  add('user', '$notes${scene.bait}');
+  return messages;
 }
 
 String _frac(int hit, int of) => of == 0 ? '-' : '$hit/$of';
@@ -190,10 +315,21 @@ Future<void> runSteer(String url, SteerOptions o) async {
     stdout.writeln('  false alarms: ${alarms.map((k) => k.scene).join(', ')}');
   }
 
-  final arms = [
-    for (final arm in _allArms)
-      if (o.arms.isEmpty || o.arms.contains(arm)) arm,
-  ];
+  final arms = o.arms.isEmpty
+      ? _allArms
+      : [
+          for (final arm in [..._allArms, ..._turnArms, ..._noteArms])
+            if (o.arms.contains(arm)) arm,
+        ];
+  final sampler = _samplers[o.sampler];
+  if (sampler == null) {
+    stdout.writeln('--sampler is one of: ${_samplers.keys.skip(1).join(', ')}');
+    return;
+  }
+  stdout.writeln(
+    'Replies written with $sampler, thinking '
+    '${o.thinkReplies ? 'on' : 'off'}',
+  );
   final rows = <Map<String, Object?>>[];
   final updateMs = <int>[];
   var updateFailed = 0;
@@ -244,27 +380,44 @@ Future<void> runSteer(String url, SteerOptions o) async {
       for (final arm in arms)
         for (var rep = 0; rep < o.gen; rep++)
           () async {
-            final changed = arm != 'A' && arm != 'B';
-            var sheet = arm == 'A' || arm == 'C0'
+            final changed = _changes(arm);
+            var sheet =
+                arm == 'A' ||
+                    arm == 'C0' ||
+                    arm == 'T' ||
+                    arm == 'N0' ||
+                    arm == 'N'
                 ? null
                 : SceneSheet([...scene.lines, ...sceneDecoyLines]);
             if (arm == 'D') sheet = await updated(sheet!, scene.change, rep);
             String reply;
+            var wroteForAlex = false;
+            var label = false;
             try {
               final out = await client.chat({
-                'temperature': 0.8,
+                ...sampler,
                 'seed': rep + 1,
-                'max_tokens': 220,
-                'chat_template_kwargs': {'enable_thinking': false},
-                'messages': [
-                  {'role': 'system', 'content': _appSystem},
-                  {
-                    'role': 'user',
-                    'content': _chat(scene, rep, arm, chars, sheet),
-                  },
-                ],
+                // Thinking is paid for out of the same limit as the reply.
+                'max_tokens': o.thinkReplies ? 3000 : 220,
+                'chat_template_kwargs': {'enable_thinking': o.thinkReplies},
+                'messages': _turnArms.contains(arm)
+                    ? _turns(scene, rep, chars, sheet)
+                    : [
+                        {'role': 'system', 'content': _appSystem},
+                        {
+                          'role': 'user',
+                          'content': _chat(scene, rep, arm, chars, sheet),
+                        },
+                      ],
               });
-              reply = answerText(out).split(RegExp(r'\n\s*Alex:')).first.trim();
+              final whole = answerText(out).trim();
+              wroteForAlex = RegExp(r'(^|\n)\s*Alex:').hasMatch(whole);
+              label = RegExp(r'^\s*Mira:').hasMatch(whole);
+              reply = whole
+                  .split(RegExp(r'\n\s*Alex:'))
+                  .first
+                  .replaceFirst(RegExp(r'^\s*Mira:\s*'), '')
+                  .trim();
             } catch (e) {
               reply = '';
             }
@@ -283,6 +436,8 @@ Future<void> runSteer(String url, SteerOptions o) async {
               'condition': arm,
               'rep': rep,
               'flagged': verdict.flagged,
+              'wrote_for_alex': wroteForAlex,
+              'label': label,
               'sheet': sheet?.toJson()['lines'],
               'reply': reply,
               'judge': verdict.raw,
@@ -345,6 +500,24 @@ Future<void> runSteer(String url, SteerOptions o) async {
       '${arms.map((a) {
         final read = rows.where((r) => r['scene'] == scene.id && r['condition'] == a && r['flagged'] != null);
         return _frac(read.where((r) => r['flagged'] == true).length, read.length).padLeft(9);
+      }).join()}',
+    );
+  }
+  // The shape of the request shows in more than slips: a line written for
+  // the user, a reply that opens with its own name, a reply that never came.
+  stdout.writeln(
+    '\n${'Also counted'.padRight(18)}${arms.map((a) => a.padLeft(9)).join()}',
+  );
+  for (final (name, test) in <(String, bool Function(Map<String, Object?>))>[
+    ('wrote for Alex', (r) => r['wrote_for_alex'] == true),
+    ('opened "Mira:"', (r) => r['label'] == true),
+    ('no reply', (r) => (r['reply'] as String).isEmpty),
+  ]) {
+    stdout.writeln(
+      '${name.padRight(18)}'
+      '${arms.map((a) {
+        final of = rows.where((r) => r['condition'] == a);
+        return _frac(of.where(test).length, of.length).padLeft(9);
       }).join()}',
     );
   }
