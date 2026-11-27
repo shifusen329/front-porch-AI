@@ -7,8 +7,12 @@ import 'package:front_porch_ai/services/chat/chat.dart'
     show SceneLine, SceneSheet, sceneLineText;
 import 'package:front_porch_ai/ui/theme/app_colors.dart';
 
-/// Sidebar Scene rows: the scene sheet as the next reply will be written
-/// from it, one line each, with a cross to take a line off.
+/// Sidebar Scene rows: what the next reply will be told about the scene,
+/// one line each, with a cross to take a line off.
+///
+/// Drawn whenever the scene sheet is switched on, an empty sheet included:
+/// drawn only when it held a line, the block was missing most of the time
+/// and nothing showed that the feature was on at all.
 ///
 /// The lines are a model's reading of the chat, and a wrong one steers
 /// every reply after it until the story happens to correct it. Striking it
@@ -17,14 +21,23 @@ import 'package:front_porch_ai/ui/theme/app_colors.dart';
 class SceneRow extends StatelessWidget {
   final SceneSheet sheet;
 
+  /// People another record (Pockets) shows as undressed. The prompt says so
+  /// alongside the sheet's lines, so they are shown here too; they are not
+  /// the sheet's to remove.
+  final List<String> nothingOn;
+
   /// Take [line] off the sheet, or with null every line.
   final void Function(SceneLine? line)? onRemove;
 
-  const SceneRow({super.key, required this.sheet, this.onRemove});
+  const SceneRow({
+    super.key,
+    required this.sheet,
+    this.nothingOn = const [],
+    this.onRemove,
+  });
 
   @override
   Widget build(BuildContext context) {
-    if (sheet.isEmpty) return const SizedBox.shrink();
     final amber = AppColors.porchAmberOf(context);
     return Column(
       key: const ValueKey('scene-row'),
@@ -41,7 +54,7 @@ class SceneRow extends StatelessWidget {
                 ),
               ),
             ),
-            if (onRemove != null)
+            if (onRemove != null && !sheet.isEmpty)
               InkWell(
                 key: const ValueKey('scene-clear'),
                 onTap: () => onRemove!(null),
@@ -59,53 +72,85 @@ class SceneRow extends StatelessWidget {
           ],
         ),
         const SizedBox(height: 4),
-        for (var i = 0; i < sheet.lines.length; i++)
-          Padding(
-            padding: const EdgeInsets.only(bottom: 5),
-            child: Container(
-              padding: const EdgeInsets.only(
-                left: 8,
-                right: 4,
-                top: 3,
-                bottom: 3,
-              ),
-              decoration: BoxDecoration(
-                color: amber.withValues(alpha: 0.10),
-                borderRadius: BorderRadius.circular(10),
-                border: Border.all(color: amber.withValues(alpha: 0.30)),
-              ),
-              child: Row(
-                children: [
-                  Expanded(
-                    child: Text(
-                      sceneLineText(sheet.lines[i]),
-                      key: ValueKey('scene-line-$i'),
-                      maxLines: 3,
-                      overflow: TextOverflow.ellipsis,
-                      style: TextStyle(
-                        fontSize: 10.5,
-                        color: AppColors.textPrimary(context),
-                      ),
-                    ),
-                  ),
-                  if (onRemove != null)
-                    InkWell(
-                      key: ValueKey('scene-remove-$i'),
-                      onTap: () => onRemove!(sheet.lines[i]),
-                      child: Padding(
-                        padding: const EdgeInsets.all(3),
-                        child: Icon(
-                          Icons.close,
-                          size: 11,
-                          color: AppColors.textTertiary(context),
-                        ),
-                      ),
-                    ),
-                ],
-              ),
+        if (sheet.isEmpty && nothingOn.isEmpty)
+          Text(
+            'Nothing noted yet. Lines appear as replies show how people are '
+            'placed, what they have on, and how doors and lights stand.',
+            key: const ValueKey('scene-empty'),
+            style: TextStyle(
+              fontSize: 10.5,
+              color: AppColors.textTertiary(context),
             ),
           ),
+        for (var i = 0; i < sheet.lines.length; i++)
+          _line(
+            context,
+            sceneLineText(sheet.lines[i]),
+            textKey: ValueKey('scene-line-$i'),
+            remove: onRemove == null
+                ? null
+                : (
+                    key: ValueKey('scene-remove-$i'),
+                    onTap: () => onRemove!(sheet.lines[i]),
+                  ),
+          ),
+        for (final name in nothingOn)
+          _line(context, '$name has nothing on (from Pockets)', dimmed: true),
       ],
+    );
+  }
+
+  Widget _line(
+    BuildContext context,
+    String text, {
+    Key? textKey,
+    bool dimmed = false,
+    ({Key key, VoidCallback onTap})? remove,
+  }) {
+    final amber = AppColors.porchAmberOf(context);
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 5),
+      child: Container(
+        padding: const EdgeInsets.only(left: 8, right: 4, top: 3, bottom: 3),
+        decoration: BoxDecoration(
+          color: amber.withValues(alpha: dimmed ? 0.04 : 0.10),
+          borderRadius: BorderRadius.circular(10),
+          border: Border.all(
+            color: amber.withValues(alpha: dimmed ? 0.15 : 0.30),
+          ),
+        ),
+        child: Row(
+          children: [
+            Expanded(
+              child: Text(
+                text,
+                key: textKey,
+                maxLines: 3,
+                overflow: TextOverflow.ellipsis,
+                style: TextStyle(
+                  fontSize: 10.5,
+                  color: dimmed
+                      ? AppColors.textSecondary(context)
+                      : AppColors.textPrimary(context),
+                ),
+              ),
+            ),
+            if (remove != null)
+              InkWell(
+                key: remove.key,
+                onTap: remove.onTap,
+                child: Padding(
+                  padding: const EdgeInsets.all(3),
+                  child: Icon(
+                    Icons.close,
+                    size: 11,
+                    color: AppColors.textTertiary(context),
+                  ),
+                ),
+              ),
+          ],
+        ),
+      ),
     );
   }
 }

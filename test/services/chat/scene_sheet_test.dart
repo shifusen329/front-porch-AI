@@ -12,6 +12,7 @@ import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:provider/provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'package:front_porch_ai/database/database.dart';
@@ -51,7 +52,11 @@ String _says(List<List<String>> ops, {bool reset = false}) => jsonEncode({
   'scene_reset': reset,
 });
 
-typedef _Rig = ({ChatService chat, FakeBackendServer backend});
+typedef _Rig = ({
+  ChatService chat,
+  FakeBackendServer backend,
+  StorageService storage,
+});
 
 /// The real chat engine on a listening server, with a made-up character
 /// whose Realism and Needs are off. The scene sheet is switched on through
@@ -105,7 +110,7 @@ Future<_Rig> _rig({
     await backend.close();
     await db.close();
   });
-  return (chat: chat, backend: backend);
+  return (chat: chat, backend: backend, storage: storage);
 }
 
 /// The chat text of the last reply request: what the model wrote from.
@@ -662,8 +667,73 @@ void main() {
       });
     }
 
-    testWidgets('an empty sheet draws nothing', (tester) async {
-      await show(tester, window: const Size(300, 400), sheet: SceneSheet.empty);
+    // Drawn only when it held a line, the block was missing most of the
+    // time (a reply often changes nothing) and nothing showed the feature
+    // was on. An empty sheet now says that it is empty.
+    testWidgets('an empty sheet says so, and offers nothing to clear', (
+      tester,
+    ) async {
+      await show(
+        tester,
+        window: const Size(300, 400),
+        sheet: SceneSheet.empty,
+        onRemove: (_) {},
+      );
+      expect(find.text('Scene'), findsOneWidget);
+      expect(find.byKey(const ValueKey('scene-empty')), findsOneWidget);
+      expect(find.byKey(const ValueKey('scene-clear')), findsNothing);
+    });
+
+    testWidgets('someone Pockets shows undressed is listed, with no cross', (
+      tester,
+    ) async {
+      await tester.binding.setSurfaceSize(const Size(300, 400));
+      addTearDown(() => tester.binding.setSurfaceSize(null));
+      await tester.pumpWidget(
+        MaterialApp(
+          home: Scaffold(
+            body: SceneRow(
+              sheet: SceneSheet.empty,
+              nothingOn: const ['Mira'],
+              onRemove: (_) {},
+            ),
+          ),
+        ),
+      );
+      expect(find.text('Mira has nothing on (from Pockets)'), findsOneWidget);
+      expect(find.byKey(const ValueKey('scene-empty')), findsNothing);
+      expect(find.byIcon(Icons.close), findsNothing);
+    });
+
+    testWidgets('the side panel shows the block whenever the switch is on, '
+        'an empty sheet included', (tester) async {
+      final h = (await tester.runAsync(_rig))!;
+      await tester.pumpWidget(
+        MultiProvider(
+          providers: [
+            ChangeNotifierProvider<StorageService>.value(value: h.storage),
+            ChangeNotifierProvider<ChatService>.value(value: h.chat),
+          ],
+          child: MaterialApp(
+            home: Scaffold(
+              body: SingleChildScrollView(
+                child: CharacterStateGroup(
+                  chat: h.chat,
+                  isGroup: false,
+                  initiallyExpanded: true,
+                ),
+              ),
+            ),
+          ),
+        ),
+      );
+      await tester.pump();
+      expect(h.chat.sceneSheet.isEmpty, isTrue);
+      expect(find.byKey(const ValueKey('scene-row')), findsOneWidget);
+      expect(find.byKey(const ValueKey('scene-empty')), findsOneWidget);
+
+      await tester.runAsync(() => h.storage.setSceneSheet(false));
+      await tester.pump();
       expect(find.byKey(const ValueKey('scene-row')), findsNothing);
     });
 

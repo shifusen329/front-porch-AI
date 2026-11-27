@@ -294,6 +294,11 @@ extension ChatServiceMemoryDoors on ChatService {
   SceneSheet get sceneSheet =>
       SceneSheetSetting.enabled ? _sceneDesk.current() : SceneSheet.empty;
 
+  /// The people the prompt's scene block says have nothing on, from their
+  /// Pockets record; empty while the scene sheet's switch is off.
+  List<String> get sceneNothingOn =>
+      SceneSheetSetting.enabled ? _sceneDesk.nothingOn() : const [];
+
   /// Takes one line off the scene sheet by hand, or with null all of them.
   Future<void> removeSceneLine(SceneLine? line) async {
     final changed = line == null

@@ -280,18 +280,20 @@ class CharacterStateGroupState extends State<CharacterStateGroup> {
           ],
           // The scene sheet: its own switch, one sheet for the whole chat,
           // so it sits outside the realism branch and shows in a group too.
-          // Empty (or switched off) it draws nothing.
-          ListenableBuilder(
-            listenable: chat,
-            builder: (context, _) {
-              final sheet = chat.sceneSheet;
-              if (sheet.isEmpty) return const SizedBox.shrink();
-              return Padding(
+          // Shown whenever the switch is on, an empty sheet included; the
+          // StorageService read above rebuilds this when the switch moves.
+          if (SceneSheetSetting.enabled)
+            ListenableBuilder(
+              listenable: chat,
+              builder: (context, _) => Padding(
                 padding: const EdgeInsets.only(top: 10),
-                child: SceneRow(sheet: sheet, onRemove: chat.removeSceneLine),
-              );
-            },
-          ),
+                child: SceneRow(
+                  sheet: chat.sceneSheet,
+                  nothingOn: chat.sceneNothingOn,
+                  onRemove: chat.removeSceneLine,
+                ),
+              ),
+            ),
           if (realismOn || widget.isGroup || clockRunning) ...[
             const SizedBox(height: 10),
             TimeStrip(key: widget.timeStripKey, chat: chat),
