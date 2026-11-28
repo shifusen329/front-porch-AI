@@ -3,6 +3,83 @@
 Changes on the `dev` branch, newest first. Each entry names the commit that
 carries it; `git log` has the full detail.
 
+## 2026-11-27 21:25:00 -0600 (CST)
+
+On the `dev` branch. This is 1.3.2, published on 2026-11-27: compare
+mode (`ea253e9c`).
+
+### Added
+
+- **Compare mode: write every reply twice and choose** (`ea253e9c`). For
+  building a dataset to train a model on your own taste and on corrected
+  continuity slips. On the desktop and Android.
+  - **Where to turn it on:** a chat's settings, "Write two replies and
+    let me choose". Per chat, off by default.
+  - **What you see:** a card under the last message with both replies
+    writing at once, side by side (stacked on a phone), in random order.
+    Thinking is folded away until opened.
+  - **What you can do:** Prefer one, or Much better; Fix it, which lets
+    you correct a reply by hand and shows what you changed; Mark a slip,
+    which names the fact a reply broke (picked from the scene sheet and
+    the Wearing list, or typed); Say why, with thirteen built-in reasons
+    and a note; No real difference; Both bad, two more.
+  - **What the chat gets:** the reply you chose or corrected. Pockets,
+    the scene sheet, position and the clock are worked out once, for
+    that reply. The other reply is kept only in the saved comparison.
+  - **What is saved:** one line per comparison in `datasets/` under the
+    data folder: the exact request as it was sent, both replies with
+    thinking apart from text, your decision, the scene sheet and Wearing
+    list as they stood, and whether the chat is held out for testing
+    (one chat in ten, the same chats every time).
+  - **When it runs:** a message you send or a Regenerate, in a
+    one-to-one chat. Continue, groups, guests, voice calls, a turn with
+    a photo and turns the app starts by itself are written the usual
+    way.
+  - **Stop** during the choice ends the turn without one. A stopped
+    Regenerate puts the old reply back.
+- **Export for training.** Settings → General → "Comparisons for
+  training" shows how many are saved and writes three files: preference
+  pairs (prompt, chosen, rejected, as chat messages), your corrections
+  with what was wrong, and the held-out pairs.
+  `dart run tools/export_comparisons.dart <file>` does the same from the
+  command line.
+
+### Changed
+
+- **Android is told what not to back up.** The app now carries backup
+  rules that keep the `datasets` folder out of Google's backup and out
+  of a move to a new phone. Everything else is backed up as before.
+
+### Known gaps
+
+- **Not seen in the app's window, on Windows or Android.** Checked by 37
+  tests: whole turns on the real chat engine against a listening server,
+  the record, the export, and the card at five window sizes. Guards seen
+  to fail when their line was broken: the gate for turns started from
+  the phone web app, the wait ending on Stop and on New Chat, the old
+  reply coming back on a stopped Regenerate, a correction landing uncut,
+  the record written only once the reply has landed, one decision per
+  comparison, and where a reply is cut.
+- **Checked live on two local models, on made-up text:** both wrote two
+  different replies to one identical request with thinking kept apart.
+- **The Android backup rule was checked as text only,** not on a phone.
+- **An export has not been loaded by a training tool.** The files match
+  the documented shape and nothing more was tried.
+- **The whole test suite and the end-to-end suites were not run.** The
+  change is in the path every reply takes; the tests for stopping,
+  regenerating, the scene sheet and the request body were run and pass.
+- **A server that refuses a sampler setting fails both replies** (Qwen
+  refuses Min-P above 0); the turn ends with the app's usual notice.
+- **Every compared turn takes about twice as long,** and on KoboldCpp
+  the two replies are written one after the other.
+- **Word odds are not kept on a compared reply.**
+- **A change of mind later has no screen.**
+- **While you read the two replies the chat model stays marked busy,**
+  so a set-up that swaps between two models holds its background work
+  until you choose.
+- **The phone web app has no card and no switch.** A turn started from
+  it in a compared chat is written the usual way, one reply.
+
 ## 2026-11-26 20:55:00 -0600 (CST)
 
 On the `dev` branch. This is 1.3.1, published on 2026-11-26. Four

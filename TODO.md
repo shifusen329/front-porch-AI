@@ -258,8 +258,9 @@ See `CHANGE_LOG.md` and CLAUDE.md, "The scene sheet steers a reply".
 ## Compare mode: two replies, pick or fix one (from 2026-11-27)
 
 A per-chat switch that writes every reply twice and saves which one you
-preferred or how you fixed it, for training a model. Not released yet.
-See CLAUDE.md, "Compare mode writes two replies".
+preferred or how you fixed it, for training a model. Released in 1.3.2
+(`ea253e9c`). See `CHANGE_LOG.md` and CLAUDE.md, "Compare mode writes two
+replies".
 
 - [ ] Hand check on Windows and Android: switch it on in a chat's
       settings; send and watch two replies write; prefer one and see the
