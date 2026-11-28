@@ -269,6 +269,7 @@ class ChatService extends ChangeNotifier
   late final _afterglow = _buildAfterglowPass();
   late final _sceneDesk = _buildSceneDesk();
   late final _openingWardrobe = _buildOpeningWardrobe();
+  late final compareDesk = _buildCompareDesk();
 
   /// Pockets' one read (off hides, never erases); body in
   /// [PocketsLedger.pocketsFor]. Class member: FakeChatService overrides it.

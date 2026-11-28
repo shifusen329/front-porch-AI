@@ -144,6 +144,11 @@ extension ChatServiceGenerationRequest on ChatService {
     // on a later idle/AFK, group auto-advance, or guest turn. Blind backends
     // get null and rely on the history marker from _formatHistoryLine.
     final turnImages = await buildTurnImages(t.mode);
+    // Compare mode: two replies to this one request. Both carry this handle.
+    final compareCancel =
+        _comparesTurn(t, hasPhoto: turnImages?.isNotEmpty ?? false)
+        ? LlmRequestCancel()
+        : null;
 
     GenerationParams paramsOf(
       String p, {
@@ -195,7 +200,10 @@ extension ChatServiceGenerationRequest on ChatService {
         kvChat: _kvChatKey,
         stillWant: () => !_cancelRequested,
         chatMessages: _seededMessages(t, p),
-        onLogprobs: _logprobsSink(t),
+        // Word odds of two replies would land in one list.
+        onLogprobs: compareCancel != null ? null : _logprobsSink(t),
+        cancel: compareCancel,
+        onRequestBody: compareCancel != null ? compareDesk.noteBody : null,
       );
     }
 
@@ -306,7 +314,9 @@ extension ChatServiceGenerationRequest on ChatService {
     // under a journal hold, and releasing the catalog depth must not let
     // speech start while the mouth is still unloaded.
     await _llmProvider?.waitForWorkerLaneIdle(pinSpeech: true);
-    t.stream = llmService.generateStream(genParams);
+    t.stream = compareCancel != null
+        ? await _compareReplies(t, genParams, llmService, compareCancel)
+        : llmService.generateStream(genParams);
 
     // ── Phase: Prefilling ──
     // The HTTP request is now in flight. For KoboldCPP, the model is

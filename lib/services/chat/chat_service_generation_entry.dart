@@ -75,4 +75,119 @@ extension ChatServiceGenerationEntry on ChatService {
       }
     }
   }
+
+  // ── Compare mode (lib/services/chat/compare/) ──
+  CompareDesk _buildCompareDesk() => CompareDesk(
+    log: ComparisonLog(
+      () => File(
+        path.join(
+          _storageService.directories.datasetsDir.path,
+          kComparisonsFileName,
+        ),
+      ),
+      onError: (e) => debugPrint('[Compare] a comparison was not saved: $e'),
+    ),
+  );
+
+  /// Whether this turn writes two replies for the user to choose between:
+  /// the chat's switch is on, and it is a send or a regenerate the user
+  /// started at this screen in a one-to-one chat. Continue, a rewrite from
+  /// a word, groups, guests, turns the app starts, voice calls, a turn with
+  /// a photo and a turn started from the phone web app are written the
+  /// usual way.
+  bool _comparesTurn(_GenTurn t, {required bool hasPhoto}) =>
+      CompareSetting.enabledFor(_currentSessionId) &&
+      t.mode == GenerationMode.normal &&
+      t.directUserSend &&
+      t.guestSpeaker == null &&
+      !t.autonomous &&
+      !_isSeeded(t) &&
+      _activeGroup == null &&
+      !_callMode &&
+      !hasPhoto &&
+      !startedAwayFromThisScreen();
+
+  /// Holds the turn, before its reply bubble exists, until the user has
+  /// chosen between two replies to [params]; the chosen one is the turn's
+  /// stream, whole. The after-reply passes then run once, for it.
+  ///
+  /// Stopped or left: a regenerate throws, which puts the old reply back;
+  /// a send ends as a stopped send always has, with an empty reply to
+  /// regenerate from.
+  Future<Stream<String>> _compareReplies(
+    _GenTurn t,
+    GenerationParams params,
+    LLMService llm,
+    LlmRequestCancel cancel,
+  ) async {
+    final card = t.speakingCharacter;
+    final id = _getCharacterIdFromCard(card);
+    final regenerate = _isPostGenerating;
+    final scene = sceneSheet.lines;
+    final worn = pocketsFor(id)?.worn ?? const <PocketItem>[];
+    // Nothing is being written into the chat while the user reads.
+    _generationPhase = GenerationPhase.idle;
+    final String chosen;
+    try {
+      chosen = await compareDesk.run(
+        CompareContext(
+          chatId: _currentSessionId ?? '',
+          position: persistMessagePosition(
+            base: _history.basePosition,
+            index: _messages.length,
+          ),
+          characterId: id,
+          characterName: card.name,
+          regenerate: regenerate,
+          model: llm is OpenRouterService
+              ? llm.modelName
+              : path.basename(_koboldService.loadedModelPath ?? ''),
+          backend: llm.backendName,
+          thinkingOn: params.reasoningEnabled,
+          appVersion: appVersion,
+          stops: t.stopList,
+          cancel: cancel,
+          state: {
+            'scene': [
+              for (final line in scene)
+                {'kind': line.kind.name, 'who': line.who, 'state': line.state},
+            ],
+            'wearing': {
+              card.name: [for (final item in worn) item.display],
+            },
+            'switches': {
+              'realism': _realismEnabled,
+              'pockets': pocketsEnabledFor(id),
+              'scene_sheet': SceneSheetSetting.enabled,
+            },
+          },
+          facts: [
+            for (final line in scene) sceneLineText(line),
+            if (worn.isNotEmpty)
+              '${card.name} is wearing '
+                  '${worn.map((item) => item.display).join(', ')}',
+          ],
+        ),
+        () => llm.generateStream(params),
+      );
+    } on ComparisonAbandoned {
+      // However the wait ended, the turn ends as a stopped one.
+      _cancelRequested = true;
+      if (!regenerate) return const Stream.empty();
+      _pendingRealismMetadata = null;
+      rethrow;
+    }
+    // Cut already, by the desk: the loop must not cut a correction.
+    t.stopList = const [];
+    return Stream.value(chosen);
+  }
+
+  /// A compared reply is in the chat and saved: its thinking took what the
+  /// chosen reply's did, and the choice is recorded now, never before.
+  Future<void> _landComparedReply(_GenTurn t) async {
+    if (!compareDesk.awaitsLanding) return;
+    final ms = compareDesk.chosenThinkMs;
+    if (ms > 0) t.streamTarget.thinkingDurationMs = ms;
+    await compareDesk.landedAs(t.streamTarget.displayText);
+  }
 }

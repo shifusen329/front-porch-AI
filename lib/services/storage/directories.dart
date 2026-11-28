@@ -73,6 +73,11 @@ class AppDirectories {
   File get scenePlaceCacheFile =>
       File(path.join(rootPath ?? '', 'cache', 'scene_places.json'));
 
+  /// Comparisons kept for training (lib/services/chat/compare/). On none
+  /// of the lists library sync and the backups copy from, and it must stay
+  /// that way: the files hold chats word for word.
+  Directory get datasetsDir => Directory(path.join(rootPath ?? '', 'datasets'));
+
   /// Cache for Stoop card art pulled from the hub (thumbs + originals).
   /// Derived data — safe to delete; refetched on demand.
   Directory get stoopAssetCacheDir =>

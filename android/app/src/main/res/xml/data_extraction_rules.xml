@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Android 12 and higher. Only excludes: everything else is backed up and
+     transferred as before. The comparisons kept for training
+     (lib/services/chat/compare/) hold chats word for word and must never
+     leave the phone by themselves, to Google's backup or to a new phone.
+     Both names of the data folder are listed: the released build's and the
+     nightly build's. -->
+<data-extraction-rules>
+    <cloud-backup>
+        <exclude domain="root" path="app_flutter/FrontPorchAI/datasets" />
+        <exclude domain="root" path="app_flutter/FrontPorchAI-Beta/datasets" />
+    </cloud-backup>
+    <device-transfer>
+        <exclude domain="root" path="app_flutter/FrontPorchAI/datasets" />
+        <exclude domain="root" path="app_flutter/FrontPorchAI-Beta/datasets" />
+    </device-transfer>
+</data-extraction-rules>

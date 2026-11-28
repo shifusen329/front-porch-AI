@@ -457,6 +457,7 @@ extension ChatServiceAccessors on ChatService {
     _toolProbe.removeListener(notifyListeners);
     _toolSupportTester.dispose();
     _disposeStudioToolTester();
+    compareDesk.dispose();
     unawaited(_deletedChats?.cancel());
   }
 

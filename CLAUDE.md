@@ -403,6 +403,43 @@ asked.
   Measure again before changing it: an invented outfit is worse than an
   empty row.
 
+**Compare mode writes two replies and waits before the bubble exists**
+(`lib/services/chat/compare/`, since 2026-11-27). A per-chat switch: a
+turn writes two replies to the very same request, the user prefers one,
+fixes one or turns both down, and the decision is appended to
+`datasets/comparisons.jsonl` for training.
+
+- **One fork,** in `_dispatchGeneration`, where the model is called. The
+  turn awaits `CompareDesk.run` there and is handed the chosen text as a
+  whole stream. Everything after is the ordinary turn, so the after-reply
+  passes run once, for the chosen reply, and a regenerate still merges as
+  a new alternate. The reply not chosen is kept in the record only.
+- **The wait is before the reply bubble exists.** Stop, New Chat and a
+  character switch end it through `_dropWaitingReplies`. A stopped send
+  ends as a stopped send always has (an empty reply); a stopped regenerate
+  throws, which puts the old reply back. Do not move the wait into the
+  stream: a held stream cannot be stopped.
+- **Only a send or regenerate the user started at this screen, one to
+  one.** Continue, a rewrite from a word, groups, guests, turns the app
+  starts, voice calls, a turn with a photo, and a turn started from the
+  phone web app (the `kCity96NoAsk` zone) are written the usual way.
+- **Both requests are the same object,** sharing one cancel handle. The
+  body is kept as each service encoded it (`onRequestBody`), never built
+  again.
+- **A choice is recorded after the reply has landed and saved**
+  (`_landComparedReply`), never at the tap.
+- **The file never leaves the device by itself.** `datasets` is on no
+  sync or backup list, Android's own backup is told to skip it
+  (`res/xml/backup_rules.xml`, `data_extraction_rules.xml`), and the
+  switch lives in this device's settings, not the synced database. A test
+  holds all three.
+- Four of its files are shared with `tools/export_comparisons.dart` and
+  import no Flutter (`comparison_record`, `comparison_reasons`,
+  `comparison_export`, `comparison_log`); a test fails otherwise. A
+  reason's id is never reused; bump `kComparisonReasonsVersion` when the
+  list changes, and `kComparisonRecordVersion` when a field changes
+  meaning.
+
 **`objectivesActive` is a live AND** — per-chat `_objectivesEnabled` AND
 `realismSettings.objectivesEnabled`. Not a stored AND at seed time. Flipping
 the global off must take effect on the next turn.

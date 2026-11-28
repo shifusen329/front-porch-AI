@@ -228,6 +228,15 @@ class ChatSurface extends StatelessWidget {
                 generatingImage: chatService.isGeneratingChatImage,
                 externalImagesAllowed: externalImagesAllowed,
                 onRequestImagePermission: onRequestImagePermission,
+                // Compare mode: the two replies a turn is waiting on a
+                // choice between, under the last message.
+                belowBubble: (msg, index) =>
+                    index == chatService.messages.length - 1
+                    ? CompareCard(
+                        desk: chatService.compareDesk,
+                        character: character,
+                      )
+                    : null,
               ),
             ),
           ),

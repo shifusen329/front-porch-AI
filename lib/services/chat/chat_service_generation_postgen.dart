@@ -176,6 +176,7 @@ extension ChatServiceGenerationPostGen on ChatService {
 
       // Turn taken = durable, before lorebook/evals.
       await _saveChat();
+      await _landComparedReply(t);
 
       // Snapshot which entries were already triggered before scanning the AI response.
       // We will only decrement those — newly AI-triggered entries must keep their

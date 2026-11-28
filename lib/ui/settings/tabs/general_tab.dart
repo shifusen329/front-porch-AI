@@ -20,6 +20,7 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
 import 'package:front_porch_ai/services/services.dart';
+import 'package:front_porch_ai/ui/chat_components/compare/compare_settings.dart';
 import 'package:front_porch_ai/ui/theme/theme.dart';
 import 'package:front_porch_ai/ui/widgets/widgets.dart';
 import 'package:front_porch_ai/ui/settings/widgets/widgets.dart';
@@ -133,6 +134,8 @@ class GeneralTab extends StatelessWidget {
             value: SceneSheetSetting.enabled,
             onChanged: storageService.setSceneSheet,
           ),
+          const SizedBox(height: 12),
+          CompareDatasetRow(folder: storageService.directories.datasetsDir),
           const SizedBox(height: 16),
           if (UpdateService.isSupported) ...[
             Row(

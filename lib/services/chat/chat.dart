@@ -30,6 +30,7 @@ export 'chat_import_busy.dart';
 export 'chat_search_engine.dart';
 export 'context_viewer_snapshot.dart';
 export 'scene_sheet/scene_sheet.dart';
+export 'compare/compare.dart';
 export 'opening_wardrobe.dart';
 export 'opening_wardrobe_prompt.dart';
 export 'reply_context.dart';

@@ -243,7 +243,9 @@ class OpenRouterService extends LLMService implements LlmApiEndpoint {
       Uri.parse('$_apiUrl/chat/completions'),
     );
     request.headers.addAll(_chatHeaders);
-    request.body = jsonEncode(_chatPayload(params, stream: true));
+    final body = _chatPayload(params, stream: true);
+    params.onRequestBody?.call(body);
+    request.body = jsonEncode(body);
 
     final client = httpClientFactory?.call() ?? http.Client();
     final owned = httpClientFactory == null;
@@ -446,6 +448,7 @@ class OpenRouterService extends LLMService implements LlmApiEndpoint {
       modelName: _modelName,
       stream: true,
     );
+    params.onRequestBody?.call(payload);
     final client = http.Client();
     _clients.add(client, params);
     try {

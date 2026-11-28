@@ -255,6 +255,46 @@ See `CHANGE_LOG.md` and CLAUDE.md, "The scene sheet steers a reply".
       2026-11-23). Chats driven from it are still steered when the desktop
       switch is on.
 
+## Compare mode: two replies, pick or fix one (from 2026-11-27)
+
+A per-chat switch that writes every reply twice and saves which one you
+preferred or how you fixed it, for training a model. Not released yet.
+See CLAUDE.md, "Compare mode writes two replies".
+
+- [ ] Hand check on Windows and Android: switch it on in a chat's
+      settings; send and watch two replies write; prefer one and see the
+      side panel follow it; fix one and see your text land; reject both;
+      press Stop during the wait; regenerate; export from Settings,
+      General.
+- [ ] The Android backup rule has not been built into an app or checked
+      on a phone. The next Android build will fail if the two rule files
+      are malformed; whether Google's backup really skips the folder
+      needs a look on a device.
+- [ ] Load an export into the training tool's own dataset reader. Its
+      libraries are not installed on this machine; the files match the
+      documented shape (prompt, chosen, rejected as chat messages) and
+      nothing more has been tried.
+- [ ] A stop for the card in `integration_test/layout_sweep_test.dart`.
+      Its widths are covered by a widget test only.
+- [ ] The end-to-end suites have not been run since.
+- [ ] A server that refuses a sampler setting (Qwen and Min-P, below)
+      fails both replies, and the turn ends with the app's usual notice.
+- [ ] A change of mind later has no screen. The record format allows a
+      later line to replace an earlier decision (`amends`).
+- [ ] Word odds (token alternatives) are not kept on a compared reply.
+- [ ] While you read the two replies the chat model stays marked as
+      busy, so on a two-model set-up that swaps models the background
+      passes wait for your choice.
+- [ ] Both replies are asked for with two requests. One request for two
+      replies would read the prompt once.
+- [ ] Not for groups, Continue, or comparing two models or settings.
+- [ ] Your own list of principles in place of the built-in reasons.
+      Records carry the list's version, so earlier ones stay readable.
+- [ ] True token counts are not stored; the export can count them with
+      the model's own tokenizer.
+- [ ] The phone web app has no card and no switch. A turn started from it
+      in a compared chat is written the usual way, one reply.
+
 ## What a character opens a chat wearing (from 2026-11-26)
 
 Pockets & Wardrobe fills **Wearing** as a chat opens: from the opening

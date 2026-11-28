@@ -34,6 +34,7 @@ It describes **Side Patio AI 1.4.0 ("Toolbox")**.
 - [Patio Life](#patio-life)
 - [Passage of Time](#passage-of-time)
 - [Pockets & Wardrobe](#pockets--wardrobe)
+- [Comparing two replies](#comparing-two-replies-for-training-a-model)
 - [Clock In](#clock-in)
 - [Long-Term Memory](#long-term-memory)
 
@@ -342,6 +343,38 @@ They can wear things, carry things, and set things aside. Hand them an item, tak
 - Extra model call when inventory changes — that's the cost.
 
 If they "forget" an object you handed them, check the switch is on for that chat and look at Belongings before assuming the model is broken.
+
+---
+
+## Comparing two replies (for training a model)
+
+If you plan to train a model on your own taste, a chat can write every
+reply twice and let you choose.
+
+- Turn it on per chat: the chat's settings, **Write two replies and let me
+  choose**. It is off everywhere else.
+- Each turn then shows two replies side by side (stacked on a phone), in
+  random order. Pick **Prefer** or **Much better** on one, or **Fix it**
+  to correct one by hand: keep the fix small, so it teaches what was
+  wrong and not a new style.
+- **Mark a slip** names the fact a reply broke (the door was locked, they
+  had nothing on). **Say why** adds reasons and a note. Both are optional.
+- **Both bad, two more** writes another pair. **No real difference** goes
+  on with the first one and is left out of training. **Stop** ends the
+  turn without a choice.
+- The reply you choose becomes the reply in the chat. The other one is
+  kept only in the saved comparison.
+- It works for your own messages and Regenerate in a one-to-one chat. It
+  does not run for Continue, group chats, voice calls or a turn with a
+  photo.
+- Every turn takes about twice as long to write.
+
+Your choices are saved on this device only, under `datasets` in the data
+folder. They hold your chats word for word, and are not part of library
+sync or backups. **Settings → General → Comparisons for training** shows
+how many are saved and exports them as three files: preference pairs,
+your corrections, and a held-out set (one chat in ten) for testing a
+trained model.
 
 ---
 

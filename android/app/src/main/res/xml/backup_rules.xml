@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Android 11 and lower. Only excludes: everything else is backed up as
+     before. The comparisons kept for training (lib/services/chat/compare/)
+     hold chats word for word and must never leave the phone by themselves.
+     Both names of the data folder are listed: the released build's and the
+     nightly build's. -->
+<full-backup-content>
+    <exclude domain="root" path="app_flutter/FrontPorchAI/datasets" />
+    <exclude domain="root" path="app_flutter/FrontPorchAI-Beta/datasets" />
+</full-backup-content>

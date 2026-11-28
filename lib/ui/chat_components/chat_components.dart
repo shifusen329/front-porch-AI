@@ -57,6 +57,8 @@ export 'overlays/generation_status_bar.dart';
 export 'overlays/narration_status_bar.dart';
 export 'overlays/stopped_reply_notice.dart';
 export 'overlays/wearing_prompt.dart';
+export 'compare/compare_card.dart';
+export 'compare/compare_settings.dart';
 export 'prompt_source_panes.dart';
 export 'prompt_source_picker.dart';
 

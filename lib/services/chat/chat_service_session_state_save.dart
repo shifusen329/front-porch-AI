@@ -70,7 +70,12 @@ extension ChatServiceSessionStateSave on ChatService {
   }
 
   /// Drain `_saveChain` and write live state (window-close + session swap).
-  Future<void> flushPendingSaves() => _saveChat();
+  /// A comparison still waiting on the user is left first: the window is
+  /// closing, or the chat is.
+  Future<void> flushPendingSaves() {
+    compareDesk.abandon();
+    return _saveChat();
+  }
 
   Future<void> _doSaveChat(
     String sessionId,

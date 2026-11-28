@@ -277,6 +277,15 @@ class _ChatSettingsDialogState extends State<ChatSettingsDialog> {
                     const SizedBox(height: 8),
                     Divider(color: AppColors.borderOf(context)),
                     const SizedBox(height: 8),
+                    CompareSwitchRow(
+                      chatId: Provider.of<ChatService>(
+                        context,
+                        listen: false,
+                      ).currentSessionId,
+                    ),
+                    const SizedBox(height: 8),
+                    Divider(color: AppColors.borderOf(context)),
+                    const SizedBox(height: 8),
 
                     // Thinking toggle — all backends. KoboldCpp honors
                     // thinking too (native chat_template_kwargs +

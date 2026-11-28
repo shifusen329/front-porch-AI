@@ -157,6 +157,10 @@ class GenerationParams {
   /// list the server sends is handed here. Chat replies on KoboldCpp only.
   final void Function(List<Object?> tokens)? onLogprobs;
 
+  /// Handed the request body just before it is sent, as it was encoded;
+  /// again when a service sends a second time. Compare mode keeps it.
+  final void Function(Map<String, dynamic> body)? onRequestBody;
+
   const GenerationParams({
     required this.prompt,
     this.maxLength = 200,
@@ -192,6 +196,7 @@ class GenerationParams {
     this.chatMessages,
     this.kvChat,
     this.onLogprobs,
+    this.onRequestBody,
   });
 
   /// Chat-completions `messages`. Null [chatMessages] is the historical

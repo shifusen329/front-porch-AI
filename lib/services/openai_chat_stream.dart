@@ -343,6 +343,7 @@ Stream<String> streamOpenAiChat(
 
   final request = http.Request('POST', uri);
   request.headers['Content-Type'] = 'application/json';
+  params.onRequestBody?.call(payload);
   request.body = jsonEncode(payload);
 
   final client = http.Client();

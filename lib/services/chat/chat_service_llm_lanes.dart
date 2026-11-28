@@ -189,12 +189,17 @@ extension ChatServiceLlmLanes on ChatService {
   /// The turn was cancelled: its replies that still wait for the engine's
   /// line leave it, and nothing on the wire is touched. True when one left.
   /// Chat replies go out through the mouth, so only the mouth has any.
+  ///
+  /// A comparison waiting on the user ends here too (Stop, New Chat and a
+  /// character switch all pass through): its own handle calls its two
+  /// requests off.
   bool _dropWaitingReplies() {
+    final left = compareDesk.abandon();
     try {
-      return _mouthLlm.dropStoppedReplies();
+      return _mouthLlm.dropStoppedReplies() || left;
     } catch (e) {
       debugPrint('[Chat] taking a stopped reply out of the line failed: $e');
-      return false;
+      return left;
     }
   }
 

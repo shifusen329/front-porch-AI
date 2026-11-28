@@ -37,6 +37,7 @@ const kRootDirsToMove = [
   'groups',
   'custom_backgrounds',
   'ImageBatches',
+  'datasets',
 ];
 
 /// The MOVE half of a storage-root change: refuse-check, copy-everything,

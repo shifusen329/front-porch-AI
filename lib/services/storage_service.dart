@@ -30,6 +30,7 @@ import 'package:front_porch_ai/app_version.dart';
 import 'desktop_spell_check_service.dart';
 import 'kobold/kobold_preset_link_repair.dart';
 import 'reasoning_effort_store.dart';
+import 'chat/compare/compare_setting.dart';
 import 'scene_sheet_setting.dart';
 import 'storage/storage.dart';
 import 'wrong_word_setting.dart';
@@ -416,6 +417,7 @@ class StorageService extends ChangeNotifier {
       WrongWordSetting.enabled =
           _prefs?.getBool(_k('wrong_word_check')) ?? false;
       SceneSheetSetting.load(_prefs, _k);
+      CompareSetting.load(_prefs, _k);
     } catch (e, st) {
       debugPrint(
         '[Storage] ⚠ settings load failed ($e) — booting with '

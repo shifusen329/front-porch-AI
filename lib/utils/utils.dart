@@ -56,6 +56,7 @@ export 'spell_check_languages.dart';
 export 'startup_trace.dart';
 export 'receipt_ids.dart';
 export 'think_tags.dart';
+export 'word_diff.dart';
 export 'world_cover.dart';
 export 'world_ref_resolver.dart';
 export 'character_linked_world.dart';
