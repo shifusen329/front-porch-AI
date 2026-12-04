@@ -210,7 +210,8 @@ Released in 1.3.0 (`84a25c50`). See `CHANGE_LOG.md`.
 
 ## Presence Penalty (from 2026-12-04)
 
-A new Generation setting, sent as `presence_penalty`. Not released yet.
+A new Generation setting, sent as `presence_penalty`. Released in 1.3.3
+(`8a45b5ed`).
 
 - [ ] Hand check: Settings, Generation shows the slider under Repeat
       Penalty; a chat's settings show it too; set it and see replies

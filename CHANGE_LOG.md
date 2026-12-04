@@ -3,6 +3,67 @@
 Changes on the `dev` branch, newest first. Each entry names the commit that
 carries it; `git log` has the full detail.
 
+## 2026-12-04 16:15:00 -0600 (CST)
+
+On the `dev` branch. This is 1.3.3, published on 2026-12-04: Presence
+Penalty (`8a45b5ed`) and the wrong-word highlight (`79394aab`).
+
+### Added
+
+- **Presence Penalty**, a new Generation setting (`8a45b5ed`). It makes a word less
+  likely once it has appeared at all, however often, which pushes a reply
+  toward new words and topics. From -2 to 2; 0 is off.
+  - **Where it is:** Settings → Generation, and a chat's own settings,
+    beside Repeat Penalty. A chat's value wins over the app's.
+  - **Where it goes:** to KoboldCpp, oMLX, OpenAI and other remote
+    servers, under OpenAI's own name for it. Not to xAI, whose reasoning
+    models refuse it; the slider is hidden there, as the others are.
+  - **At 0 nothing is sent,** so a server that does not know the setting
+    is never shown it and requests are what they were.
+  - **Presets hold it.** A preset saved before it existed leaves it as it
+    is when loaded.
+  - It applies to replies and to Impersonate, not to the app's own
+    questions to the model.
+
+### Changed
+
+- **The wrong-word check shows which word it means** (`79394aab`). The strip above the
+  message box named the word ("the → undo") but not which one, and a
+  message can hold that word many times. The word is now highlighted in
+  the message box itself, at the exact place the check found it.
+  - Other copies of the same word are left alone, and several finds are
+    all highlighted at once.
+  - Pressing a chip fixes that word and takes its highlight away; the
+    finds still showing keep theirs, in their new places.
+  - Editing the message, "Fix and send" and "Send as is" take the
+    highlight away, as they take the strip away.
+  - The colours of actions and speech in the box stay as they are under
+    the highlight.
+
+### Known gaps
+
+- **Presence Penalty was tried live on one server only.** The Qwen
+  server took it, above and below 0. The Gemma server was not answering,
+  and KoboldCpp and oMLX were not tried: for those the setting is sent
+  under the standard name and nothing more is known.
+- **Presence Penalty has no slider in the phone web app.** The value can
+  be read and set through the app's settings relay, so only the slider
+  is missing.
+- **Presence Penalty's rows were not seen in the app's window.** Checked
+  by tests of what is sent to each kind of server, of both settings
+  screens on all five kinds, of presets, and of a whole reply on the real
+  chat engine. Seen to fail when broken: the value reaching a reply's
+  request, xAI being left out, and an older preset leaving it alone.
+- **The highlight was not seen in the app's window.** Checked by five new
+  tests on a real message box, beside the 26 the check already had. Seen to fail when
+  broken: the highlight appearing when a find arrives, and going when
+  the message is edited. How strong the amber looks is a guess until it
+  is seen.
+- **A word scrolled out of sight is not brought into view.** In a
+  message long enough to scroll inside the box, the highlight can be
+  off screen.
+- **The phone web app is unchanged.**
+
 ## 2026-11-27 21:25:00 -0600 (CST)
 
 On the `dev` branch. This is 1.3.2, published on 2026-11-27: compare
