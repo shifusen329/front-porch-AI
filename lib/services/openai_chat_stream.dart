@@ -129,6 +129,7 @@ Map<String, dynamic> _chatPayload(
     'xtc_threshold': params.xtcThreshold,
     'xtc_probability': params.xtcProbability,
     if (params.topK > 0) 'top_k': params.topK,
+    if (params.presencePenalty != 0) 'presence_penalty': params.presencePenalty,
     if (params.dynatempRange != null) 'dynatemp_range': params.dynatempRange,
     if (params.dryMultiplier > 0) ...{
       // Standard DRY companions (KoboldCpp defaults, stated explicitly).

@@ -32,6 +32,7 @@ enum SamplerKnob {
   dry,
   dynamicTemp,
   bannedPhrases,
+  presencePenalty,
 }
 
 /// The settings a reply request to this backend actually carries, so the
@@ -55,13 +56,19 @@ Set<SamplerKnob> samplerKnobsFor(
 Set<SamplerKnob> remoteSamplerKnobs(String apiUrl) {
   if (isOmlxApiUrl(apiUrl)) return _omlxKnobs;
   if (remoteApiUrlIsXai(apiUrl)) return const {};
-  // Repeat Penalty arrives as an approximated frequency_penalty.
+  // Repeat Penalty arrives as an approximated frequency_penalty; Presence
+  // Penalty is OpenAI's own field.
   if (remoteApiUrlIsStrictOpenAi(apiUrl)) {
-    return const {SamplerKnob.repeatPenalty};
+    return const {SamplerKnob.repeatPenalty, SamplerKnob.presencePenalty};
   }
   // Sent to every other host. A routed provider may still ignore them; the
   // app cannot know which do, so they stay.
-  return const {SamplerKnob.minP, SamplerKnob.topK, SamplerKnob.repeatPenalty};
+  return const {
+    SamplerKnob.minP,
+    SamplerKnob.topK,
+    SamplerKnob.repeatPenalty,
+    SamplerKnob.presencePenalty,
+  };
 }
 
 const _omlxKnobs = {
@@ -71,4 +78,5 @@ const _omlxKnobs = {
   SamplerKnob.repeatPenaltyTokens,
   SamplerKnob.xtc,
   SamplerKnob.dry,
+  SamplerKnob.presencePenalty,
 };

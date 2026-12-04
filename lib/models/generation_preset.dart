@@ -43,6 +43,7 @@ class GenerationPreset {
         topP: from.topP,
         topK: from.topK,
         dryMultiplier: from.dryMultiplier,
+        presencePenalty: from.presencePenalty,
         repeatPenalty: from.repeatPenalty,
         repeatPenaltyTokens: from.repeatPenaltyTokens,
         xtcThreshold: from.xtcThreshold,
@@ -65,6 +66,7 @@ class GenerationPreset {
       ..topP = v.topP ?? chat.topP
       ..topK = v.topK ?? chat.topK
       ..dryMultiplier = v.dryMultiplier ?? chat.dryMultiplier
+      ..presencePenalty = v.presencePenalty ?? chat.presencePenalty
       ..repeatPenalty = v.repeatPenalty ?? chat.repeatPenalty
       ..repeatPenaltyTokens = v.repeatPenaltyTokens ?? chat.repeatPenaltyTokens
       ..xtcThreshold = v.xtcThreshold ?? chat.xtcThreshold

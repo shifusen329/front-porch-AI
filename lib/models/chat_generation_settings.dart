@@ -31,6 +31,7 @@ class ChatGenerationSettings {
   double? topP;
   int? topK;
   double? dryMultiplier;
+  double? presencePenalty;
   double? repeatPenalty;
   int? repeatPenaltyTokens;
   double? xtcThreshold;
@@ -61,6 +62,7 @@ class ChatGenerationSettings {
     this.topP,
     this.topK,
     this.dryMultiplier,
+    this.presencePenalty,
     this.repeatPenalty,
     this.repeatPenaltyTokens,
     this.xtcThreshold,
@@ -87,6 +89,7 @@ class ChatGenerationSettings {
       topP != null ||
       topK != null ||
       dryMultiplier != null ||
+      presencePenalty != null ||
       repeatPenalty != null ||
       repeatPenaltyTokens != null ||
       xtcThreshold != null ||
@@ -115,6 +118,8 @@ class ChatGenerationSettings {
   int resolveTopK(StorageService s) => topK ?? s.generationSettings.topK;
   double resolveDryMultiplier(StorageService s) =>
       dryMultiplier ?? s.generationSettings.dryMultiplier;
+  double resolvePresencePenalty(StorageService s) =>
+      presencePenalty ?? s.generationSettings.presencePenalty;
   double resolveRepeatPenalty(StorageService s) =>
       repeatPenalty ?? s.generationSettings.repeatPenalty;
   int resolveRepeatPenaltyTokens(StorageService s) =>
@@ -158,6 +163,7 @@ class ChatGenerationSettings {
     if (topP != null) map['top_p'] = topP;
     if (topK != null) map['top_k'] = topK;
     if (dryMultiplier != null) map['dry_multiplier'] = dryMultiplier;
+    if (presencePenalty != null) map['presence_penalty'] = presencePenalty;
     if (repeatPenalty != null) map['repeat_penalty'] = repeatPenalty;
     if (repeatPenaltyTokens != null) {
       map['rep_pen_tokens'] = repeatPenaltyTokens;
@@ -206,6 +212,7 @@ class ChatGenerationSettings {
       topP: (json['top_p'] as num?)?.toDouble(),
       topK: (json['top_k'] as num?)?.toInt(),
       dryMultiplier: (json['dry_multiplier'] as num?)?.toDouble(),
+      presencePenalty: (json['presence_penalty'] as num?)?.toDouble(),
       repeatPenalty: (json['repeat_penalty'] as num?)?.toDouble(),
       repeatPenaltyTokens: (json['rep_pen_tokens'] as num?)?.toInt(),
       xtcThreshold: (json['xtc_threshold'] as num?)?.toDouble(),

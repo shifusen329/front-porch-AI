@@ -647,7 +647,7 @@ Spell-check language for red underlines is under Generation / Chat Settings on d
 
 These control *how* the AI writes. Set them globally in **Settings → Generation**, or just for the conversation you're in via **Main Settings → Chat Settings** (which has a **Reset to global defaults** button whenever you want out). Defaults are sensible — tweak one thing at a time.
 
-- **Presets** — the bar at the top of **Settings → Generation** saves the settings as a named preset and loads them back. A preset holds the sampler sliders (Temperature, Min-P, Top-P, Top-K, Repeat Penalty, XTC, DRY, Dynamic Temperature), **Max Output Tokens** and **Thinking**. It does not hold Context Size, Stop Sequences, Banned Phrases or the Output Sanitizer, and loading one leaves those alone.
+- **Presets** — the bar at the top of **Settings → Generation** saves the settings as a named preset and loads them back. A preset holds the sampler sliders (Temperature, Min-P, Top-P, Top-K, Repeat Penalty, Presence Penalty, XTC, DRY, Dynamic Temperature), **Max Output Tokens** and **Thinking**. It does not hold Context Size, Stop Sequences, Banned Phrases or the Output Sanitizer, and loading one leaves those alone.
   - **Save** asks for a name; saving under a name you already used replaces that preset. **Delete** lists them.
   - The loaded preset's name shows in the box, with **(changed)** after it once you move a setting away from it. Changes are not saved back until you press Save.
   - **A model can have its own preset.** With a preset loaded, turn on **Load "…" whenever … is the model in use**. From then on, switching to that model on that server loads it. A model with no preset of its own leaves the settings as they are.
@@ -655,6 +655,7 @@ These control *how* the AI writes. Set them globally in **Settings → Generatio
 - **Temperature** — creativity dial. Lower (0.6–0.8) is focused and consistent; higher (1.0+) is wilder. Around 0.8 suits most roleplay.
 - **Min-P / Top-P / Top-K** — filters that decide which words the AI is even allowed to consider. Min-P around 0.05–0.1 is a modern, reliable choice.
 - **Repeat penalty** — discourages the AI from repeating itself. Small values (1.05–1.15) help; big ones make speech stilted.
+- **Presence penalty** — makes a word less likely once it has appeared at all, however often, which pushes a reply toward new words and topics. 0 is off; 0.2–0.8 is a usual dose, and below 0 does the opposite. It is sent to KoboldCpp, oMLX, OpenAI and other remote servers, not to xAI, and the slider is hidden where it would not be sent.
 - **Max output tokens** — a cap on reply length, in tokens (word-pieces — roughly ¾ of a word each).
 - **Min output tokens** — a floor so tiny replies get pushed longer.
 - **Context size** — how much of the prompt the model can see. A `.kcpps` preset can lock this.

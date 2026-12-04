@@ -14,13 +14,25 @@
 import 'dart:convert';
 import 'dart:io';
 
+import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
+import 'package:front_porch_ai/database/database.dart';
+import 'package:front_porch_ai/models/models.dart';
 import 'package:front_porch_ai/services/llm_provider/llm_provider.dart';
 import 'package:front_porch_ai/services/llm_service.dart';
 import 'package:front_porch_ai/services/open_router/open_router.dart';
 import 'package:front_porch_ai/services/open_router_service.dart';
 import 'package:front_porch_ai/services/openai_chat_stream.dart';
+import 'package:front_porch_ai/services/openai_completions_fallback.dart';
+import 'package:front_porch_ai/services/chat_service.dart';
+import 'package:front_porch_ai/services/kobold_service.dart';
+import 'package:front_porch_ai/services/storage_service.dart';
+import 'package:front_porch_ai/services/user_persona_service.dart';
+import 'package:front_porch_ai/services/world_repository.dart';
+
+import '../../integration_test/support/fake_backend.dart';
 
 void main() {
   setUpAll(() => HttpOverrides.global = null);
@@ -36,10 +48,7 @@ void main() {
           jsonDecode(await utf8.decoder.bind(req).join())
               as Map<String, dynamic>;
       req.response.statusCode = 200;
-      req.response.headers.contentType = ContentType(
-        'text',
-        'event-stream',
-      );
+      req.response.headers.contentType = ContentType('text', 'event-stream');
       // A single terminating SSE frame satisfies the streaming parser; the
       // tools path tolerates the non-JSON body by returning null.
       req.response.write('data: [DONE]\n');
@@ -52,44 +61,46 @@ void main() {
   });
 
   group('local payload (streamOpenAiChat → KoboldCpp)', () {
-    test('delivers the native sampler set; no fake frequency_penalty',
-        () async {
-      final params = GenerationParams(
-        prompt: 'hello',
-        maxLength: 512,
-        temperature: 0.85,
-        topP: 0.95,
-        minP: 0.07,
-        topK: 60,
-        repeatPenalty: 1.25,
-        repPenTokens: 256,
-        xtcThreshold: 0.12,
-        xtcProbability: 0.4,
-        dynatempRange: 0.5,
-        dryMultiplier: 0.8,
-        bannedPhrases: const ['shivers down'],
-      );
-      await streamOpenAiChat(
-        'http://127.0.0.1:${server.port}',
-        params,
-      ).drain<void>();
+    test(
+      'delivers the native sampler set; no fake frequency_penalty',
+      () async {
+        final params = GenerationParams(
+          prompt: 'hello',
+          maxLength: 512,
+          temperature: 0.85,
+          topP: 0.95,
+          minP: 0.07,
+          topK: 60,
+          repeatPenalty: 1.25,
+          repPenTokens: 256,
+          xtcThreshold: 0.12,
+          xtcProbability: 0.4,
+          dynatempRange: 0.5,
+          dryMultiplier: 0.8,
+          bannedPhrases: const ['shivers down'],
+        );
+        await streamOpenAiChat(
+          'http://127.0.0.1:${server.port}',
+          params,
+        ).drain<void>();
 
-      final r = lastRequest!;
-      expect(r['temperature'], 0.85);
-      expect(r['top_p'], 0.95);
-      expect(r['min_p'], 0.07);
-      expect(r['top_k'], 60);
-      expect(r['rep_pen'], 1.25);
-      expect(r['rep_pen_range'], 256);
-      expect(r['xtc_threshold'], 0.12);
-      expect(r['xtc_probability'], 0.4);
-      expect(r['dynatemp_range'], 0.5);
-      expect(r['dry_multiplier'], 0.8);
-      expect(r['dry_sequence_breakers'], isNotEmpty);
-      expect(r['banned_tokens'], ['shivers down']);
-      // The lossy conversion is gone — rep_pen rides natively instead.
-      expect(r.containsKey('frequency_penalty'), isFalse);
-    });
+        final r = lastRequest!;
+        expect(r['temperature'], 0.85);
+        expect(r['top_p'], 0.95);
+        expect(r['min_p'], 0.07);
+        expect(r['top_k'], 60);
+        expect(r['rep_pen'], 1.25);
+        expect(r['rep_pen_range'], 256);
+        expect(r['xtc_threshold'], 0.12);
+        expect(r['xtc_probability'], 0.4);
+        expect(r['dynatemp_range'], 0.5);
+        expect(r['dry_multiplier'], 0.8);
+        expect(r['dry_sequence_breakers'], isNotEmpty);
+        expect(r['banned_tokens'], ['shivers down']);
+        // The lossy conversion is gone — rep_pen rides natively instead.
+        expect(r.containsKey('frequency_penalty'), isFalse);
+      },
+    );
 
     test('neutral knobs stay out of the payload (0 = off)', () async {
       final params = GenerationParams(prompt: 'hello');
@@ -142,23 +153,25 @@ void main() {
       expect(r.containsKey('frequency_penalty'), isFalse);
     });
 
-    test('strict api.openai.com URLs keep the conservative legacy payload',
-        () async {
-      // The guard is a URL substring check; pointing the path at the
-      // loopback server keeps the request capturable.
-      final service = OpenRouterService(
-        apiUrl: 'http://127.0.0.1:${server.port}/openai.com/v1',
-        apiKey: 'k',
-        modelName: 'gpt-x',
-      );
-      await service.generateWithTools(params, tools);
+    test(
+      'strict api.openai.com URLs keep the conservative legacy payload',
+      () async {
+        // The guard is a URL substring check; pointing the path at the
+        // loopback server keeps the request capturable.
+        final service = OpenRouterService(
+          apiUrl: 'http://127.0.0.1:${server.port}/openai.com/v1',
+          apiKey: 'k',
+          modelName: 'gpt-x',
+        );
+        await service.generateWithTools(params, tools);
 
-      final r = lastRequest!;
-      expect(r['frequency_penalty'], closeTo(0.2, 1e-9)); // 1.2 → 0.2
-      expect(r.containsKey('repetition_penalty'), isFalse);
-      expect(r.containsKey('min_p'), isFalse);
-      expect(r.containsKey('top_k'), isFalse);
-    });
+        final r = lastRequest!;
+        expect(r['frequency_penalty'], closeTo(0.2, 1e-9)); // 1.2 → 0.2
+        expect(r.containsKey('repetition_penalty'), isFalse);
+        expect(r.containsKey('min_p'), isFalse);
+        expect(r.containsKey('top_k'), isFalse);
+      },
+    );
   });
 
   group('oMLX payload (Repeat Penalty Tokens + DRY Strength)', () {
@@ -221,6 +234,7 @@ void main() {
       dryMultiplier: 0.8,
       dynatempRange: 0.5,
       bannedPhrases: const ['shivers down'],
+      presencePenalty: 0.5,
     );
     const wireKeys = {
       SamplerKnob.minP: ['min_p'],
@@ -238,6 +252,7 @@ void main() {
       SamplerKnob.dry: ['dry_multiplier', 'no_repeat_ngram_size'],
       SamplerKnob.dynamicTemp: ['dynatemp_range'],
       SamplerKnob.bannedPhrases: ['banned_tokens'],
+      SamplerKnob.presencePenalty: ['presence_penalty'],
     };
     Set<SamplerKnob> onTheWire(Map<String, dynamic> body) => {
       for (final MapEntry(key: knob, value: keys) in wireKeys.entries)
@@ -276,5 +291,156 @@ void main() {
         );
       });
     }
+  });
+
+  group('presence penalty', () {
+    OpenRouterService at(String url) =>
+        OpenRouterService(apiUrl: url, apiKey: 'k', modelName: 'm');
+    final set = GenerationParams(prompt: 'hello', presencePenalty: 0.6);
+    final off = GenerationParams(prompt: 'hello');
+
+    test(
+      'goes out under OpenAI\'s name when set, and not at all at 0',
+      () async {
+        await streamOpenAiChat(
+          'http://127.0.0.1:${server.port}',
+          set,
+        ).drain<void>();
+        expect(lastRequest!['presence_penalty'], 0.6);
+        await streamOpenAiChat(
+          'http://127.0.0.1:${server.port}',
+          off,
+        ).drain<void>();
+        expect(lastRequest!.containsKey('presence_penalty'), isFalse);
+
+        const remote = 'https://openrouter.ai/api/v1';
+        expect(at(remote).chatRequestPayload(set)['presence_penalty'], 0.6);
+        expect(
+          at(remote).chatRequestPayload(off).containsKey('presence_penalty'),
+          isFalse,
+          reason: 'a server that does not know the field is never shown it',
+        );
+        expect(
+          openAiCompletionsPayload(
+            set,
+            modelName: 'm',
+            stream: true,
+          )['presence_penalty'],
+          0.6,
+        );
+        expect(
+          openAiCompletionsPayload(
+            off,
+            modelName: 'm',
+            stream: true,
+          ).containsKey('presence_penalty'),
+          isFalse,
+        );
+      },
+    );
+
+    test('below 0 is sent as it is', () {
+      final body = at('https://openrouter.ai/api/v1').chatRequestPayload(
+        GenerationParams(prompt: 'hello', presencePenalty: -0.5),
+      );
+      expect(body['presence_penalty'], -0.5);
+    });
+
+    test('api.openai.com and oMLX get it; xAI does not', () {
+      expect(
+        at(
+          'https://api.openai.com/v1',
+        ).chatRequestPayload(set)['presence_penalty'],
+        0.6,
+      );
+      expect(at(kOmlxApiUrl).chatRequestPayload(set)['presence_penalty'], 0.6);
+      expect(
+        at(
+          'https://api.x.ai/v1',
+        ).chatRequestPayload(set).containsKey('presence_penalty'),
+        isFalse,
+      );
+    });
+
+    test('an eval, which sets none, sends none', () {
+      // Judges and helper calls build their own request and never read the
+      // Generation settings; the default has to stay off.
+      expect(GenerationParams(prompt: 'x').presencePenalty, 0);
+    });
+
+    test(
+      'a reply carries the app\'s value, and a chat\'s own value wins',
+      () async {
+        TestWidgetsFlutterBinding.ensureInitialized();
+        // The binding blocks real connections; this test talks to a real
+        // listening server, like the rest of the file.
+        HttpOverrides.global = null;
+        TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
+            .setMockMethodCallHandler(
+              const MethodChannel('plugins.flutter.io/path_provider'),
+              (call) async =>
+                  Directory.systemTemp.createTempSync('fpai_pp_').path,
+            );
+        SharedPreferences.setMockInitialValues({
+          'update_auto_check': false,
+          'realism_default': false,
+        });
+        final backend = await FakeBackendServer.start(
+          replyPieces: const [' *Mira nods.* "Go on."'],
+        );
+        final db = AppDatabase.forTesting();
+        final storage = StorageService();
+        final chat =
+            ChatService(
+                KoboldService(storage),
+                UserPersonaService(db),
+                storage,
+                WorldRepository(storage, db),
+              )
+              ..setDatabase(db)
+              ..testLlmServiceOverride = OpenRouterService(
+                apiUrl: '${backend.baseUrl}/v1',
+                modelName: 'smoke-model',
+              );
+        addTearDown(() async {
+          chat.dispose();
+          await backend.close();
+          await db.close();
+        });
+        await storage.initialized;
+        await chat.setActiveCharacter(
+          CharacterCard(
+            name: 'Mira',
+            description: 'Exists only inside the presence-penalty test.',
+            firstMessage: 'The fire is lit.',
+            frontPorchExtensions: FrontPorchExtensions(
+              realismEnabled: false,
+              needsSimEnabled: false,
+              chaosModeEnabled: false,
+            ),
+          )..dbId = 'char-presence',
+        );
+        Map<String, dynamic> sentFor(int reply) =>
+            jsonDecode(backend.chatBodies[reply]) as Map<String, dynamic>;
+
+        await chat.sendMessage('First.');
+        expect(
+          sentFor(0).containsKey('presence_penalty'),
+          isFalse,
+          reason: 'off until set',
+        );
+
+        await storage.generationSettings.setPresencePenalty(0.6);
+        var before = backend.chatBodies.length;
+        await chat.sendMessage('Second.');
+        expect(sentFor(before)['presence_penalty'], 0.6);
+
+        chat.sessionGenSettings = chat.sessionGenSettings.copy()
+          ..presencePenalty = -0.5;
+        before = backend.chatBodies.length;
+        await chat.sendMessage('Third.');
+        expect(sentFor(before)['presence_penalty'], -0.5);
+      },
+    );
   });
 }

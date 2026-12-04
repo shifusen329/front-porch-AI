@@ -71,6 +71,36 @@ void main() {
       );
 
   group('a preset', () {
+    test('carries the presence penalty, and one saved before that setting '
+        'existed leaves it alone', () async {
+      final s = await _store();
+      await s.generationSettings.setPresencePenalty(0.6);
+      final saved = GenerationPreset('with', captureGenerationPreset(s));
+      expect(saved.values.presencePenalty, 0.6);
+      expect(saved.values.toJson()['presence_penalty'], 0.6);
+      expect(
+        GenerationPreset.fromJson(saved.toJson())!.values.presencePenalty,
+        0.6,
+        reason: 'it survives being saved and read back',
+      );
+
+      await s.generationSettings.setPresencePenalty(-1);
+      await applyGenerationPreset(s, saved);
+      expect(s.generationSettings.presencePenalty, 0.6);
+
+      // _preset() holds no presence penalty, like every preset saved
+      // before this setting existed.
+      await s.generationSettings.setPresencePenalty(0.3);
+      await applyGenerationPreset(s, _preset('older'));
+      expect(s.generationSettings.presencePenalty, 0.3);
+
+      final chat = ChatGenerationSettings(presencePenalty: 0.1);
+      saved.applyToChat(chat);
+      expect(chat.presencePenalty, 0.6);
+      _preset('older').applyToChat(chat);
+      expect(chat.presencePenalty, 0.6);
+    });
+
     test('holds the samplers, the length and Thinking, and nothing else', () {
       final preset = GenerationPreset(
         'all',

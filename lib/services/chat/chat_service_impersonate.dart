@@ -312,6 +312,7 @@ extension ChatServiceImpersonate on ChatService {
         topP: g.resolveTopP(_storageService),
         topK: g.resolveTopK(_storageService),
         dryMultiplier: g.resolveDryMultiplier(_storageService),
+        presencePenalty: g.resolvePresencePenalty(_storageService),
         temperature: g.resolveTemperature(_storageService),
         repeatPenalty: g.resolveRepeatPenalty(_storageService),
         repPenTokens: g.resolveRepeatPenaltyTokens(_storageService),

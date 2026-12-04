@@ -341,6 +341,8 @@ class SettingsWriter {
       if (tk is num) await g.setTopK(tk.toInt());
       final dm = gen['dryMultiplier'];
       if (dm is num) await g.setDryMultiplier(dm.toDouble());
+      final pp = gen['presencePenalty'];
+      if (pp is num) await g.setPresencePenalty(pp.toDouble());
       final rp = gen['repeatPenalty'];
       if (rp is num) await g.setRepeatPenalty(rp.toDouble());
       final rpt = gen['repeatPenaltyTokens'];

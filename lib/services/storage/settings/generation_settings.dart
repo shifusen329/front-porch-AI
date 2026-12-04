@@ -55,6 +55,8 @@ class GenerationSettings with SettingsBase {
   int _repeatPenaltyTokens = 1024;
   // DRY anti-repetition (KoboldCpp only). 0 = off; ~0.8 is the usual dose.
   double _dryMultiplier = 0.0;
+  // Presence penalty, -2 to 2. 0 = off, and then it is not sent at all.
+  double _presencePenalty = 0.0;
   bool _dynamicTempEnabled = false;
   double _dynamicTempRange = 0.7;
   bool _dynamicResponses = false;
@@ -152,6 +154,7 @@ class GenerationSettings with SettingsBase {
   double get topP => _topP;
   int get topK => _topK;
   double get dryMultiplier => _dryMultiplier;
+  double get presencePenalty => _presencePenalty;
   double get temperature => _temperature;
   double get repeatPenalty => _repeatPenalty;
   int get repeatPenaltyTokens => _repeatPenaltyTokens;
@@ -192,6 +195,8 @@ class GenerationSettings with SettingsBase {
     _topP = prefs?.getDouble(k('top_p')) ?? _topP;
     _topK = prefs?.getInt(k('top_k')) ?? _topK;
     _dryMultiplier = prefs?.getDouble(k('dry_multiplier')) ?? _dryMultiplier;
+    _presencePenalty =
+        prefs?.getDouble(k('presence_penalty')) ?? _presencePenalty;
     _temperature = prefs?.getDouble(k('temperature')) ?? _temperature;
     _repeatPenalty = prefs?.getDouble(k('repeat_penalty')) ?? _repeatPenalty;
     _repeatPenaltyTokens =
@@ -286,6 +291,12 @@ class GenerationSettings with SettingsBase {
   Future<void> setDryMultiplier(double value) async {
     _dryMultiplier = value;
     await prefs?.setDouble(k('dry_multiplier'), value);
+    notify();
+  }
+
+  Future<void> setPresencePenalty(double value) async {
+    _presencePenalty = value.clamp(-2.0, 2.0);
+    await prefs?.setDouble(k('presence_penalty'), _presencePenalty);
     notify();
   }
 

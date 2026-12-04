@@ -208,6 +208,21 @@ Released in 1.3.0 (`84a25c50`). See `CHANGE_LOG.md`.
 - [ ] Rename a preset in place.
 - [ ] The browser page the desktop serves has no preset bar.
 
+## Presence Penalty (from 2026-12-04)
+
+A new Generation setting, sent as `presence_penalty`. Not released yet.
+
+- [ ] Hand check: Settings, Generation shows the slider under Repeat
+      Penalty; a chat's settings show it too; set it and see replies
+      still arrive from each server you use.
+- [ ] Tried live on the Qwen server only. Try it on the Gemma server and
+      on KoboldCpp, and on oMLX if you use it.
+- [ ] A server that refuses it would fail the reply, as Qwen does with
+      Min-P (below). It is not sent at 0, so the way out is to set it
+      back to 0.
+- [ ] The phone web app has no slider for it. The settings relay already
+      reads and writes the value.
+
 ## A server that refuses Min-P (from 2026-11-13)
 
 Fixed so far, not committed: the refusal shows as an error instead of an

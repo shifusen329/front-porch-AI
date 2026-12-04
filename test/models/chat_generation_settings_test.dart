@@ -57,6 +57,23 @@ void main() {
       // Unset fields stay null (inherit global).
       expect(back.temperature, isNull);
     });
+
+    test('a presence penalty override, below 0 too, survives a round trip '
+        'and a copy', () {
+      expect(ChatGenerationSettings().presencePenalty, isNull);
+      final settings = ChatGenerationSettings(presencePenalty: -0.5);
+      expect(settings.hasOverrides, isTrue);
+      expect(settings.toJson(), {'presence_penalty': -0.5});
+      expect(
+        ChatGenerationSettings.fromJsonString(
+          settings.toJsonString(),
+        ).presencePenalty,
+        -0.5,
+      );
+      expect(settings.copy().presencePenalty, -0.5);
+      // 0 is a real choice in a chat: "off here", whatever the app says.
+      expect(ChatGenerationSettings(presencePenalty: 0).hasOverrides, isTrue);
+    });
   });
 
   // ─── ChatGenerationSettings — JSON serialization ───────────────────

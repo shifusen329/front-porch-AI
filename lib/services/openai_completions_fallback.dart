@@ -47,6 +47,7 @@ Map<String, dynamic> openAiCompletionsPayload(
     'max_tokens': params.maxLength,
     'temperature': params.temperature,
     'top_p': params.topP,
+    if (params.presencePenalty != 0) 'presence_penalty': params.presencePenalty,
     if (params.stopSequences != null && params.stopSequences!.isNotEmpty)
       'stop': params.stopSequences!.take(4).toList(),
   };

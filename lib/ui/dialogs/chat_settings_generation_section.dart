@@ -195,6 +195,21 @@ class ChatSettingsGenerationSection extends StatelessWidget {
             },
           ),
         ],
+        if (knobs.contains(SamplerKnob.presencePenalty))
+          SliderWithInput(
+            label: 'Presence Penalty',
+            value: gen.resolvePresencePenalty(storage),
+            min: -2.0,
+            max: 2.0,
+            divisions: 80,
+            tooltip:
+                'Makes a word less likely once it has appeared at all, however often, which pushes a reply toward new words and topics. 0 = off. 0.2 to 0.8 is a usual dose; below 0 does the opposite.',
+            context: context,
+            onChanged: (val) {
+              gen.presencePenalty = val;
+              onChanged();
+            },
+          ),
         if (knobs.contains(SamplerKnob.dry))
           SliderWithInput(
             label: 'DRY Strength',

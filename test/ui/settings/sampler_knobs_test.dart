@@ -68,6 +68,7 @@ const _settingsLabels = {
   SamplerKnob.dry: ['DRY Strength'],
   SamplerKnob.dynamicTemp: ['Dynamic Temperature'],
   SamplerKnob.bannedPhrases: ['Banned Phrases'],
+  SamplerKnob.presencePenalty: ['Presence Penalty'],
 };
 
 /// The same knobs in a chat's own settings, which has no banned phrases.
@@ -79,6 +80,7 @@ const _chatLabels = {
   SamplerKnob.xtc: ['XTC Threshold', 'XTC Probability'],
   SamplerKnob.dry: ['DRY Strength'],
   SamplerKnob.dynamicTemp: ['Dynamic Temperature'],
+  SamplerKnob.presencePenalty: ['Presence Penalty'],
 };
 
 const _always = ['Temperature', 'Top-P', 'Max Output Tokens', 'Context Size'];

@@ -128,6 +128,24 @@ class _GenerationTabState extends State<GenerationTab> {
               showInput: true,
               decimalPlaces: 2,
             ),
+          if (knobs.contains(SamplerKnob.presencePenalty))
+            SliderSetting(
+              key: const ValueKey('presence-penalty'),
+              label: 'Presence Penalty',
+              tooltip:
+                  'Makes a word less likely once it has appeared at all, '
+                  'however often, which pushes a reply toward new words and '
+                  'topics. 0 = off. 0.2 to 0.8 is a usual dose; below 0 '
+                  'does the opposite.',
+              value: storage.generationSettings.presencePenalty,
+              min: -2.0,
+              max: 2.0,
+              onChanged: (val) =>
+                  storage.generationSettings.setPresencePenalty(val),
+              divisions: 80,
+              showInput: true,
+              decimalPlaces: 2,
+            ),
           if (knobs.contains(SamplerKnob.repeatPenaltyTokens))
             SliderSetting(
               label: 'Repeat Penalty Tokens',

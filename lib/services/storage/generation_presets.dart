@@ -40,6 +40,7 @@ ChatGenerationSettings captureGenerationPreset(StorageService s) {
       topP: g.topP,
       topK: g.topK,
       dryMultiplier: g.dryMultiplier,
+      presencePenalty: g.presencePenalty,
       repeatPenalty: g.repeatPenalty,
       repeatPenaltyTokens: g.repeatPenaltyTokens,
       xtcThreshold: g.xtcThreshold,
@@ -66,6 +67,11 @@ Future<void> applyGenerationPreset(
   if (v.topP != null) await g.setTopP(v.topP!);
   if (v.topK != null) await g.setTopK(v.topK!);
   if (v.dryMultiplier != null) await g.setDryMultiplier(v.dryMultiplier!);
+  // A preset saved before this setting existed has no value for it and
+  // leaves it as it is.
+  if (v.presencePenalty != null) {
+    await g.setPresencePenalty(v.presencePenalty!);
+  }
   if (v.repeatPenalty != null) await g.setRepeatPenalty(v.repeatPenalty!);
   if (v.repeatPenaltyTokens != null) {
     await g.setRepeatPenaltyTokens(v.repeatPenaltyTokens!);

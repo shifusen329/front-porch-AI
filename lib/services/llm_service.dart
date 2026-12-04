@@ -85,6 +85,12 @@ class GenerationParams {
   /// DRY anti-repetition strength (KoboldCpp only; 0 = off).
   final double dryMultiplier;
 
+  /// Presence penalty: a word is made less likely once it has appeared at
+  /// all, however often (OpenAI's `presence_penalty`, -2 to 2). 0 = off,
+  /// and then nothing is sent: a server that does not know the field is
+  /// never shown it.
+  final double presencePenalty;
+
   /// Optional system prompt for chat APIs. When provided, OpenRouter/LM Studio
   /// will send this as a proper 'system' role message instead of lumping
   /// everything into a single 'user' message. KoboldCPP ignores this field.
@@ -171,6 +177,7 @@ class GenerationParams {
     this.minP = 0.0,
     this.topK = 0,
     this.dryMultiplier = 0.0,
+    this.presencePenalty = 0.0,
     this.repPenTokens = 64,
     this.dynatempRange,
     this.xtcThreshold = 0.1,

@@ -63,6 +63,11 @@ Map<String, dynamic> openRouterChatPayload(
     'temperature': params.temperature,
     'top_p': params.topP,
     'messages': messages,
+    // OpenAI's own field, so api.openai.com takes it too. Not xAI, whose
+    // reasoning models refuse the penalties, and not at 0: a server that
+    // does not know it is never shown it.
+    if (!leanXai && params.presencePenalty != 0)
+      'presence_penalty': params.presencePenalty,
     if (strictOpenAi)
       'frequency_penalty': params.repeatPenalty > 1.0
           ? (params.repeatPenalty - 1.0).clamp(0.0, 2.0)

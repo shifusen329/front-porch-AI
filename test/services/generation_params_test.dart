@@ -65,6 +65,10 @@ void main() {
       expect(params.dryMultiplier, 0.0);
     });
 
+    test('presencePenalty defaults to off', () {
+      expect(GenerationParams(prompt: 'test').presencePenalty, 0.0);
+    });
+
     test('reasoningEnabled defaults to false', () {
       final params = GenerationParams(prompt: 'test');
       expect(params.reasoningEnabled, isFalse);

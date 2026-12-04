@@ -68,6 +68,40 @@ void main() {
     },
   );
 
+  test(
+    'presence penalty is read and written, and kept within -2 to 2',
+    () async {
+      SharedPreferences.setMockInitialValues({});
+      final storage = StorageService();
+      await storage.initialized;
+      final facade = SettingsFacade(storage, _Llm());
+      expect((facade.read()['generation'] as Map)['presencePenalty'], 0);
+
+      await facade.update({
+        'generation': {'presencePenalty': 0.6},
+      });
+      expect(storage.generationSettings.presencePenalty, closeTo(0.6, 1e-9));
+      expect(
+        (facade.read()['generation'] as Map)['presencePenalty'],
+        closeTo(0.6, 1e-9),
+      );
+
+      await facade.update({
+        'generation': {'presencePenalty': 9},
+      });
+      expect(storage.generationSettings.presencePenalty, 2.0);
+      await facade.update({
+        'generation': {'presencePenalty': -9},
+      });
+      expect(storage.generationSettings.presencePenalty, -2.0);
+
+      // Remembered: a fresh settings store over the same saved values.
+      final again = StorageService();
+      await again.initialized;
+      expect(again.generationSettings.presencePenalty, -2.0);
+    },
+  );
+
   test('sanitise-history cannot re-arm when the sanitizer is off', () async {
     SharedPreferences.setMockInitialValues({});
     final storage = StorageService();

@@ -168,6 +168,7 @@ extension ChatServiceGenerationRequest on ChatService {
         topP: g2.resolveTopP(_storageService),
         topK: g2.resolveTopK(_storageService),
         dryMultiplier: g2.resolveDryMultiplier(_storageService),
+        presencePenalty: g2.resolvePresencePenalty(_storageService),
         temperature: g2.resolveTemperature(_storageService),
         repeatPenalty: g2.resolveRepeatPenalty(_storageService),
         repPenTokens: g2.resolveRepeatPenaltyTokens(_storageService),

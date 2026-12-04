@@ -111,6 +111,7 @@ class SettingsSnapshot {
         'topP': g.topP,
         'topK': g.topK,
         'dryMultiplier': g.dryMultiplier,
+        'presencePenalty': g.presencePenalty,
         'repeatPenalty': g.repeatPenalty,
         'repeatPenaltyTokens': g.repeatPenaltyTokens,
         'xtcThreshold': g.xtcThreshold,
