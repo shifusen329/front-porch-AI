@@ -27,6 +27,7 @@ import 'package:front_porch_ai/services/services.dart';
 import 'package:front_porch_ai/services/chat/chat.dart';
 import 'package:front_porch_ai/ui/pages/chat_page.input.dart';
 import 'package:front_porch_ai/ui/theme/theme.dart';
+import 'package:front_porch_ai/ui/widgets/widgets.dart';
 
 /// Looks for wrong words in a message. Null: the check could not be done.
 typedef WrongWordFinder = Future<List<WrongWordFix>?> Function(String text);
@@ -54,6 +55,19 @@ class WrongWordGate extends ChangeNotifier {
   Timer? _slowTimer;
   VoidCallback? _sendNow;
   bool _disposed = false;
+
+  /// The box the last send came from.
+  TextEditingController? _box;
+
+  /// Highlights, in the box itself, the words the fixes showing mean: a
+  /// chip names a word, and the message may hold that word many times.
+  void _mark(TextEditingController? box) {
+    if (box is! StyledTextController) return;
+    box.mark([
+      for (final fix in fixesFor(box.text))
+        TextRange(start: fix.start, end: fix.end),
+    ]);
+  }
 
   /// The fixes to show for the box's current [text]. Empty once it is edited.
   List<WrongWordFix> fixesFor(String text) =>
@@ -91,6 +105,7 @@ class WrongWordGate extends ChangeNotifier {
   }) {
     final text = controller.text;
     _sendNow = sendNow;
+    _box = controller;
     if (check == null ||
         busy ||
         _checking ||
@@ -104,6 +119,7 @@ class WrongWordGate extends ChangeNotifier {
     _slow = false;
     _fixes = const [];
     _reviewed = null;
+    _mark(controller);
     _slowTimer?.cancel();
     _slowTimer = Timer(const Duration(milliseconds: 600), () {
       if (run != _run || !_checking) return;
@@ -132,6 +148,7 @@ class WrongWordGate extends ChangeNotifier {
       }
       _fixes = found;
       _reviewed = text;
+      _mark(controller);
       _notify();
     });
   }
@@ -170,6 +187,7 @@ class WrongWordGate extends ChangeNotifier {
       text: next,
       selection: TextSelection.collapsed(offset: fix.start + fix.right.length),
     );
+    _mark(controller);
     _notify();
   }
 
@@ -184,6 +202,7 @@ class WrongWordGate extends ChangeNotifier {
       text: next,
       selection: TextSelection.collapsed(offset: next.length),
     );
+    _mark(controller);
     _notify();
   }
 
@@ -195,6 +214,7 @@ class WrongWordGate extends ChangeNotifier {
     _slowTimer?.cancel();
     _fixes = const [];
     _reviewed = null;
+    _mark(_box);
     _notify();
     _sendNow?.call();
   }

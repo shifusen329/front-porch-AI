@@ -18,6 +18,7 @@ import 'package:front_porch_ai/services/services.dart';
 import 'package:front_porch_ai/ui/pages/chat_page.composer_parts.dart';
 import 'package:front_porch_ai/ui/pages/chat_page.dart';
 import 'package:front_porch_ai/ui/pages/chat_page.wrong_words.dart';
+import 'package:front_porch_ai/ui/widgets/widgets.dart';
 
 import '../../../integration_test/support/fake_backend.dart';
 import '../../helpers/double_tap.dart';
@@ -514,6 +515,158 @@ void main() {
       await untilReplied(tester, rig, backend, 1);
       expect(mine(rig), [_typed]);
       expect(backend.chatRequests, 1, reason: 'the reply only');
+    });
+  });
+
+  // Reported 2026-11-28: the chip said "the → undo" over a message with the
+  // word "the" in it eleven times. The box now shows which one is meant.
+  group('the word in the box', () {
+    const typed =
+        'She takes the belt as she the buckle with the ease of habit.';
+    final wrongAt = typed.indexOf('she the') + 4;
+    WrongWordFix fix({String right = 'undoes'}) => WrongWordFix(
+      start: wrongAt,
+      end: wrongAt + 3,
+      wrong: 'the',
+      right: right,
+    );
+
+    /// A real message box on screen, and the characters it draws marked.
+    Future<
+      ({
+        StyledTextController box,
+        WrongWordGate gate,
+        List<String> sent,
+        List<(int, String)> Function() marked,
+      })
+    >
+    box(WidgetTester tester, {List<WrongWordFix>? found}) async {
+      final controller = StyledTextController(text: typed);
+      final gate = WrongWordGate(isMounted: () => true);
+      await tester.pumpWidget(
+        MaterialApp(
+          home: Scaffold(body: TextField(controller: controller, maxLines: 4)),
+        ),
+      );
+      final sent = <String>[];
+      gate.submit(
+        check: (_) async => found ?? [fix()],
+        controller: controller,
+        busy: false,
+        sendNow: () {
+          sent.add(controller.text);
+          controller.clear();
+        },
+      );
+      await tester.pump();
+      List<(int, String)> marked() {
+        final span = controller.buildTextSpan(
+          context: tester.element(find.byType(TextField)),
+          withComposing: false,
+        );
+        final out = <(int, String)>[];
+        var at = 0;
+        for (final run in span.children!.cast<TextSpan>()) {
+          if (run.style?.backgroundColor != null) out.add((at, run.text!));
+          at += run.text!.length;
+        }
+        // Whatever is marked, the box still reads as it was typed.
+        expect(span.toPlainText(), controller.text);
+        return out;
+      }
+
+      return (box: controller, gate: gate, sent: sent, marked: marked);
+    }
+
+    // The box's own spell check waits on a timer; the box goes first.
+    Future<void> close(
+      WidgetTester tester,
+      StyledTextController box,
+      WrongWordGate gate,
+    ) async {
+      await tester.pumpWidget(const SizedBox());
+      gate.dispose();
+      box.dispose();
+    }
+
+    testWidgets('the wrong word is marked where it stands, and no other '
+        'copy of it', (tester) async {
+      final h = await box(tester);
+      expect(h.gate.fixesFor(h.box.text), hasLength(1));
+      expect(h.marked(), [(wrongAt, 'the')]);
+      expect('the'.allMatches(typed), hasLength(3));
+      await close(tester, h.box, h.gate);
+    });
+
+    testWidgets('typing in the box takes the mark away', (tester) async {
+      final h = await box(tester);
+      h.box.text = '$typed More.';
+      await tester.pump();
+      expect(h.marked(), isEmpty);
+      expect(h.box.marks, isEmpty);
+      await close(tester, h.box, h.gate);
+    });
+
+    testWidgets('fixing one word unmarks it and keeps the next in its new '
+        'place', (tester) async {
+      final later = typed.indexOf('the ease');
+      final h = await box(
+        tester,
+        found: [
+          fix(),
+          WrongWordFix(start: later, end: later + 3, wrong: 'the', right: 'an'),
+        ],
+      );
+      expect(h.marked(), [(wrongAt, 'the'), (later, 'the')]);
+      h.gate.applyFix(h.box, h.gate.fixesFor(h.box.text).first);
+      await tester.pump();
+      expect(h.box.text, contains('as she undoes buckle'));
+      // "undoes" is three letters longer than "the".
+      expect(h.marked(), [(later + 3, 'the')]);
+      await close(tester, h.box, h.gate);
+    });
+
+    testWidgets('Fix and send, and Send as is, leave nothing marked', (
+      tester,
+    ) async {
+      var h = await box(tester);
+      h.gate.fixAllAndSend(h.box);
+      await tester.pump();
+      expect(h.sent.single, contains('as she undoes buckle'));
+      expect(h.box.marks, isEmpty);
+      await close(tester, h.box, h.gate);
+
+      h = await box(tester);
+      h.gate.sendReviewed(h.box);
+      await tester.pump();
+      expect(h.sent.single, typed);
+      expect(h.box.marks, isEmpty);
+      await close(tester, h.box, h.gate);
+    });
+
+    test('a mark splits a run of text and keeps its style', () {
+      const bold = TextStyle(fontWeight: FontWeight.bold);
+      const mark = TextStyle(backgroundColor: Color(0xFFFFCC00));
+      final out = markTextSpan(
+        const TextSpan(
+          children: [
+            TextSpan(text: 'one two '),
+            TextSpan(text: 'three four', style: bold),
+          ],
+        ),
+        const [TextRange(start: 4, end: 13)],
+        mark,
+      );
+      final runs = out.children!.cast<TextSpan>();
+      expect(
+        [for (final r in runs) r.text],
+        ['one ', 'two ', 'three', ' four'],
+      );
+      expect(runs[1].style!.backgroundColor, mark.backgroundColor);
+      expect(runs[2].style!.backgroundColor, mark.backgroundColor);
+      expect(runs[2].style!.fontWeight, FontWeight.bold);
+      expect(runs[0].style, isNull);
+      expect(runs[3].style, bold);
     });
   });
 

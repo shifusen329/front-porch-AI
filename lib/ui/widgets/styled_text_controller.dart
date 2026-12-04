@@ -7,6 +7,7 @@ import 'package:front_porch_ai/services/services.dart'
 import 'package:front_porch_ai/ui/theme/theme.dart';
 import 'package:front_porch_ai/ui/widgets/app_text_field.dart';
 import 'package:front_porch_ai/ui/widgets/styled_text_tokenizer.dart';
+import 'package:front_porch_ai/ui/widgets/text_span_marks.dart';
 
 export 'styled_text_tokenizer.dart';
 
@@ -129,6 +130,31 @@ class StyledTextController extends TextEditingController
     }
   }
 
+  // ── Marked words ──
+  // The wrong-word check's finds: which characters of the box it means.
+  List<TextRange> _marks = const [];
+  String? _markedText;
+
+  /// Draws [ranges] of the present text on a highlight, until the text
+  /// changes. An empty list takes the highlight off.
+  void mark(List<TextRange> ranges) {
+    if (ranges.isEmpty && _marks.isEmpty) return;
+    _marks = [...ranges]..sort((a, b) => a.start.compareTo(b.start));
+    _markedText = ranges.isEmpty ? null : text;
+    if (!_disposed) notifyListeners();
+  }
+
+  /// The ranges now highlighted: none once the text has been edited.
+  List<TextRange> get marks => _markedText == text ? _marks : const [];
+
+  TextSpan _marked(BuildContext context, TextSpan span) => markTextSpan(
+    span,
+    marks,
+    TextStyle(
+      backgroundColor: StatusColors.warningOf(context).withValues(alpha: 0.45),
+    ),
+  );
+
   // ── Styled text span building ──
 
   @override
@@ -199,11 +225,14 @@ class StyledTextController extends TextEditingController
     }
 
     if (!useSpellCheck) {
-      return TextSpan(
-        children: segments
-            .map((s) => TextSpan(text: s.text, style: s.style))
-            .toList(),
-        style: style,
+      return _marked(
+        context,
+        TextSpan(
+          children: segments
+              .map((s) => TextSpan(text: s.text, style: s.style))
+              .toList(),
+          style: style,
+        ),
       );
     }
 
@@ -259,7 +288,7 @@ class StyledTextController extends TextEditingController
       }
     }
 
-    return TextSpan(children: children, style: style);
+    return _marked(context, TextSpan(children: children, style: style));
   }
 
   @override
